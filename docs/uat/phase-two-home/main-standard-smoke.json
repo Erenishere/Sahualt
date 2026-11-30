@@ -1,0 +1,11 @@
+{
+  "origin": "http://localhost:3000",
+  "passed": [
+    "standard image mode, focus and Escape",
+    "standard text search",
+    "standard voice fallback, typed context and unchanged Pashto gate"
+  ],
+  "failed": 0,
+  "syntheticMicrophoneDenial": true,
+  "realMlVerified": false
+}

@@ -1,0 +1,18 @@
+{
+  "fixture": true,
+  "origin": "http://localhost:3004",
+  "results": [
+    {
+      "name": "catalog-cursor-loads-next-page",
+      "status": "PASS"
+    },
+    {
+      "name": "catalog-stale-page-refreshes-without-duplicates",
+      "status": "PASS"
+    },
+    {
+      "name": "inventory-variant-pagination-preserves-unknown-and-retries",
+      "status": "PASS"
+    }
+  ]
+}

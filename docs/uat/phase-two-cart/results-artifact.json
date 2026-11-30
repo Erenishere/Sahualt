@@ -1,0 +1,43 @@
+{
+  "mode": "built-artifact-spa-fixtures",
+  "visibleBrowser": true,
+  "httpServerStarted": false,
+  "liveApiVerified": false,
+  "liveDatabaseWrites": false,
+  "passed": 8,
+  "failed": 0,
+  "results": [
+    {
+      "name": "vendor-groups-quantities-and-responsive-layout",
+      "status": "PASS"
+    },
+    {
+      "name": "server-promo-field-errors-and-removal",
+      "status": "PASS"
+    },
+    {
+      "name": "blocked-lines-retained-and-checkout-disabled",
+      "status": "PASS"
+    },
+    {
+      "name": "saved-items-persist-and-have-variant-selection",
+      "status": "PASS"
+    },
+    {
+      "name": "stale-edit-refreshes-without-losing-other-store",
+      "status": "PASS"
+    },
+    {
+      "name": "guest-merge-uses-maximum-and-clears-only-after-ack",
+      "status": "PASS"
+    },
+    {
+      "name": "lost-order-response-recovers-identical-key-after-reload",
+      "status": "PASS"
+    },
+    {
+      "name": "disabled-cart-api-is-an-error-never-an-empty-cart",
+      "status": "PASS"
+    }
+  ]
+}

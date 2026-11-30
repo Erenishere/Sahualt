@@ -32,7 +32,7 @@ GRANT SELECT (id, user_id, label, recipient_name, phone, address_line1, address_
               postal_code, is_default, updated_at)
       ON iam.customer_addresses TO sahulat_commerce_runtime;
 
-GRANT SELECT (id, display_name, slug, description, allow_customer_offers, status),
+GRANT SELECT (id, display_name, slug, description, allow_customer_offers, status, created_by_user_id),
       UPDATE (display_name, description, allow_customer_offers, updated_at)
       ON catalog.vendors TO sahulat_commerce_runtime;
 GRANT SELECT (id, vendor_id, name, status) ON catalog.products TO sahulat_commerce_runtime;

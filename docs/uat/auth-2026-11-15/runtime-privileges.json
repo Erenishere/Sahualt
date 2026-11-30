@@ -1,0 +1,12 @@
+﻿{
+    "user":  "sahulat_api_identity",
+    "issueReset":  true,
+    "completeReset":  true,
+    "revokeReset":  true,
+    "directTokenReadDenied":  true,
+    "directTokenInsertDenied":  true,
+    "directPasswordWriteDenied":  true,
+    "triggerHelperExecutionDenied":  true,
+    "publicResetExecutionDenied":  true,
+    "verifiedAt":  "2026-11-15T10:57:51.8774735Z"
+}

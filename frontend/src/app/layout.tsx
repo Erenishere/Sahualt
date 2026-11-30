@@ -1,17 +1,38 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { DM_Sans, JetBrains_Mono, Playfair_Display, Plus_Jakarta_Sans } from "next/font/google";
 import type { ReactNode } from "react";
 import { SessionProvider } from "@/context/session-context";
+import { CartProvider } from "@/context/cart-context";
+import { NotificationProvider } from "@/context/notification-context";
 import "./globals.css";
 import "./commerce.css";
+import "./cart.css";
 import "./home.css";
+import "./blueprint.css";
+import "./orders.css";
+import "./offers.css";
+import "./account.css";
+import "./design-system.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const displayFont = Playfair_Display({
+  variable: "--font-playfair",
   subsets: ["latin"],
+  display: "swap",
 });
 
-const geistMono = Geist_Mono({
+const bodyFont = Plus_Jakarta_Sans({
+  variable: "--font-jakarta",
+  subsets: ["latin"],
+  display: "swap",
+});
+
+const editorialBodyFont = DM_Sans({
+  variable: "--font-dm-sans",
+  subsets: ["latin"],
+  display: "swap",
+});
+
+const geistMono = JetBrains_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
 });
@@ -28,12 +49,12 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" className={`${displayFont.variable} ${bodyFont.variable} ${editorialBodyFont.variable} ${geistMono.variable}`} suppressHydrationWarning>
       <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
+        className="antialiased"
         suppressHydrationWarning
       >
-        <SessionProvider>{children}</SessionProvider>
+        <NotificationProvider><SessionProvider><CartProvider>{children}</CartProvider></SessionProvider></NotificationProvider>
       </body>
     </html>
   );

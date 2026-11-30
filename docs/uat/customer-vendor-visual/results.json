@@ -1,0 +1,1399 @@
+{
+  "runAt": "2026-11-08T11:39:31.213Z",
+  "environment": "http://localhost:3000 / http://localhost:5272",
+  "method": "Visible Chrome, real local backend. Fault injection explicitly labelled. Agent UAT, not business-owner acceptance.",
+  "counts": {
+    "BLOCKED": 2,
+    "PASS": 27,
+    "FAIL": 3
+  },
+  "results": [
+    {
+      "id": "B01",
+      "persona": "Customer + Vendor",
+      "story": "Offer → accepted price → COD checkout → vendor fulfillment",
+      "expected": "Successful end-to-end journey with genuine eligible inventory.",
+      "status": "BLOCKED",
+      "actual": "All 21 current public products have no confirmed positive stock. No real stock or publication was changed. Purchase, negotiation, reservation concurrency and fulfillment cannot receive a pass.",
+      "screenshots": []
+    },
+    {
+      "id": "B02",
+      "persona": "Customer",
+      "story": "Real voice transcription quality and complete voice search",
+      "expected": "Successful end-to-end journey with genuine eligible inventory.",
+      "status": "BLOCKED",
+      "actual": "Voice-model quality is not established by file selection validation. No independent speech evaluation or live transcription success is claimed.",
+      "screenshots": []
+    },
+    {
+      "id": "C01",
+      "persona": "Customer",
+      "story": "Discover the marketplace",
+      "expected": "Homepage loads categories and clear catalog/empty states, with working images.",
+      "status": "PASS",
+      "screenshots": [
+        "customer-home-desktop.png"
+      ],
+      "actual": "21 published products; 0 with confirmed positive stock."
+    },
+    {
+      "id": "C02",
+      "persona": "Customer",
+      "story": "Browse on a narrow mobile screen",
+      "expected": "390px and 320px homepage fits the viewport; mobile navigation opens.",
+      "status": "PASS",
+      "screenshots": [
+        "customer-home-390.png",
+        "customer-menu-390.png",
+        "customer-home-320.png",
+        "customer-menu-320.png"
+      ],
+      "actual": "Expected behavior observed through the visible browser."
+    },
+    {
+      "id": "C03",
+      "persona": "Customer",
+      "story": "Dismiss mobile navigation with Escape",
+      "expected": "Escape closes an expanded mobile menu.",
+      "status": "FAIL",
+      "screenshots": [
+        "customer-menu-escape.png",
+        "C03-failure.png"
+      ],
+      "actual": "Escape leaves mobile navigation expanded.\n\n0 !== 1\n"
+    },
+    {
+      "id": "C04",
+      "persona": "Customer",
+      "story": "Search using the visible search box",
+      "expected": "Typed product search navigates and renders real catalog results.",
+      "status": "PASS",
+      "screenshots": [
+        "customer-text-search.png"
+      ],
+      "actual": "Expected behavior observed through the visible browser."
+    },
+    {
+      "id": "C05",
+      "persona": "Customer",
+      "story": "Recover from a search with no matches",
+      "expected": "An unmatched query shows an honest empty state.",
+      "status": "PASS",
+      "screenshots": [
+        "customer-empty-search.png"
+      ],
+      "actual": "Expected behavior observed through the visible browser."
+    },
+    {
+      "id": "C06",
+      "persona": "Customer",
+      "story": "Inspect product and stock before buying",
+      "expected": "Unknown stock prevents add-to-cart and offer submission.",
+      "status": "PASS",
+      "screenshots": [
+        "customer-product.png"
+      ],
+      "actual": "Expected behavior observed through the visible browser."
+    },
+    {
+      "id": "C07",
+      "persona": "Customer",
+      "story": "Open vendor storefront and filter its products",
+      "expected": "Store identity remains visible after a search returns no matches; reset restores results.",
+      "status": "PASS",
+      "screenshots": [
+        "customer-store-empty-filter.png",
+        "customer-store.png"
+      ],
+      "actual": "Expected behavior observed through the visible browser."
+    },
+    {
+      "id": "C08",
+      "persona": "Customer",
+      "story": "Handle unknown store and malformed product URLs",
+      "expected": "Invalid routes return HTTP 404.",
+      "status": "PASS",
+      "screenshots": [
+        "customer-store-404.png",
+        "customer-product-404.png"
+      ],
+      "actual": "Expected behavior observed through the visible browser."
+    },
+    {
+      "id": "C09",
+      "persona": "Customer",
+      "story": "Image search attachment validation",
+      "expected": "Invalid text files are rejected with a useful message.",
+      "status": "PASS",
+      "screenshots": [
+        "customer-invalid-image.png"
+      ],
+      "actual": "Expected behavior observed through the visible browser."
+    },
+    {
+      "id": "C10",
+      "persona": "Customer",
+      "story": "Voice upload selection and validation",
+      "expected": "Search is disabled without a WAV; an invalid audio extension is rejected.",
+      "status": "PASS",
+      "screenshots": [
+        "customer-voice-empty.png",
+        "customer-invalid-voice.png"
+      ],
+      "actual": "Expected behavior observed through the visible browser."
+    },
+    {
+      "id": "C11",
+      "persona": "Customer",
+      "story": "Sign in before accessing private orders",
+      "expected": "Guest sees a sign-in action without private order information.",
+      "status": "PASS",
+      "screenshots": [
+        "customer-orders-signin.png"
+      ],
+      "actual": "Expected behavior observed through the visible browser."
+    },
+    {
+      "id": "C12",
+      "persona": "Customer",
+      "story": "Register a local test customer",
+      "expected": "Registration form creates an isolated development account and signs in.",
+      "status": "PASS",
+      "screenshots": [
+        "customer-signup.png",
+        "customer-signed-in.png"
+      ],
+      "actual": "Expected behavior observed through the visible browser."
+    },
+    {
+      "id": "C13",
+      "persona": "Customer",
+      "story": "View profile",
+      "expected": "Authenticated screen loads real account state without a service error.",
+      "status": "PASS",
+      "screenshots": [
+        "customer-profile.png"
+      ],
+      "actual": "Expected behavior observed through the visible browser."
+    },
+    {
+      "id": "C14",
+      "persona": "Customer",
+      "story": "View my orders",
+      "expected": "Authenticated screen loads real account state without a service error.",
+      "status": "PASS",
+      "screenshots": [
+        "customer-orders.png"
+      ],
+      "actual": "Expected behavior observed through the visible browser."
+    },
+    {
+      "id": "C15",
+      "persona": "Customer",
+      "story": "View my offers",
+      "expected": "Authenticated screen loads real account state without a service error.",
+      "status": "PASS",
+      "screenshots": [
+        "customer-offers.png"
+      ],
+      "actual": "Expected behavior observed through the visible browser."
+    },
+    {
+      "id": "C16",
+      "persona": "Customer",
+      "story": "Empty cart and checkout recovery",
+      "expected": "A new account sees an empty cart with a route back to browsing.",
+      "status": "PASS",
+      "screenshots": [
+        "customer-cart-empty.png",
+        "customer-checkout-empty.png"
+      ],
+      "actual": "Expected behavior observed through the visible browser."
+    },
+    {
+      "id": "C17",
+      "persona": "Customer",
+      "story": "Customer cannot manage a vendor store",
+      "expected": "A customer without vendor membership sees no vendor catalog records.",
+      "status": "PASS",
+      "screenshots": [
+        "customer-vendor-boundary.png"
+      ],
+      "actual": "Expected behavior observed through the visible browser."
+    },
+    {
+      "id": "C18",
+      "persona": "Customer",
+      "story": "Attach a real catalog image and run visual search",
+      "expected": "Selected image stays visible; real model search succeeds without inventing purchasable matches.",
+      "status": "PASS",
+      "screenshots": [
+        "customer-image-preview.png",
+        "customer-image-attached.png",
+        "customer-live-image-results.png"
+      ],
+      "actual": "Real image search: HTTP 200; 0 eligible results. Model accuracy is not established by this check."
+    },
+    {
+      "id": "V01",
+      "persona": "Vendor",
+      "story": "Sign in through a protected catalog deep link",
+      "expected": "Vendor login returns to the originally requested catalog.",
+      "status": "PASS",
+      "screenshots": [
+        "vendor-signin.png",
+        "vendor-catalog.png"
+      ],
+      "actual": "Expected behavior observed through the visible browser."
+    },
+    {
+      "id": "V02",
+      "persona": "Vendor",
+      "story": "Understand store setup and current operations",
+      "expected": "Overview shows setup, indexing and separate errors for unavailable sections.",
+      "status": "PASS",
+      "screenshots": [
+        "vendor-overview.png"
+      ],
+      "actual": "Setup checklist and live overview loaded without alerts."
+    },
+    {
+      "id": "V03",
+      "persona": "Vendor",
+      "story": "Inspect product editor and readiness",
+      "expected": "A vendor can open their product and see real publication/stock diagnostics.",
+      "status": "FAIL",
+      "screenshots": [
+        "V03-failure.png"
+      ],
+      "actual": "locator.click: Timeout 12000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('link', { name: 'Open product', exact: true }).first()\u001b[22m\n"
+    },
+    {
+      "id": "V04",
+      "persona": "Vendor",
+      "story": "Save unchanged store settings",
+      "expected": "Saving the current profile succeeds through the visible UI.",
+      "status": "PASS",
+      "screenshots": [
+        "vendor-settings.png"
+      ],
+      "actual": "Expected behavior observed through the visible browser."
+    },
+    {
+      "id": "V05",
+      "persona": "Vendor",
+      "story": "Inspect owner team controls",
+      "expected": "Owner sees invite form; owner membership has no revoke or role-change control.",
+      "status": "PASS",
+      "screenshots": [
+        "vendor-team.png"
+      ],
+      "actual": "Expected behavior observed through the visible browser."
+    },
+    {
+      "id": "V06",
+      "persona": "Vendor",
+      "story": "Use offers workspace",
+      "expected": "Screen loads actual backend state without an unavailable error.",
+      "status": "PASS",
+      "screenshots": [
+        "vendor-offers.png"
+      ],
+      "actual": "Expected behavior observed through the visible browser."
+    },
+    {
+      "id": "V07",
+      "persona": "Vendor",
+      "story": "Use orders workspace",
+      "expected": "Screen loads actual backend state without an unavailable error.",
+      "status": "PASS",
+      "screenshots": [
+        "vendor-orders.png"
+      ],
+      "actual": "Expected behavior observed through the visible browser."
+    },
+    {
+      "id": "V08",
+      "persona": "Vendor",
+      "story": "Use analytics workspace",
+      "expected": "Screen loads actual backend state without an unavailable error.",
+      "status": "PASS",
+      "screenshots": [
+        "vendor-analytics.png"
+      ],
+      "actual": "Expected behavior observed through the visible browser."
+    },
+    {
+      "id": "V09",
+      "persona": "Vendor",
+      "story": "Ask the business assistant about catalog",
+      "expected": "Read-only assistant returns an answer from the vendor catalog.",
+      "status": "FAIL",
+      "screenshots": [
+        "vendor-assistant.png"
+      ],
+      "actual": "locator.count: Target page, context or browser has been closed"
+    },
+    {
+      "id": "V10",
+      "persona": "Vendor",
+      "story": "Assistant rejects unsupported sales questions",
+      "expected": "Catalog assistant does not invent revenue or sales figures.",
+      "status": "PASS",
+      "screenshots": [
+        "vendor-assistant-unsupported.png"
+      ],
+      "actual": "Expected behavior observed through the visible browser."
+    },
+    {
+      "id": "V11",
+      "persona": "Vendor",
+      "story": "Operate overview and catalog on mobile",
+      "expected": "390px and 320px layouts avoid document-wide horizontal overflow.",
+      "status": "PASS",
+      "screenshots": [
+        "vendor-overview-390.png",
+        "vendor-catalog-390.png",
+        "vendor-settings-390.png",
+        "vendor-overview-320.png",
+        "vendor-catalog-320.png",
+        "vendor-settings-320.png"
+      ],
+      "actual": "Expected behavior observed through the visible browser."
+    },
+    {
+      "id": "V12",
+      "persona": "Vendor",
+      "story": "Keep a section outage separate from an empty order list",
+      "expected": "Explicitly simulated orders HTTP 503 shows an error while setup remains usable.",
+      "status": "PASS",
+      "screenshots": [
+        "vendor-simulated-orders-outage.png"
+      ],
+      "actual": "Expected behavior observed through the visible browser."
+    }
+  ],
+  "screens": [
+    {
+      "id": "C01",
+      "file": "customer-home-desktop.png",
+      "url": "http://localhost:3000/",
+      "width": 1366,
+      "documentWidth": 1350,
+      "headings": [
+        "Dhoondo,apne andaaz mein.",
+        "Shop by Category",
+        "Featured Products",
+        "Featured Vendors",
+        "Bring your catalog to Sahulat.",
+        "From an idea to the right product."
+      ],
+      "alerts": [],
+      "brokenImages": [],
+      "overflowing": []
+    },
+    {
+      "id": "C02",
+      "file": "customer-home-390.png",
+      "url": "http://localhost:3000/",
+      "width": 390,
+      "documentWidth": 375,
+      "headings": [
+        "Dhoondo,apne andaaz mein.",
+        "Shop by Category",
+        "Featured Products",
+        "Featured Vendors",
+        "Bring your catalog to Sahulat.",
+        "From an idea to the right product."
+      ],
+      "alerts": [],
+      "brokenImages": [],
+      "overflowing": [
+        {
+          "tag": "BUTTON",
+          "text": "Everyday outfit under PKR 5,000"
+        },
+        {
+          "tag": "BUTTON",
+          "text": "Skin care gift set"
+        },
+        {
+          "tag": "BUTTON",
+          "text": "Everyday sneakers"
+        }
+      ]
+    },
+    {
+      "id": "C02",
+      "file": "customer-menu-390.png",
+      "url": "http://localhost:3000/",
+      "width": 390,
+      "documentWidth": 375,
+      "headings": [
+        "Dhoondo,apne andaaz mein.",
+        "Shop by Category",
+        "Featured Products",
+        "Featured Vendors",
+        "Bring your catalog to Sahulat.",
+        "From an idea to the right product."
+      ],
+      "alerts": [],
+      "brokenImages": [],
+      "overflowing": [
+        {
+          "tag": "BUTTON",
+          "text": "Everyday outfit under PKR 5,000"
+        },
+        {
+          "tag": "BUTTON",
+          "text": "Skin care gift set"
+        },
+        {
+          "tag": "BUTTON",
+          "text": "Everyday sneakers"
+        }
+      ]
+    },
+    {
+      "id": "C02",
+      "file": "customer-home-320.png",
+      "url": "http://localhost:3000/",
+      "width": 320,
+      "documentWidth": 310,
+      "headings": [
+        "Dhoondo,apne andaaz mein.",
+        "Shop by Category",
+        "Featured Products",
+        "Featured Vendors",
+        "Bring your catalog to Sahulat.",
+        "From an idea to the right product."
+      ],
+      "alerts": [],
+      "brokenImages": [],
+      "overflowing": [
+        {
+          "tag": "BUTTON",
+          "text": "Everyday outfit under PKR 5,000"
+        },
+        {
+          "tag": "BUTTON",
+          "text": "Skin care gift set"
+        },
+        {
+          "tag": "BUTTON",
+          "text": "Everyday sneakers"
+        }
+      ]
+    },
+    {
+      "id": "C02",
+      "file": "customer-menu-320.png",
+      "url": "http://localhost:3000/",
+      "width": 320,
+      "documentWidth": 310,
+      "headings": [
+        "Dhoondo,apne andaaz mein.",
+        "Shop by Category",
+        "Featured Products",
+        "Featured Vendors",
+        "Bring your catalog to Sahulat.",
+        "From an idea to the right product."
+      ],
+      "alerts": [],
+      "brokenImages": [],
+      "overflowing": [
+        {
+          "tag": "BUTTON",
+          "text": "Everyday outfit under PKR 5,000"
+        },
+        {
+          "tag": "BUTTON",
+          "text": "Skin care gift set"
+        },
+        {
+          "tag": "BUTTON",
+          "text": "Everyday sneakers"
+        }
+      ]
+    },
+    {
+      "id": "C03",
+      "file": "customer-menu-escape.png",
+      "url": "http://localhost:3000/",
+      "width": 320,
+      "documentWidth": 310,
+      "headings": [
+        "Dhoondo,apne andaaz mein.",
+        "Shop by Category",
+        "Featured Products",
+        "Featured Vendors",
+        "Bring your catalog to Sahulat.",
+        "From an idea to the right product."
+      ],
+      "alerts": [],
+      "brokenImages": [],
+      "overflowing": [
+        {
+          "tag": "BUTTON",
+          "text": "Everyday outfit under PKR 5,000"
+        },
+        {
+          "tag": "BUTTON",
+          "text": "Skin care gift set"
+        },
+        {
+          "tag": "BUTTON",
+          "text": "Everyday sneakers"
+        }
+      ]
+    },
+    {
+      "id": "C03",
+      "file": "C03-failure.png",
+      "url": "http://localhost:3000/",
+      "width": 320,
+      "documentWidth": 310,
+      "headings": [
+        "Dhoondo,apne andaaz mein.",
+        "Shop by Category",
+        "Featured Products",
+        "Featured Vendors",
+        "Bring your catalog to Sahulat.",
+        "From an idea to the right product."
+      ],
+      "alerts": [],
+      "brokenImages": [],
+      "overflowing": [
+        {
+          "tag": "BUTTON",
+          "text": "Everyday outfit under PKR 5,000"
+        },
+        {
+          "tag": "BUTTON",
+          "text": "Skin care gift set"
+        },
+        {
+          "tag": "BUTTON",
+          "text": "Everyday sneakers"
+        }
+      ]
+    },
+    {
+      "id": "C05",
+      "file": "customer-empty-search.png",
+      "url": "http://localhost:3000/search?q=uat-no-product-0d729b&mode=text",
+      "width": 1366,
+      "documentWidth": 1366,
+      "headings": [
+        "uat-no-product-0d729b",
+        "No matching products"
+      ],
+      "alerts": [],
+      "brokenImages": [],
+      "overflowing": []
+    },
+    {
+      "id": "C06",
+      "file": "customer-product.png",
+      "url": "http://localhost:3000/product/19a30dd8-52d1-5f73-a418-1ea2f8ccd2eb",
+      "width": 1366,
+      "documentWidth": 1366,
+      "headings": [
+        "Premium Makeup Brush Set"
+      ],
+      "alerts": [],
+      "brokenImages": [],
+      "overflowing": []
+    },
+    {
+      "id": "C07",
+      "file": "customer-store-empty-filter.png",
+      "url": "http://localhost:3000/shop/aura-home-beauty",
+      "width": 1366,
+      "documentWidth": 1350,
+      "headings": [
+        "Aura Home & Beauty",
+        "No products match"
+      ],
+      "alerts": [],
+      "brokenImages": [],
+      "overflowing": []
+    },
+    {
+      "id": "C07",
+      "file": "customer-store.png",
+      "url": "http://localhost:3000/shop/aura-home-beauty",
+      "width": 1366,
+      "documentWidth": 1350,
+      "headings": [
+        "Aura Home & Beauty"
+      ],
+      "alerts": [],
+      "brokenImages": [],
+      "overflowing": []
+    },
+    {
+      "id": "C08",
+      "file": "customer-store-404.png",
+      "url": "http://localhost:3000/shop/uat-nonexistent-store-0d729b",
+      "width": 1366,
+      "documentWidth": 1366,
+      "headings": [
+        "404",
+        "This page could not be found."
+      ],
+      "alerts": [],
+      "brokenImages": [],
+      "overflowing": []
+    },
+    {
+      "id": "C08",
+      "file": "customer-product-404.png",
+      "url": "http://localhost:3000/product/not-an-id",
+      "width": 1366,
+      "documentWidth": 1366,
+      "headings": [
+        "404",
+        "This page could not be found."
+      ],
+      "alerts": [],
+      "brokenImages": [],
+      "overflowing": []
+    },
+    {
+      "id": "C10",
+      "file": "customer-voice-empty.png",
+      "url": "http://localhost:3000/",
+      "width": 1366,
+      "documentWidth": 1350,
+      "headings": [
+        "Dhoondo,apne andaaz mein.",
+        "Search with your voice",
+        "Shop by Category",
+        "Featured Products",
+        "Featured Vendors",
+        "Bring your catalog to Sahulat.",
+        "From an idea to the right product."
+      ],
+      "alerts": [],
+      "brokenImages": [],
+      "overflowing": []
+    },
+    {
+      "id": "C10",
+      "file": "customer-invalid-voice.png",
+      "url": "http://localhost:3000/",
+      "width": 1366,
+      "documentWidth": 1350,
+      "headings": [
+        "Dhoondo,apne andaaz mein.",
+        "Search with your voice",
+        "Shop by Category",
+        "Featured Products",
+        "Featured Vendors",
+        "Bring your catalog to Sahulat.",
+        "From an idea to the right product."
+      ],
+      "alerts": [
+        "Choose a WAV file up to 2 MB."
+      ],
+      "brokenImages": [],
+      "overflowing": []
+    },
+    {
+      "id": "C11",
+      "file": "customer-orders-signin.png",
+      "url": "http://localhost:3000/orders",
+      "width": 1366,
+      "documentWidth": 1366,
+      "headings": [
+        "Sign in to view orders"
+      ],
+      "alerts": [],
+      "brokenImages": [],
+      "overflowing": []
+    },
+    {
+      "id": "C12",
+      "file": "customer-signup.png",
+      "url": "http://localhost:3000/signup",
+      "width": 1366,
+      "documentWidth": 1366,
+      "headings": [
+        "Create youraccount with Sahulat",
+        "Create your account"
+      ],
+      "alerts": [],
+      "brokenImages": [],
+      "overflowing": []
+    },
+    {
+      "id": "C12",
+      "file": "customer-signed-in.png",
+      "url": "http://localhost:3000/",
+      "width": 1366,
+      "documentWidth": 1350,
+      "headings": [
+        "Dhoondo,apne andaaz mein.",
+        "Shop by Category",
+        "Featured Products",
+        "Featured Vendors",
+        "Bring your catalog to Sahulat.",
+        "From an idea to the right product."
+      ],
+      "alerts": [],
+      "brokenImages": [],
+      "overflowing": []
+    },
+    {
+      "id": "C16",
+      "file": "customer-cart-empty.png",
+      "url": "http://localhost:3000/cart",
+      "width": 1366,
+      "documentWidth": 1366,
+      "headings": [
+        "Your cart is empty"
+      ],
+      "alerts": [],
+      "brokenImages": [],
+      "overflowing": []
+    },
+    {
+      "id": "C16",
+      "file": "customer-checkout-empty.png",
+      "url": "http://localhost:3000/checkout",
+      "width": 1366,
+      "documentWidth": 1366,
+      "headings": [
+        "Your cart is empty"
+      ],
+      "alerts": [],
+      "brokenImages": [],
+      "overflowing": []
+    },
+    {
+      "id": "C17",
+      "file": "customer-vendor-boundary.png",
+      "url": "http://localhost:3000/vendor/catalog",
+      "width": 1366,
+      "documentWidth": 1366,
+      "headings": [
+        "Your catalog"
+      ],
+      "alerts": [],
+      "brokenImages": [],
+      "overflowing": []
+    },
+    {
+      "id": "V02",
+      "file": "vendor-overview.png",
+      "url": "http://localhost:3000/vendor",
+      "width": 1366,
+      "documentWidth": 1350,
+      "headings": [
+        "Aura Home & Beauty",
+        "Your store checklist",
+        "Pending customer offers",
+        "Recent orders",
+        "Workspace tools"
+      ],
+      "alerts": [],
+      "brokenImages": [],
+      "overflowing": []
+    },
+    {
+      "id": "V03",
+      "file": "V03-failure.png",
+      "url": "http://localhost:3000/vendor/catalog",
+      "width": 1366,
+      "documentWidth": 1350,
+      "headings": [
+        "Your catalog",
+        "Add a draft product"
+      ],
+      "alerts": [
+        "An error occurred while processing your request."
+      ],
+      "brokenImages": [],
+      "overflowing": []
+    },
+    {
+      "id": "V04",
+      "file": "vendor-settings.png",
+      "url": "http://localhost:3000/vendor/settings",
+      "width": 1366,
+      "documentWidth": 1366,
+      "headings": [
+        "Store settings"
+      ],
+      "alerts": [],
+      "brokenImages": [],
+      "overflowing": []
+    },
+    {
+      "id": "V05",
+      "file": "vendor-team.png",
+      "url": "http://localhost:3000/vendor/team",
+      "width": 1366,
+      "documentWidth": 1366,
+      "headings": [
+        "Store team",
+        "Invite an existing Sahulat account"
+      ],
+      "alerts": [],
+      "brokenImages": [],
+      "overflowing": []
+    },
+    {
+      "id": "V10",
+      "file": "vendor-assistant-unsupported.png",
+      "url": "http://localhost:3000/vendor/assistant",
+      "width": 1366,
+      "documentWidth": 1350,
+      "headings": [
+        "Ask Sahulat Assistant",
+        "Try a question",
+        "What is my sales revenue?"
+      ],
+      "alerts": [],
+      "brokenImages": [],
+      "overflowing": []
+    },
+    {
+      "id": "V11",
+      "file": "vendor-overview-390.png",
+      "url": "http://localhost:3000/vendor",
+      "width": 390,
+      "documentWidth": 375,
+      "headings": [
+        "Aura Home & Beauty",
+        "Your store checklist",
+        "Pending customer offers",
+        "Recent orders",
+        "Workspace tools"
+      ],
+      "alerts": [],
+      "brokenImages": [],
+      "overflowing": [
+        {
+          "tag": "A",
+          "text": "Assistant"
+        },
+        {
+          "tag": "A",
+          "text": "Store"
+        },
+        {
+          "tag": "A",
+          "text": "Team"
+        },
+        {
+          "tag": "A",
+          "text": "Invitations"
+        },
+        {
+          "tag": "A",
+          "text": "Shop"
+        },
+        {
+          "tag": "BUTTON",
+          "text": "Sign out"
+        }
+      ]
+    },
+    {
+      "id": "V11",
+      "file": "vendor-catalog-390.png",
+      "url": "http://localhost:3000/vendor/catalog",
+      "width": 390,
+      "documentWidth": 375,
+      "headings": [
+        "Your catalog",
+        "Add a draft product"
+      ],
+      "alerts": [
+        "An error occurred while processing your request."
+      ],
+      "brokenImages": [],
+      "overflowing": [
+        {
+          "tag": "A",
+          "text": "Assistant"
+        },
+        {
+          "tag": "A",
+          "text": "Store"
+        },
+        {
+          "tag": "A",
+          "text": "Team"
+        },
+        {
+          "tag": "A",
+          "text": "Invitations"
+        },
+        {
+          "tag": "A",
+          "text": "Shop"
+        },
+        {
+          "tag": "BUTTON",
+          "text": "Sign out"
+        },
+        {
+          "tag": "TABLE",
+          "text": "Vendor product catalogProductPublicationReadinessAction"
+        },
+        {
+          "tag": "THEAD",
+          "text": "ProductPublicationReadinessAction"
+        }
+      ]
+    },
+    {
+      "id": "V11",
+      "file": "vendor-settings-390.png",
+      "url": "http://localhost:3000/vendor/settings",
+      "width": 390,
+      "documentWidth": 390,
+      "headings": [
+        "Store settings"
+      ],
+      "alerts": [],
+      "brokenImages": [],
+      "overflowing": [
+        {
+          "tag": "A",
+          "text": "Assistant"
+        },
+        {
+          "tag": "A",
+          "text": "Store"
+        },
+        {
+          "tag": "A",
+          "text": "Team"
+        },
+        {
+          "tag": "A",
+          "text": "Invitations"
+        },
+        {
+          "tag": "A",
+          "text": "Shop"
+        },
+        {
+          "tag": "BUTTON",
+          "text": "Sign out"
+        }
+      ]
+    },
+    {
+      "id": "V11",
+      "file": "vendor-overview-320.png",
+      "url": "http://localhost:3000/vendor",
+      "width": 320,
+      "documentWidth": 305,
+      "headings": [
+        "Aura Home & Beauty",
+        "Your store checklist",
+        "Pending customer offers",
+        "Recent orders",
+        "Workspace tools"
+      ],
+      "alerts": [],
+      "brokenImages": [],
+      "overflowing": [
+        {
+          "tag": "A",
+          "text": "Analytics"
+        },
+        {
+          "tag": "A",
+          "text": "Assistant"
+        },
+        {
+          "tag": "A",
+          "text": "Store"
+        },
+        {
+          "tag": "A",
+          "text": "Team"
+        },
+        {
+          "tag": "A",
+          "text": "Invitations"
+        },
+        {
+          "tag": "A",
+          "text": "Shop"
+        },
+        {
+          "tag": "BUTTON",
+          "text": "Sign out"
+        }
+      ]
+    },
+    {
+      "id": "V11",
+      "file": "vendor-catalog-320.png",
+      "url": "http://localhost:3000/vendor/catalog",
+      "width": 320,
+      "documentWidth": 305,
+      "headings": [
+        "Your catalog",
+        "Add a draft product"
+      ],
+      "alerts": [
+        "An error occurred while processing your request."
+      ],
+      "brokenImages": [],
+      "overflowing": [
+        {
+          "tag": "A",
+          "text": "Analytics"
+        },
+        {
+          "tag": "A",
+          "text": "Assistant"
+        },
+        {
+          "tag": "A",
+          "text": "Store"
+        },
+        {
+          "tag": "A",
+          "text": "Team"
+        },
+        {
+          "tag": "A",
+          "text": "Invitations"
+        },
+        {
+          "tag": "A",
+          "text": "Shop"
+        },
+        {
+          "tag": "BUTTON",
+          "text": "Sign out"
+        },
+        {
+          "tag": "TABLE",
+          "text": "Vendor product catalogProductPublicationReadinessAction"
+        }
+      ]
+    },
+    {
+      "id": "V11",
+      "file": "vendor-settings-320.png",
+      "url": "http://localhost:3000/vendor/settings",
+      "width": 320,
+      "documentWidth": 305,
+      "headings": [
+        "Store settings"
+      ],
+      "alerts": [],
+      "brokenImages": [],
+      "overflowing": [
+        {
+          "tag": "A",
+          "text": "Analytics"
+        },
+        {
+          "tag": "A",
+          "text": "Assistant"
+        },
+        {
+          "tag": "A",
+          "text": "Store"
+        },
+        {
+          "tag": "A",
+          "text": "Team"
+        },
+        {
+          "tag": "A",
+          "text": "Invitations"
+        },
+        {
+          "tag": "A",
+          "text": "Shop"
+        },
+        {
+          "tag": "BUTTON",
+          "text": "Sign out"
+        }
+      ]
+    },
+    {
+      "id": "V12",
+      "file": "vendor-simulated-orders-outage.png",
+      "url": "http://localhost:3000/vendor",
+      "width": 1366,
+      "documentWidth": 1350,
+      "headings": [
+        "Aura Home & Beauty",
+        "Your store checklist",
+        "Pending customer offers",
+        "Recent orders",
+        "Workspace tools"
+      ],
+      "alerts": [
+        "Orders unavailable: UAT simulated service outage"
+      ],
+      "brokenImages": [],
+      "overflowing": []
+    },
+    {
+      "id": "C04",
+      "file": "customer-text-search.png",
+      "url": "http://localhost:3000/search?q=brush&mode=text",
+      "width": 1366,
+      "documentWidth": 1350,
+      "headings": [
+        "brush"
+      ],
+      "alerts": [],
+      "brokenImages": [],
+      "overflowing": []
+    },
+    {
+      "id": "C09",
+      "file": "customer-invalid-image.png",
+      "url": "http://localhost:3000/",
+      "width": 1366,
+      "documentWidth": 1350,
+      "headings": [
+        "Dhoondo,apne andaaz mein.",
+        "Search by Image",
+        "Shop by Category",
+        "Featured Products",
+        "Featured Vendors",
+        "Bring your catalog to Sahulat.",
+        "From an idea to the right product."
+      ],
+      "alerts": [
+        "Choose a JPEG, PNG, or WebP image up to 5 MB."
+      ],
+      "brokenImages": [],
+      "overflowing": []
+    },
+    {
+      "id": "C13",
+      "file": "customer-profile.png",
+      "url": "http://localhost:3000/profile",
+      "width": 1366,
+      "documentWidth": 1350,
+      "headings": [
+        "Profile",
+        "Personal details",
+        "Saved delivery addresses (0)",
+        "Add delivery address"
+      ],
+      "alerts": [],
+      "brokenImages": [],
+      "overflowing": []
+    },
+    {
+      "id": "C14",
+      "file": "customer-orders.png",
+      "url": "http://localhost:3000/orders",
+      "width": 1366,
+      "documentWidth": 1366,
+      "headings": [
+        "My orders",
+        "No orders found"
+      ],
+      "alerts": [],
+      "brokenImages": [],
+      "overflowing": []
+    },
+    {
+      "id": "C15",
+      "file": "customer-offers.png",
+      "url": "http://localhost:3000/offers",
+      "width": 1366,
+      "documentWidth": 1366,
+      "headings": [
+        "My Offers",
+        "No offers in this view"
+      ],
+      "alerts": [],
+      "brokenImages": [],
+      "overflowing": []
+    },
+    {
+      "id": "C18",
+      "file": "customer-image-preview.png",
+      "url": "http://localhost:3000/",
+      "width": 1366,
+      "documentWidth": 1350,
+      "headings": [
+        "Dhoondo,apne andaaz mein.",
+        "Search by Image",
+        "Shop by Category",
+        "Featured Products",
+        "Featured Vendors",
+        "Bring your catalog to Sahulat.",
+        "From an idea to the right product."
+      ],
+      "alerts": [],
+      "brokenImages": [],
+      "overflowing": []
+    },
+    {
+      "id": "C18",
+      "file": "customer-image-attached.png",
+      "url": "http://localhost:3000/",
+      "width": 1366,
+      "documentWidth": 1350,
+      "headings": [
+        "Dhoondo,apne andaaz mein.",
+        "Shop by Category",
+        "Featured Products",
+        "Featured Vendors",
+        "Bring your catalog to Sahulat.",
+        "From an idea to the right product."
+      ],
+      "alerts": [],
+      "brokenImages": [],
+      "overflowing": []
+    },
+    {
+      "id": "C18",
+      "file": "customer-live-image-results.png",
+      "url": "http://localhost:3000/search?mode=fashionclip-live-multimodal",
+      "width": 1366,
+      "documentWidth": 1366,
+      "headings": [
+        "All products",
+        "No matching products"
+      ],
+      "alerts": [],
+      "brokenImages": [],
+      "overflowing": []
+    },
+    {
+      "id": "V01",
+      "file": "vendor-signin.png",
+      "url": "http://localhost:3000/login?next=%2Fvendor%2Fcatalog",
+      "width": 1366,
+      "documentWidth": 1366,
+      "headings": [
+        "Welcome backto Sahulat",
+        "Sign in"
+      ],
+      "alerts": [],
+      "brokenImages": [],
+      "overflowing": []
+    },
+    {
+      "id": "V01",
+      "file": "vendor-catalog.png",
+      "url": "http://localhost:3000/vendor/catalog",
+      "width": 1366,
+      "documentWidth": 1366,
+      "headings": [
+        "Your catalog"
+      ],
+      "alerts": [],
+      "brokenImages": [],
+      "overflowing": []
+    },
+    {
+      "id": "V06",
+      "file": "vendor-offers.png",
+      "url": "http://localhost:3000/vendor/offers",
+      "width": 1366,
+      "documentWidth": 1366,
+      "headings": [
+        "Customer offers"
+      ],
+      "alerts": [],
+      "brokenImages": [],
+      "overflowing": []
+    },
+    {
+      "id": "V07",
+      "file": "vendor-orders.png",
+      "url": "http://localhost:3000/vendor/orders",
+      "width": 1366,
+      "documentWidth": 1366,
+      "headings": [
+        "Orders"
+      ],
+      "alerts": [],
+      "brokenImages": [],
+      "overflowing": []
+    },
+    {
+      "id": "V08",
+      "file": "vendor-analytics.png",
+      "url": "http://localhost:3000/vendor/analytics",
+      "width": 1366,
+      "documentWidth": 1366,
+      "headings": [
+        "Analytics",
+        "Revenue & conversion",
+        "Top products (30d)"
+      ],
+      "alerts": [],
+      "brokenImages": [],
+      "overflowing": []
+    },
+    {
+      "id": "V09",
+      "file": "vendor-assistant.png",
+      "url": "http://localhost:3000/vendor/assistant",
+      "width": 1366,
+      "documentWidth": 1350,
+      "headings": [
+        "Ask Sahulat Assistant",
+        "Try a question",
+        "Show my draft products"
+      ],
+      "alerts": [],
+      "brokenImages": [],
+      "overflowing": []
+    }
+  ],
+  "events": [
+    {
+      "type": "http",
+      "scenario": "V01",
+      "status": 500,
+      "url": "http://localhost:5272/api/v1/vendors/049a072e-a576-5815-afdf-a96dcfdded55/catalog/products"
+    },
+    {
+      "type": "http",
+      "scenario": "V03",
+      "status": 500,
+      "url": "http://localhost:5272/api/v1/vendors/049a072e-a576-5815-afdf-a96dcfdded55/catalog/products"
+    },
+    {
+      "type": "http",
+      "scenario": "V11",
+      "status": 500,
+      "url": "http://localhost:5272/api/v1/vendors/049a072e-a576-5815-afdf-a96dcfdded55/catalog/products"
+    },
+    {
+      "type": "http",
+      "scenario": "V11",
+      "status": 500,
+      "url": "http://localhost:5272/api/v1/vendors/049a072e-a576-5815-afdf-a96dcfdded55/catalog/products"
+    },
+    {
+      "type": "http",
+      "scenario": "V12",
+      "status": 503,
+      "url": "http://localhost:5272/api/v1/vendors/049a072e-a576-5815-afdf-a96dcfdded55/commerce/orders"
+    },
+    {
+      "type": "http",
+      "scenario": "V01",
+      "status": 500,
+      "url": "http://localhost:5272/api/v1/vendors/049a072e-a576-5815-afdf-a96dcfdded55/catalog/products"
+    }
+  ]
+}

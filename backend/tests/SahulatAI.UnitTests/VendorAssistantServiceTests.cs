@@ -86,7 +86,7 @@ public sealed class VendorAssistantServiceTests
             CancellationToken cancellationToken) => Task.FromResult(new VendorCatalogPage([], null));
 
         public Task<VendorProductDetails?> GetProductDetailsAsync(Guid userId, Guid vendorId, Guid productId,
-            CancellationToken cancellationToken) => Task.FromResult<VendorProductDetails?>(null);
+            CancellationToken cancellationToken, Guid? listingsAfter = null) => Task.FromResult<VendorProductDetails?>(null);
 
         public Task<IReadOnlyList<CatalogCategory>> GetActiveCategoriesAsync(Guid userId, Guid vendorId,
             CancellationToken cancellationToken) => Task.FromResult<IReadOnlyList<CatalogCategory>>([]);

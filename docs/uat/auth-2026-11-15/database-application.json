@@ -1,0 +1,9 @@
+﻿{
+    "database":  "sahulat_ai_dev",
+    "migration":  "20261115_012_password_recovery_v1",
+    "migrationSha256":  "14e2b056fa7cde49dc5cae617dd6fbc2e70c37a2f00d0eb6b019e5ebfbb753eb",
+    "grantSha256":  "e9edc9457a135a299ca762574d4b9e9932526218f1911418e1ea4e6958f07f84",
+    "migrationApplied":  true,
+    "grantsApplied":  true,
+    "appliedAt":  "2026-11-15T10:56:50.5184507Z"
+}

@@ -1,7 +1,14 @@
 namespace SahulatAI.Application.Features.Catalog;
 
 public sealed record CreateProductVariant(
-    string VariantCode, decimal Price, string Currency, string Availability, bool AllowCustomerOffers = false);
+    string VariantCode,
+    decimal Price,
+    string Currency,
+    string Availability,
+    bool AllowCustomerOffers = false,
+    string? Color = null,
+    string? Size = null,
+    int? OnHandQuantity = null);
 
 public sealed record CreatedProductVariant(Guid VariantId, Guid ListingId);
 

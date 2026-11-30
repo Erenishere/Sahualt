@@ -1,0 +1,23 @@
+﻿{
+    "verifiedAt":  "2026-11-14T08:50:20.1050107Z",
+    "stages":  [
+                   {
+                       "stage":  "main",
+                       "ordersUrl":  "http://localhost:3000/orders",
+                       "httpStatus":  200,
+                       "buildId":  "LnxU-aAIChO_-unogWUmI",
+                       "catalogItems":  1,
+                       "liveness":  "live",
+                       "readiness":  "ready"
+                   },
+                   {
+                       "stage":  "preview",
+                       "ordersUrl":  "http://127.0.0.1:3002/orders",
+                       "httpStatus":  200,
+                       "buildId":  "0q-agj-yb9PeXQBJ9LW59",
+                       "catalogItems":  1,
+                       "liveness":  "live",
+                       "readiness":  "ready"
+                   }
+               ]
+}

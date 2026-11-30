@@ -14,7 +14,49 @@ public sealed record PublicProductSummary(
     string Availability,
     int? AvailableStock,
     bool AllowsOffers,
-    Guid? PrimaryImageId);
+    Guid? PrimaryImageId,
+    Guid? MatchedListingId = null,
+    Guid? MatchedVariantId = null,
+    string? MatchedColor = null,
+    string? MatchedSize = null);
+
+public sealed record PublicCatalogSearchFilters(
+    Guid? CategoryId = null,
+    decimal? MinimumPrice = null,
+    decimal? MaximumPrice = null,
+    string? Currency = null,
+    bool InStock = false,
+    IReadOnlyList<CatalogAttributeFilter>? Attributes = null,
+    string Sort = "relevance");
+
+public sealed record FashionClipProductResult(
+    PublicProductSummary Product,
+    Guid MatchedImageId,
+    double Similarity);
+
+public sealed record FashionClipCatalogSearchPage(
+    string Model,
+    string EmbeddingVersion,
+    string? Query,
+    IReadOnlyList<FashionClipProductResult> Results,
+    string? Transcript = null, IReadOnlyList<string>? Modalities = null, string? Language = null,
+    Guid? SearchId = null);
+
+public interface IFashionClipCatalogSearchService
+{
+    Task<FashionClipCatalogSearchPage> SearchMultimodalAsync(
+        string? query, byte[]? image, string? mediaType, byte[]? audio, string language,
+        string? category, string? vendorSlug, int limit,
+        PublicCatalogSearchFilters filters, CancellationToken cancellationToken);
+
+    Task<FashionClipCatalogSearchPage> SearchTextAsync(
+        string query, string? category, string? vendorSlug, int limit,
+        PublicCatalogSearchFilters filters, CancellationToken cancellationToken);
+
+    Task<FashionClipCatalogSearchPage> SearchImageAsync(
+        byte[] image, string mediaType, string? category, string? vendorSlug, int limit,
+        PublicCatalogSearchFilters filters, CancellationToken cancellationToken);
+}
 
 public sealed record PublicListing(
     Guid ListingId,
@@ -39,17 +81,27 @@ public sealed record PublicProductDetails(
     string? VendorDescription,
     string? Category,
     Guid? PrimaryImageId,
-    IReadOnlyList<PublicListing> Listings);
+    IReadOnlyList<PublicListing> Listings,
+    IReadOnlyList<PublicProductImage>? Images = null,
+    IReadOnlyList<PublicProductSpecification>? Specifications = null);
 
-public sealed record PublicProductPage(IReadOnlyList<PublicProductSummary> Items, Guid? NextAfter);
+public sealed record PublicProductImage(Guid ImageId);
+
+public sealed record PublicProductSpecification(
+    string Key, string Name, string Value, Guid? VariantId = null);
+
+public sealed record PublicProductPage(
+    IReadOnlyList<PublicProductSummary> Items, Guid? NextAfter,
+    long? TotalCount = null, string? AppliedSort = null, Guid? SearchId = null);
 
 public interface IPublicCatalogReader
 {
     Task<PublicProductPage> SearchAsync(string? query, string? category, string? vendorSlug,
-        Guid? after, int limit, CancellationToken cancellationToken);
+      Guid? after, int limit, PublicCatalogSearchFilters? filters, CancellationToken cancellationToken);
     Task<IReadOnlyList<PublicProductSummary>> ListSummariesByProductIdsAsync(
         IReadOnlyList<Guid> productIds, CancellationToken cancellationToken);
-    Task<PublicProductDetails?> GetAsync(Guid productId, CancellationToken cancellationToken);
+    Task<PublicProductDetails?> GetAsync(Guid productId, Guid? preferredListingId,
+        CancellationToken cancellationToken);
     Task<ProductImageContent?> GetImageAsync(Guid productId, Guid imageId,
         CancellationToken cancellationToken);
 }
@@ -59,7 +111,7 @@ public sealed record AccountProfile(
     string Email,
     string DisplayName,
     string? Phone,
-    IReadOnlyList<CustomerAddress> Addresses);
+    IReadOnlyList<CustomerAddress> Addresses, DateTimeOffset? EmailVerifiedAt = null);
 
 public sealed record CustomerAddress(
     Guid AddressId,
@@ -71,7 +123,7 @@ public sealed record CustomerAddress(
     string City,
     string? Province,
     string? PostalCode,
-    bool IsDefault);
+    bool IsDefault, DateTimeOffset? UpdatedAt = null);
 
 public sealed record UpdateAccountProfile(string DisplayName, string? Phone);
 public sealed record SaveCustomerAddress(
@@ -84,7 +136,7 @@ public sealed record SaveCustomerAddress(
     string City,
     string? Province,
     string? PostalCode,
-    bool IsDefault);
+    bool IsDefault, DateTimeOffset? ExpectedUpdatedAt = null);
 
 public sealed record OfferRecord(
     Guid OfferId,
@@ -102,10 +154,11 @@ public sealed record OfferRecord(
     string? CustomerMessage,
     DateTimeOffset ExpiresAt,
     DateTimeOffset CreatedAt,
-    DateTimeOffset UpdatedAt);
+    DateTimeOffset UpdatedAt,
+    int RoundNo = 1, int MaxRounds = 0, Guid? RuleId = null, int? RuleVersion = null, IReadOnlyList<OfferEvent>? Events = null);
 
-public sealed record CreateOffer(Guid ListingId, decimal OfferedPrice, string? Message);
-public sealed record VendorOfferDecision(string Action, decimal? CounterPrice);
+public sealed record CreateOffer(Guid ListingId, decimal OfferedPrice, string? Message, Guid? IdempotencyKey = null);
+public sealed record VendorOfferDecision(string Action, decimal? CounterPrice, DateTimeOffset? ExpectedUpdatedAt = null);
 
 public sealed record CheckoutItem(Guid ListingId, int Quantity);
 public sealed record DeliveryDetails(
@@ -121,7 +174,9 @@ public sealed record PlaceOrder(
     IReadOnlyList<CheckoutItem> Items,
     Guid? AcceptedOfferId,
     string PaymentMethod,
-    DeliveryDetails Delivery);
+    DeliveryDetails Delivery,
+    string? PromotionCode = null,
+    string? ExpectedQuote = null);
 
 public sealed record OrderItemRecord(
     Guid OrderItemId,
@@ -154,7 +209,11 @@ public sealed record OrderRecord(
     DeliveryDetails Delivery,
     DateTimeOffset PlacedAt,
     DateTimeOffset UpdatedAt,
-    IReadOnlyList<OrderItemRecord> Items);
+    IReadOnlyList<OrderItemRecord> Items,
+    IReadOnlyList<OrderStatusEvent>? Events = null,
+    OrderShipment? Shipment = null,
+    IReadOnlyList<OrderReview>? Reviews = null,
+    DateTimeOffset? CodCollectedAt = null);
 
 public enum CommerceWriteResult
 {
@@ -167,6 +226,9 @@ public enum CommerceWriteResult
 
 public interface IAccountStore
 {
+    Task<CommerceWriteResult> ArchiveAddressAsync(Guid userId,Guid addressId,DateTimeOffset? expectedUpdatedAt,CancellationToken token);
+    Task<IReadOnlyList<FollowedStore>?> GetFollowedStoresAsync(Guid userId,CancellationToken token);
+    Task<CommerceWriteResult> FollowStoreAsync(Guid userId,Guid vendorId,bool follow,CancellationToken token);
     Task<AccountProfile?> GetProfileAsync(Guid userId, CancellationToken cancellationToken);
     Task<CommerceWriteResult> UpdateProfileAsync(Guid userId, UpdateAccountProfile profile,
         CancellationToken cancellationToken);
@@ -176,24 +238,31 @@ public interface IAccountStore
 
 public interface ICommerceStore
 {
+    Task<CommerceWriteResult> SaveShipmentAsync(Guid userId, Guid vendorId, Guid orderId, SaveOrderShipment request, CancellationToken cancellationToken);
+    Task<CommerceWriteResult> RecordCodCollectionAsync(Guid userId, Guid vendorId, Guid orderId, RecordCodCollection request, CancellationToken cancellationToken);
+    Task<CommerceWriteResult> SubmitReviewAsync(Guid userId, Guid orderId, Guid itemId, SubmitOrderReview request, CancellationToken cancellationToken);
+    Task<Guid?> FindReviewableOrderAsync(Guid userId, Guid productId, CancellationToken cancellationToken);
     Task<IReadOnlyList<OfferRecord>> GetCustomerOffersAsync(Guid userId, string? status,
-        int limit, CancellationToken cancellationToken);
+        int limit, CancellationToken cancellationToken, Guid? before = null);
     Task<OfferRecord?> GetCustomerOfferAsync(Guid userId, Guid offerId,
         CancellationToken cancellationToken);
+    Task<CommerceWriteResult> CounterOfferAsync(Guid userId, Guid offerId, BuyerCounterOffer request, CancellationToken cancellationToken);
+    Task<VendorOfferRules?> GetOfferRulesAsync(Guid userId, Guid vendorId, CancellationToken cancellationToken);
+    Task<CommerceWriteResult> SaveOfferRulesAsync(Guid userId, Guid vendorId, SaveOfferRules request, CancellationToken cancellationToken);
     Task<OfferRecord?> CreateOfferAsync(Guid userId, CreateOffer request,
         CancellationToken cancellationToken);
     Task<CommerceWriteResult> WithdrawOfferAsync(Guid userId, Guid offerId,
         CancellationToken cancellationToken);
     Task<CommerceWriteResult> AcceptCounterOfferAsync(Guid userId, Guid offerId,
-        CancellationToken cancellationToken);
+        CancellationToken cancellationToken, DateTimeOffset? expectedUpdatedAt = null);
     Task<IReadOnlyList<OfferRecord>> GetVendorOffersAsync(Guid userId, Guid vendorId,
-        string? status, int limit, CancellationToken cancellationToken);
+        string? status, int limit, CancellationToken cancellationToken, Guid? before = null);
     Task<CommerceWriteResult> DecideOfferAsync(Guid userId, Guid vendorId, Guid offerId,
         VendorOfferDecision decision, CancellationToken cancellationToken);
     Task<OrderRecord?> PlaceOrderAsync(Guid userId, PlaceOrder request,
         CancellationToken cancellationToken);
     Task<IReadOnlyList<OrderRecord>> GetCustomerOrdersAsync(Guid userId, string? status,
-        int limit, CancellationToken cancellationToken);
+        int limit, CancellationToken cancellationToken, Guid? before = null);
     Task<OrderRecord?> GetCustomerOrderAsync(Guid userId, Guid orderId,
         CancellationToken cancellationToken);
     Task<CommerceWriteResult> CancelCustomerOrderAsync(Guid userId, Guid orderId,
@@ -215,10 +284,11 @@ public sealed record VendorCommerceSummary(
     int UnknownStockListings);
 
 public sealed record VendorStoreProfile(
-    Guid VendorId, string DisplayName, string Slug, string? Description, bool AllowCustomerOffers);
+    Guid VendorId, string DisplayName, string Slug, string? Description, bool AllowCustomerOffers,
+    StorefrontDetails? Details = null);
 
 public sealed record UpdateVendorStoreProfile(
-    string DisplayName, string? Description, bool AllowCustomerOffers);
+    string DisplayName, string? Description, bool AllowCustomerOffers, StorefrontDetails? Details = null);
 
 public interface IVendorSettingsStore
 {

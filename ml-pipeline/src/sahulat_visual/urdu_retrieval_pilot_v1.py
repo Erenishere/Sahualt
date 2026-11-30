@@ -27,6 +27,7 @@ from .encoders.base import VisualEncoder
 from .encoders.factory import MODEL_SPECS
 from .encoders.runtime import identity as make_identity
 from .errors import ConfigurationError, ModelLoadError
+from .images import load_image
 from .index import InMemoryVectorIndex
 from .io import content_hash, read_json, write_json
 from .pipeline import embed_catalogue
@@ -601,6 +602,68 @@ def rank_query(
     products = aggregate_products(neighbors, TOP_K)
     encoder.synchronize()
     return products, (perf_counter() - started) * 1000
+
+
+def search_text_with_loaded_encoder(
+    model_name: str, encoder: DualEncoder, index: InMemoryVectorIndex, query: str
+) -> dict[str, Any]:
+    """Exploratory text search over the verified pilot gallery."""
+    if not isinstance(query, str) or not query.strip():
+        raise ValueError("A text query is required")
+    if encoder.identity != index.identity:
+        raise PilotBlockedError("Loaded checkpoint/tokenizer identity differs from pilot index")
+    ranked, latency = rank_query(encoder, index, query.strip())
+    return {
+        "pilot_version": PILOT_VERSION,
+        "evaluation_status": "EXPLORATORY_NOT_BENCHMARKED",
+        "model": model_name,
+        "query_type": "text",
+        "query": query.strip(),
+        "top_5": [
+            {
+                "rank": rank,
+                "product_id": match.product_id,
+                "matched_image_id": match.matched_image_id,
+                "similarity": match.score,
+            }
+            for rank, match in enumerate(ranked, 1)
+        ],
+        "latency_ms": latency,
+    }
+
+
+def search_image_with_loaded_encoder(
+    model_name: str, encoder: DualEncoder, index: InMemoryVectorIndex, image_bytes: bytes
+) -> dict[str, Any]:
+    """Use the same FashionCLIP checkpoint and MAX product ranking for an uploaded image."""
+    if encoder.identity != index.identity:
+        raise PilotBlockedError("Loaded checkpoint/tokenizer identity differs from pilot index")
+    image = load_image(image_bytes)
+    try:
+        started = perf_counter()
+        vector = encoder.encode_images([image])[0]
+        neighbors = index.search(vector, index.count, encoder.identity)
+        ranked = aggregate_products(neighbors, TOP_K)
+        encoder.synchronize()
+        latency = (perf_counter() - started) * 1000
+    finally:
+        image.close()
+    return {
+        "pilot_version": PILOT_VERSION,
+        "evaluation_status": "EXPLORATORY_NOT_BENCHMARKED",
+        "model": model_name,
+        "query_type": "image",
+        "top_5": [
+            {
+                "rank": rank,
+                "product_id": match.product_id,
+                "matched_image_id": match.matched_image_id,
+                "similarity": match.score,
+            }
+            for rank, match in enumerate(ranked, 1)
+        ],
+        "latency_ms": latency,
+    }
 
 
 def retrieval_metrics(

@@ -1,0 +1,150 @@
+{
+  "schema_version": "asr-training-v1-source-registry-v1",
+  "protocol": {
+    "id": "ASR-TRAINING-DATA-V1",
+    "status": "PREREGISTERED_METADATA_ONLY",
+    "audit_date": "2026-10-17",
+    "frozen_evidence_policy": "VERIFY_ONLY_DO_NOT_MODIFY",
+    "no_audio_download": true,
+    "no_checkpoint_weight_download": true,
+    "no_model_execution": true,
+    "no_training_or_tuning": true
+  },
+  "sources": {
+    "common_voice_27_pashto": {
+      "publisher": "Mozilla Data Collective",
+      "dataset_id": "cmul9a3f008diny07cluf265u",
+      "url": "https://mozilladatacollective.com/datasets/cmul9a3f008diny07cluf265u",
+      "locale": "ps",
+      "release": "cv-corpus-27.0-2026-09-11",
+      "publisher_release_date": "9/28/2026",
+      "archive": "common-voice-scripted-speech-27-0-pashto-428b54b8.tar.gz",
+      "archive_size_display": "97.70 GB",
+      "archive_sha256": "NOT_ACQUIRED",
+      "license": "CC0-1.0",
+      "restrictions": [
+        "DO_NOT_IDENTIFY_SPEAKERS",
+        "DO_NOT_REHOST_OR_RESHARE_DATASET"
+      ],
+      "expected_metadata": {
+        "clip_count": 4802725,
+        "total_hours": 5284.19,
+        "validated_hours": 3336.84,
+        "speaker_count": 8426,
+        "sentence_count": 1930006,
+        "validated_clips": 3032803,
+        "invalidated_clips": 207105,
+        "other_clips": 1562817,
+        "train_clips": 237118,
+        "dev_clips": 15549,
+        "test_clips": 15549,
+        "average_clip_seconds": 3.961
+      },
+      "selected_manifest": "NOT_CREATED"
+    },
+    "common_voice_27_sindhi": {
+      "publisher": "Mozilla Data Collective",
+      "dataset_id": "cmu5wbmn400bco107vi2n2yhb",
+      "url": "https://mozilladatacollective.com/datasets/cmu5wbmn400bco107vi2n2yhb",
+      "locale": "sd",
+      "release": "cv-corpus-27.0-2026-09-11",
+      "publisher_release_date": "9/17/2026",
+      "archive": "common-voice-scripted-speech-27-0-sindhi-47fa7a15.tar.gz",
+      "archive_size_display": "1.33 GB",
+      "archive_sha256": "NOT_ACQUIRED",
+      "license": "CC0-1.0",
+      "restrictions": [
+        "DO_NOT_IDENTIFY_SPEAKERS",
+        "DO_NOT_REHOST_OR_RESHARE_DATASET"
+      ],
+      "expected_metadata": {
+        "clip_count": 66263,
+        "total_hours": 73.38,
+        "validated_hours": 0.36,
+        "speaker_count": 35,
+        "sentence_count": 13419,
+        "validated_clips": 328,
+        "invalidated_clips": 366,
+        "other_clips": 65569,
+        "train_clips": 286,
+        "dev_clips": 0,
+        "test_clips": 42,
+        "average_clip_seconds": 3.987
+      },
+      "selected_manifest": "NOT_CREATED"
+    },
+    "fleurs_sindhi": {
+      "role": "EXISTING_REFERENCE_ONLY",
+      "training_overlap": "DECLARED_IN_CANOPY_M",
+      "frozen_evaluation_policy": "DO_NOT_RERUN_OR_MODIFY"
+    },
+    "sindhi_holdout_v1": {
+      "role": "INDEPENDENT_FINAL_EVALUATION",
+      "status": "PENDING",
+      "required_recordings": 100,
+      "current_recordings": 0,
+      "model_evaluation": "NOT_RUN"
+    },
+    "pashto_audio_visual": {
+      "role": "POSSIBLE_SUPPLEMENTARY_SOURCE",
+      "status": "QUARANTINED_AUDIT_ONLY",
+      "rights_and_transcript_review": "OUTSTANDING"
+    }
+  },
+  "models": {
+    "pashto_ghag": {
+      "repository": "Nasimbahar/pashto-ghag-whisper-medium-asr",
+      "revision": "ed20e00d47d0852ed24f07b4370c0bdac2e5f241",
+      "base_model": "openai/whisper-medium",
+      "license": "apache-2.0",
+      "language": "ps",
+      "declared_training_dataset": "mozilla-foundation/common_voice_17_0",
+      "declared_training_clips": 73355,
+      "declared_training_hours": 54.391,
+      "weights_file": "model.safetensors",
+      "weights_bytes": 3055544304,
+      "weights_sha256": "db85fb96f6dfe2026be8557a20494133b37630953420a6bf50d542e0d4fa0240",
+      "optimizer_state": "NOT_PUBLISHED_FRESH_OPTIMIZER_REQUIRED",
+      "cross_release_overlap": "COMMON_VOICE_17_TO_27_AUDIT_REQUIRED"
+    },
+    "canopy_m": {
+      "repository": "ProximaAI/Canopy-M",
+      "revision": "8b6556c3e06dec24726816e6a32e8be27fdbc881",
+      "license": "apache-2.0",
+      "languages": [
+        "urd",
+        "snd"
+      ],
+      "architecture": "57.9M_PARAMETER_CONFORMER_CTC",
+      "checkpoint_file": "canopy-m.pt",
+      "checkpoint_bytes": 231426769,
+      "checkpoint_sha256": "4b06bf3a7db804746b6b3a72920d756cac2bc8871afd8958b3f517779c630a83",
+      "model_config_file": "model_config.json",
+      "model_config_sha256": "3e30e604acf5fcb31dfc25c6b6c600f5e966eccb45d3feecc2472c667f589c46",
+      "tokenizer_file": "tokenizer.json",
+      "tokenizer_sha256": "b78e2411ba05548655a40d93183d1cd400a39d220d008cebd24d939279e6c407",
+      "vocabulary_size": 181,
+      "ctc_blank_token": "<blank>",
+      "ctc_blank_id": 0,
+      "declared_training_exposure": [
+        "COMMON_VOICE_SINDHI_RELEASE_UNSPECIFIED",
+        "FLEURS_SD_IN"
+      ],
+      "declared_common_voice_train_hours": 71.5,
+      "declared_fleurs_train_hours": 12.3,
+      "inference_repository": "Proxima-AI-Co/canopy",
+      "inference_repository_commit": "13b8e7ad194aa07cc3c5834408fbe69fe7b63f1c",
+      "training_compatibility": "BLOCKED_WEIGHT_SCHEMA_AND_TRAINING_LOOP_REVIEW"
+    }
+  },
+  "execution_policy": {
+    "source_archive_sha256_required_before_processing": true,
+    "sample_manifests_must_be_frozen_before_training": true,
+    "audio_and_transcript_qa_required": true,
+    "cross_release_audio_and_text_overlap_audit_required": true,
+    "speaker_keys_may_only_group_samples_and_must_not_be_reidentified": true,
+    "unvalidated_audio_requires_separate_human_review": true,
+    "frozen_eval_voice_v1_and_fleurs_are_immutable": true,
+    "production_or_model_selection_decision_authorized": false
+  }
+}

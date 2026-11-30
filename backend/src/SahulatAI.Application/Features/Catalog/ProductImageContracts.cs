@@ -8,6 +8,8 @@ public interface IProductImageWriter
 {
     Task<UploadedProductImage?> UploadAsync(Guid userId, Guid vendorId, Guid productId,
         byte[] bytes, string mimeType, int width, int height, CancellationToken cancellationToken);
+    Task<bool> ArchiveAsync(Guid userId, Guid vendorId, Guid productId, Guid imageId,
+        CancellationToken cancellationToken);
 }
 
 public interface IProductImageReader

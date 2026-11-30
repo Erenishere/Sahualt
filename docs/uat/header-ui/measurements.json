@@ -1,0 +1,265 @@
+{
+  "testedAt": "2026-11-08T11:17:24.867Z",
+  "scope": "Customer header visual UI only; signed-out; no application changes",
+  "results": [
+    {
+      "viewport": 320,
+      "header": {
+        "x": 0,
+        "y": 0,
+        "width": 320,
+        "height": 70
+      },
+      "documentWidth": 320,
+      "controls": [
+        {
+          "name": "Sahulat home",
+          "x": 16,
+          "y": 12.5,
+          "width": 132.859375,
+          "height": 44
+        },
+        {
+          "name": "Open navigation",
+          "x": 266,
+          "y": 12.5,
+          "width": 38,
+          "height": 44
+        }
+      ],
+      "overlaps": [],
+      "menuExpanded": "true",
+      "menuLinks": [
+        "Shop",
+        "My Offers",
+        "My Orders",
+        "For Vendors",
+        "Sign In"
+      ],
+      "escapeClosesMenu": false,
+      "keyboardFocus": {
+        "tag": "INPUT",
+        "label": "Search products",
+        "outline": "none"
+      }
+    },
+    {
+      "viewport": 390,
+      "header": {
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 70
+      },
+      "documentWidth": 390,
+      "controls": [
+        {
+          "name": "Sahulat home",
+          "x": 16,
+          "y": 12.5,
+          "width": 132.859375,
+          "height": 44
+        },
+        {
+          "name": "Open navigation",
+          "x": 336,
+          "y": 12.5,
+          "width": 38,
+          "height": 44
+        }
+      ],
+      "overlaps": [],
+      "menuExpanded": "true",
+      "menuLinks": [
+        "Shop",
+        "My Offers",
+        "My Orders",
+        "For Vendors",
+        "Sign In"
+      ],
+      "escapeClosesMenu": false,
+      "keyboardFocus": {
+        "tag": "INPUT",
+        "label": "Search products",
+        "outline": "none"
+      }
+    },
+    {
+      "viewport": 768,
+      "header": {
+        "x": 0,
+        "y": 0,
+        "width": 768,
+        "height": 82
+      },
+      "documentWidth": 768,
+      "controls": [
+        {
+          "name": "Sahulat home",
+          "x": 32.625,
+          "y": 17,
+          "width": 155.5,
+          "height": 47
+        },
+        {
+          "name": "Sign In",
+          "x": 582.6875,
+          "y": 17,
+          "width": 100.6875,
+          "height": 47
+        },
+        {
+          "name": "Open navigation",
+          "x": 697.375,
+          "y": 18.5,
+          "width": 38,
+          "height": 44
+        }
+      ],
+      "overlaps": [],
+      "menuExpanded": "true",
+      "menuLinks": [
+        "Shop",
+        "My Offers",
+        "My Orders",
+        "For Vendors",
+        "Sign In"
+      ],
+      "escapeClosesMenu": false,
+      "keyboardFocus": {
+        "tag": "INPUT",
+        "label": "Search products",
+        "outline": "none"
+      }
+    },
+    {
+      "viewport": 1024,
+      "header": {
+        "x": 0,
+        "y": 0,
+        "width": 1024,
+        "height": 82
+      },
+      "documentWidth": 1024,
+      "controls": [
+        {
+          "name": "Sahulat home",
+          "x": 43.515625,
+          "y": 17,
+          "width": 155.5,
+          "height": 47
+        },
+        {
+          "name": "Sign In",
+          "x": 827.796875,
+          "y": 17,
+          "width": 100.6875,
+          "height": 47
+        },
+        {
+          "name": "Open navigation",
+          "x": 942.484375,
+          "y": 18.5,
+          "width": 38,
+          "height": 44
+        }
+      ],
+      "overlaps": [],
+      "menuExpanded": "true",
+      "menuLinks": [
+        "Shop",
+        "My Offers",
+        "My Orders",
+        "For Vendors",
+        "Sign In"
+      ],
+      "escapeClosesMenu": false,
+      "keyboardFocus": {
+        "tag": "INPUT",
+        "label": "Search products",
+        "outline": "none"
+      }
+    },
+    {
+      "viewport": 1440,
+      "header": {
+        "x": 0,
+        "y": 0,
+        "width": 1440,
+        "height": 82
+      },
+      "documentWidth": 1440,
+      "controls": [
+        {
+          "name": "Sahulat home",
+          "x": 61.1875,
+          "y": 17,
+          "width": 155.5,
+          "height": 47
+        },
+        {
+          "name": "Shop",
+          "x": 245.484375,
+          "y": 18,
+          "width": 51,
+          "height": 45
+        },
+        {
+          "name": "My Offers",
+          "x": 305.484375,
+          "y": 18,
+          "width": 80.578125,
+          "height": 45
+        },
+        {
+          "name": "My Orders",
+          "x": 395.0625,
+          "y": 18,
+          "width": 85.25,
+          "height": 45
+        },
+        {
+          "name": "For Vendors",
+          "x": 489.3125,
+          "y": 18,
+          "width": 97.6875,
+          "height": 45
+        },
+        {
+          "name": "Search products, brands or ask anything...",
+          "x": 729.734375,
+          "y": 30,
+          "width": 364,
+          "height": 21
+        },
+        {
+          "name": "View cart",
+          "x": 1140.53125,
+          "y": 18.5,
+          "width": 40,
+          "height": 44
+        },
+        {
+          "name": "Account",
+          "x": 1209.328125,
+          "y": 18.5,
+          "width": 40,
+          "height": 44
+        },
+        {
+          "name": "Sign In",
+          "x": 1278.125,
+          "y": 17,
+          "width": 100.6875,
+          "height": 47
+        }
+      ],
+      "overlaps": [],
+      "keyboardFocus": {
+        "tag": "BUTTON",
+        "label": "Sahulat home",
+        "outline": "solid"
+      }
+    }
+  ]
+}

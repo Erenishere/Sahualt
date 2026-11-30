@@ -1,0 +1,15 @@
+﻿{
+    "user":  "sahulat_api_commerce",
+    "profileVerificationRead":  true,
+    "addressArchive":  true,
+    "bookmarksWrite":  true,
+    "inboxRead":  true,
+    "markRead":  true,
+    "preferencesWrite":  true,
+    "dispatcherExecute":  true,
+    "inboxInsertDenied":  true,
+    "inboxContentWriteDenied":  true,
+    "outboxReadDenied":  true,
+    "captureFunctionExecuteDenied":  true,
+    "verifiedAt":  "2026-11-14T17:47:08.9789369Z"
+}

@@ -1,0 +1,297 @@
+{
+  "runAt": "2026-11-08T11:15:59.386Z",
+  "environment": "Local development localhost:3000 / :5272 / FashionCLIP :8766",
+  "method": "Agent-executed real browser/API UAT; no business-owner signoff claimed",
+  "counts": {
+    "PASS": 28,
+    "FAIL": 5,
+    "BLOCKED": 3
+  },
+  "results": [
+    {
+      "id": "UAT-01",
+      "story": "Open marketplace",
+      "expected": "Homepage renders without a server error",
+      "status": "PASS",
+      "actual": "Expected behavior observed",
+      "durationMs": 1834
+    },
+    {
+      "id": "UAT-02",
+      "story": "Anonymous access protection",
+      "expected": "Private endpoints return 401",
+      "status": "PASS",
+      "actual": "Expected behavior observed",
+      "durationMs": 47
+    },
+    {
+      "id": "UAT-03",
+      "story": "Vendor signs in through UI",
+      "expected": "Authenticated owner opens vendor overview",
+      "status": "PASS",
+      "actual": "Expected behavior observed",
+      "durationMs": 3374
+    },
+    {
+      "id": "UAT-04",
+      "story": "Overview and setup checklist",
+      "expected": "Counts and setup states load without unavailable errors",
+      "status": "PASS",
+      "actual": "Products 7; eligible listings 0; indexed images 7; failed images 0",
+      "durationMs": 371
+    },
+    {
+      "id": "UAT-05",
+      "story": "Public storefront",
+      "expected": "Authoritative name and description; no unsupported verification badge",
+      "status": "PASS",
+      "actual": "Expected behavior observed",
+      "durationMs": 1385
+    },
+    {
+      "id": "UAT-06",
+      "story": "Unknown storefront",
+      "expected": "Unknown store URL and public API return 404",
+      "status": "PASS",
+      "actual": "Expected behavior observed",
+      "durationMs": 676
+    },
+    {
+      "id": "UAT-07",
+      "story": "Store filters and empty results",
+      "expected": "Server filtering returns an empty list while preserving store identity",
+      "status": "PASS",
+      "actual": "Confirmed in-stock results: 0",
+      "durationMs": 1095
+    },
+    {
+      "id": "UAT-08",
+      "story": "Save store settings",
+      "expected": "Owner saves current profile through UI",
+      "status": "PASS",
+      "actual": "Expected behavior observed",
+      "durationMs": 1148
+    },
+    {
+      "id": "UAT-09",
+      "story": "Cross-vendor isolation",
+      "expected": "Owner cannot read another store settings, setup or team",
+      "status": "PASS",
+      "actual": "Expected behavior observed",
+      "durationMs": 15
+    },
+    {
+      "id": "UAT-10",
+      "story": "Create private draft",
+      "expected": "A new UAT product remains a draft",
+      "status": "PASS",
+      "actual": "Expected behavior observed",
+      "durationMs": 47
+    },
+    {
+      "id": "UAT-11",
+      "story": "Publication validation",
+      "expected": "Incomplete product cannot be published",
+      "status": "PASS",
+      "actual": "Expected behavior observed",
+      "durationMs": 25
+    },
+    {
+      "id": "UAT-12",
+      "story": "Variant and draft inventory",
+      "expected": "Valid variant created; negative stock and zero in-stock are rejected",
+      "status": "PASS",
+      "actual": "Expected behavior observed",
+      "durationMs": 66
+    },
+    {
+      "id": "UAT-13",
+      "story": "Valid product image upload",
+      "expected": "Existing catalog image can be uploaded to the private draft",
+      "status": "PASS",
+      "actual": "Expected behavior observed",
+      "durationMs": 368
+    },
+    {
+      "id": "UAT-14",
+      "story": "Readiness is distinct from publication",
+      "expected": "Draft with stock and an image still has zero purchasable listings",
+      "status": "PASS",
+      "actual": "Expected behavior observed",
+      "durationMs": 20
+    },
+    {
+      "id": "UAT-15",
+      "story": "Invalid lifecycle action",
+      "expected": "Pausing an unpublished draft is rejected",
+      "status": "PASS",
+      "actual": "Expected behavior observed",
+      "durationMs": 25
+    },
+    {
+      "id": "UAT-16",
+      "story": "Customer account and empty orders",
+      "expected": "New customer can sign in, view profile and see no orders",
+      "status": "PASS",
+      "actual": "Expected behavior observed",
+      "durationMs": 1097
+    },
+    {
+      "id": "UAT-17",
+      "story": "Private draft cannot be ordered",
+      "expected": "Checkout and offers against the unpublished variant are rejected",
+      "status": "FAIL",
+      "actual": "HTTP 500; expected 409\n\n500 !== 409\n",
+      "durationMs": 71
+    },
+    {
+      "id": "UAT-18",
+      "story": "Invite through owner UI",
+      "expected": "Owner invites an existing account as staff",
+      "status": "FAIL",
+      "actual": "locator.waitFor: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('status').filter({ hasText: 'No email has been sent' }) to be visible\u001b[22m\n",
+      "durationMs": 31299
+    },
+    {
+      "id": "UAT-19",
+      "story": "Accept invitation through recipient UI",
+      "expected": "Authenticated recipient accepts and gains staff access",
+      "status": "PASS",
+      "actual": "Expected behavior observed",
+      "durationMs": 2712
+    },
+    {
+      "id": "UAT-20",
+      "story": "Staff restrictions",
+      "expected": "Staff cannot change store settings, publish/archive products or invite managers",
+      "status": "PASS",
+      "actual": "Expected behavior observed",
+      "durationMs": 57
+    },
+    {
+      "id": "UAT-21",
+      "story": "Owner protection and role validation",
+      "expected": "Existing owner cannot be demoted/revoked; owner invitation role is invalid",
+      "status": "PASS",
+      "actual": "Expected behavior observed",
+      "durationMs": 34
+    },
+    {
+      "id": "UAT-22",
+      "story": "Viewer navigation and permissions",
+      "expected": "Viewer has read-only catalog access and no financial navigation",
+      "status": "PASS",
+      "actual": "Expected behavior observed",
+      "durationMs": 62317
+    },
+    {
+      "id": "UAT-23",
+      "story": "Mobile vendor layout",
+      "expected": "390px viewport has no document-wide horizontal overflow",
+      "status": "PASS",
+      "actual": "Expected behavior observed",
+      "durationMs": 107
+    },
+    {
+      "id": "UAT-24",
+      "story": "Immediate revocation",
+      "expected": "Revoked member loses access with their current cookie",
+      "status": "PASS",
+      "actual": "Expected behavior observed",
+      "durationMs": 50
+    },
+    {
+      "id": "UAT-25",
+      "story": "Live FashionCLIP text plus image",
+      "expected": "Real model request returns one response and input metadata",
+      "status": "PASS",
+      "actual": "HTTP 200, model fashionclip, 0 eligible products",
+      "durationMs": 323
+    },
+    {
+      "id": "UAT-26",
+      "story": "Empty multimodal input validation",
+      "expected": "Request with no text/image/audio returns 400",
+      "status": "PASS",
+      "actual": "Expected behavior observed",
+      "durationMs": 7
+    },
+    {
+      "id": "UAT-27",
+      "story": "Voice outage handling",
+      "expected": "UI retains WAV and displays an unavailable error when real voice service is down",
+      "status": "PASS",
+      "actual": "Expected behavior observed",
+      "durationMs": 1336
+    },
+    {
+      "id": "UAT-28",
+      "story": "Missing multimodal cache",
+      "expected": "Fresh browser results URL asks the user to repeat search",
+      "status": "PASS",
+      "actual": "Expected behavior observed",
+      "durationMs": 1055
+    },
+    {
+      "id": "UAT-29-offers",
+      "story": "Vendor offers screen",
+      "expected": "Screen renders actual backend state without an error",
+      "status": "FAIL",
+      "actual": "locator.waitFor: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('heading', { name: 'Offers', exact: true }) to be visible\u001b[22m\n",
+      "durationMs": 32941
+    },
+    {
+      "id": "UAT-29-orders",
+      "story": "Vendor orders screen",
+      "expected": "Screen renders actual backend state without an error",
+      "status": "FAIL",
+      "actual": "Expected values to be strictly equal:\n\n1 !== 0\n",
+      "durationMs": 2610
+    },
+    {
+      "id": "UAT-29-analytics",
+      "story": "Vendor analytics screen",
+      "expected": "Screen renders actual backend state without an error",
+      "status": "FAIL",
+      "actual": "locator.waitFor: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('heading', { name: 'Sales analytics', exact: true }) to be visible\u001b[22m\n",
+      "durationMs": 31646
+    },
+    {
+      "id": "UAT-30",
+      "story": "Logout",
+      "expected": "Owner signs out and private API returns 401",
+      "status": "PASS",
+      "actual": "Expected behavior observed",
+      "durationMs": 24
+    },
+    {
+      "id": "UAT-B01",
+      "story": "Successful offer-to-COD-order fulfillment and last-unit concurrency",
+      "expected": "Complete the successful end-to-end user journey",
+      "status": "BLOCKED",
+      "actual": "Shared live catalog has zero eligible in-stock listings. Test fixtures were kept private; real stock/publication was not modified."
+    },
+    {
+      "id": "UAT-B02",
+      "story": "English/Urdu/Sindhi real voice transcription",
+      "expected": "Complete the successful end-to-end user journey",
+      "status": "BLOCKED",
+      "actual": "No voice HTTP service is running on port 8001. The real 503 recovery path was tested separately."
+    },
+    {
+      "id": "UAT-B03",
+      "story": "Branding, shipping/returns, payouts and recovery acceptance",
+      "expected": "Complete the successful end-to-end user journey",
+      "status": "BLOCKED",
+      "actual": "These are documented later-phase capabilities, not implemented release features."
+    },
+    {
+      "id": "UAT-C01",
+      "story": "Archive private UAT draft",
+      "expected": "UAT draft leaves the operational catalog",
+      "status": "PASS",
+      "actual": "Expected behavior observed",
+      "durationMs": 43
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "starttls": true,
+  "authenticated": false,
+  "authenticationMechanism": "LOGIN",
+  "error": "SMTPAuthenticationError",
+  "statusCode": 535,
+  "retestAfterReportedLocalUpdate": "also rejected",
+  "emailSent": false,
+  "recoveryEnabled": false
+}

@@ -1,0 +1,29 @@
+{
+  "method": "Real ASR service; cached public read speech, not fashion-query accuracy or independent evaluation.",
+  "results": [
+    {
+      "language": "en",
+      "status": "PASS",
+      "source": "Cached public FLEURS en_us",
+      "model": "whisper-large-v3",
+      "text": "Unfortunately, studying traffic flow is difficult because driver behavior cannot be predicted with 100% certainty.",
+      "seconds": 28.05
+    },
+    {
+      "language": "ur",
+      "status": "PASS",
+      "source": "Cached public FLEURS ur_pk",
+      "model": "canopy-m",
+      "text": "تاہم اس نے مزید کہا کہ انسے اس ذمہ داری کا نہ پوچھا جائے جو ان کی ترقی کے مرحلے فرض و صلاحیتوں سے آگے بڑھ گئ ہے",
+      "seconds": 0.64
+    },
+    {
+      "language": "sd",
+      "status": "PASS",
+      "source": "Cached public FLEURS sd_in",
+      "model": "canopy-m",
+      "text": "جڏهن ته اڪثر ڪري صرف اهو ناقص اسٽيٽاپ هوندو آهي پيرس هلڻ جي بهترين طريقو اڃا تائين پنهنجي بهترين ربي تي رهڻ آهي ڪنهن بين ماڻهن وانگر عمل ڪرڻ جيڪو آهي پهترين پرورش پليو اهو پورو ڪرڻ بابت تمام آسان ٿي ويندو",
+      "seconds": 2.61
+    }
+  ]
+}

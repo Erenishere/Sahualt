@@ -1,0 +1,50 @@
+{
+  "status": "live-preview-and-main-verified",
+  "preview": {
+    "buildId": "izEYrZnTTsT_XnqbwNC5j",
+    "directory": ".next-offers-preview",
+    "api": "http://127.0.0.1:5273",
+    "passed": 20,
+    "failed": 0,
+    "cleanup": true,
+    "verifiedAt": "2026-11-14T16:51:10.7420481Z",
+    "rollbackContainer": "sahulat-api-5273-pre-offers-20261114-084932-026590"
+  },
+  "main": {
+    "buildId": "7uD2WOTctO1_-gCcqjsrF",
+    "directory": ".next-offers-main",
+    "api": "http://localhost:5272",
+    "passed": 20,
+    "failed": 0,
+    "cleanup": true,
+    "verifiedAt": "2026-11-14T16:52:49.0171063Z",
+    "rollbackContainer": "sahulat-api-5272-pre-offers-20261114-085111-f7f1e4"
+  },
+  "backendImage": "sahulat-api:offers-20261114",
+  "backendImageId": "sha256:36dd9392b936341ebc23748c6f213e2a24ad135e9389e294719350e25a4189fc",
+  "migration": "20261114_010_controlled_offers_v1",
+  "migrationSha256": "EAB700D62448483825A809A70EBF53BCBB3BA7FF676C9DF83B822A91C0C59339",
+  "grantSha256": "75D4DBB0255A2E21172B2FEC8E49416216EBDCD9BA08923F9D529AFE4E70F14F",
+  "migrationApproved": true,
+  "migrationApplied": true,
+  "liveAcceptance": "preview 20 passed; main 20 passed; zero failures and scoped cleanup successful in both",
+  "roundLimitConfirmed": 3,
+  "grantsApplied": true,
+  "runtimePrivilegeProbe": "docs/uat/phase-two-offers/runtime-privileges.json",
+  "cutoverRejection": "blocked by policy; rejected before execution",
+  "operatorCommand": "powershell.exe -NoProfile -File scripts/rollout-orders.ps1 -Feature Offers -Apply",
+  "operatorPreflightPassed": true,
+  "operatorApplyExecuted": true,
+  "lastFailedRunCleanup": true,
+  "checkoutSelectorFixVerified": true,
+  "fixtureBrowserChecks": 13,
+  "fixtureBrowserFailures": 0,
+  "checkoutJourneyFixVerified": true,
+  "checkoutJourneyRegression": "accepted-offer-checkout-controls-complete-confirmed-order",
+  "postRolloutVerification": "docs/uat/phase-two-offers/post-rollout-verification.json",
+  "containerRetention": {
+    "running": 2,
+    "stoppedRollback": 2,
+    "oldStoppedRemoved": 5
+  }
+}

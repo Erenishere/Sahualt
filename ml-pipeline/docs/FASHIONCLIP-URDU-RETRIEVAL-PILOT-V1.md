@@ -105,8 +105,13 @@ python scripts/fashionclip_urdu_retrieval_pilot_v1.py serve --model fashionclip
 The sample is illustrative only, not part of the evaluation set, and its English
 wording is not claimed to be human-verified. Without an English query or enabled
 translation adapter the demo embeds the original Urdu directly. The API binds to
-loopback only, and exposes `POST /api/search`, `GET /api/status`, and verified
-gallery thumbnails; it is not mounted into production.
+loopback only, and exposes `POST /api/search`, `POST /api/search/text`,
+`POST /api/search/image`, `GET /api/status`, and verified gallery thumbnails.
+The text endpoint accepts `{ "query": "..." }`; the image endpoint accepts raw
+JPEG, PNG, or WebP bytes (20 MB maximum). A development-only frontend view at
+`/search?mode=fashionclip` uses these endpoints through a Next.js server proxy
+when `NEXT_PUBLIC_FASHIONCLIP_PILOT=1`. Results remain local fixture matches,
+not live catalog listings or purchasable products.
 
 Additional exploratory inputs (also not human-reviewed evaluation queries):
 

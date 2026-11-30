@@ -1,0 +1,36 @@
+{
+  "frontend": "http://127.0.0.1:3002",
+  "frontendPreview": null,
+  "api": "http://127.0.0.1:5273",
+  "syntheticResponses": false,
+  "ordersPlaced": false,
+  "offersSubmitted": false,
+  "dataset": "Existing local development catalog, not production-data certification",
+  "productId": "01a1bf62-a6d5-7623-96ff-88553fb3dab3",
+  "imagesOnSelectedProduct": 1,
+  "specificationsOnSelectedProduct": 0,
+  "passed": 5,
+  "failed": 0,
+  "results": [
+    {
+      "name": "public-gallery-and-specification-contract-for-existing-catalog",
+      "status": "PASS"
+    },
+    {
+      "name": "real-product-images-and-selected-listing-render",
+      "status": "PASS"
+    },
+    {
+      "name": "real-gallery-zoom-and-information-tabs",
+      "status": "PASS"
+    },
+    {
+      "name": "real-product-responsive-layout",
+      "status": "PASS"
+    },
+    {
+      "name": "guest-buy-now-keeps-exact-variant-and-sign-in-intent-without-purchase",
+      "status": "PASS"
+    }
+  ]
+}

@@ -1,0 +1,62 @@
+{
+  "runAt": "2026-11-09T10:13:48.283Z",
+  "method": "Live local API checks with catalog.json. Browser UI checks remain in frontend/tests/*.browser.cjs.",
+  "results": [
+    {
+      "id": "S01",
+      "story": "Fashion-only storefront",
+      "expected": "Seven published in-stock fashion-uat products.",
+      "status": "PASS",
+      "actual": "7 published in-stock products."
+    },
+    {
+      "id": "S02",
+      "story": "Text search: green embroidered kurta",
+      "expected": "Expected item in top three.",
+      "status": "PASS",
+      "actual": "Rank 1 for Emerald Embroidered Lawn Kurta."
+    },
+    {
+      "id": "S03",
+      "story": "Text search: embroidered khussa shoes",
+      "expected": "Expected item in top three.",
+      "status": "PASS",
+      "actual": "Rank 1 for Embroidered Khussa."
+    },
+    {
+      "id": "S04",
+      "story": "Text search: chiffon scarf",
+      "expected": "Expected item in top three.",
+      "status": "PASS",
+      "actual": "Rank 1 for Premium Chiffon Scarf."
+    },
+    {
+      "id": "S05",
+      "story": "Image-only search",
+      "expected": "Reference image matches top three.",
+      "status": "PASS",
+      "actual": "Reference garment rank 1."
+    },
+    {
+      "id": "S06",
+      "story": "Context + budget",
+      "expected": "PKR 5000 cap and vendor scope.",
+      "status": "PASS",
+      "actual": "5 results under budget."
+    },
+    {
+      "id": "S09",
+      "story": "Human microphone + real fashion query",
+      "status": "PENDING",
+      "expected": "Record, review transcript, search, judge relevance.",
+      "actual": "Requires human microphone session on the running frontend."
+    },
+    {
+      "id": "S10",
+      "story": "Pashto proposal acceptance",
+      "status": "BLOCKED",
+      "expected": "Pashto recording and retrieval.",
+      "actual": "Serving contract rejects Pashto; UI shows unavailable."
+    }
+  ]
+}

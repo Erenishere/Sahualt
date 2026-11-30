@@ -31,6 +31,10 @@ export async function backendGet<T>(path: string): Promise<T> {
   return backendRequest<T>(path);
 }
 
+export async function backendDelete(path: string): Promise<void> {
+  return backendRequest<void>(path, { method: "DELETE" });
+}
+
 export async function backendPost<T>(path: string, body?: object): Promise<T> {
   return backendRequest<T>(path, {
     method: "POST",

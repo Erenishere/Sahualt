@@ -1,0 +1,17 @@
+.account-columns { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 24px; align-items: start; }
+.customer-account .panel, .customer-notifications .panel { margin: 22px 0; }
+.customer-account .title-row, .customer-notifications .title-row { gap: 18px; flex-wrap: wrap; }
+.customer-account button, .customer-notifications button, .store-follow button { min-height: 44px; border: 1px solid var(--line); border-radius: 10px; padding: 10px 16px; }
+.customer-account .field, .notification-preferences .account-check { margin: 14px 0; }
+.account-links, .store-follow { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; margin: 18px 0; }
+.account-check { display: flex; align-items: center; gap: 10px; margin: 16px 0; }
+.account-check input { width: 18px; height: 18px; accent-color: var(--green); flex-shrink: 0; }
+.address-list article, .followed-stores article { border-bottom: 1px solid var(--line); padding: 18px 0; }
+.account-success { color: var(--green); padding: 12px; background: var(--cream); border-radius: 10px; }
+.notification-list { display: grid; gap: 18px; }
+.notification-list .panel { margin: 0; }
+.notification-card time { font-size: 12px; color: var(--muted); }
+.notification-unread { border-left: 4px solid var(--green); }
+.notification-preferences { margin-top: 36px; }
+.preference-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 0 20px; }
+@media(max-width:760px) { .account-columns, .preference-grid { grid-template-columns: 1fr; } .account-columns { gap: 0; } .account-links button { flex-grow: 1; } .customer-account .panel { min-width: 0; } }

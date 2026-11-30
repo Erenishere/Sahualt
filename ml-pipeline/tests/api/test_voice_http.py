@@ -9,10 +9,11 @@ from threading import Event, Thread
 import pytest
 from fastapi.testclient import TestClient
 
-from sahulat_api.voice import VoiceHttpSettings, create_voice_app
+from sahulat_api.voice import VoiceHttpSettings, VoiceLanguageRouter, create_voice_app
 from sahulat_voice.adapters import STTAdapter
 from sahulat_voice.audio import MAX_AUDIO_BYTES, ValidatedAudio
-from sahulat_voice.contracts import MODEL_SPECS, Language
+from sahulat_voice.canopy import CANOPY_SPEC
+from sahulat_voice.contracts import MODEL_SPECS, Language, ModelSpec
 from sahulat_voice.service import TranscriptionService
 
 
@@ -39,9 +40,13 @@ class FakeAdapter(STTAdapter):
 
 
 def app(adapter: STTAdapter | None = None):
+    canopy = FakeAdapter()
+    canopy.spec = CANOPY_SPEC
     return create_voice_app(
         VoiceHttpSettings(),
-        service_factory=lambda: TranscriptionService(adapter or FakeAdapter()),
+        service_factory=lambda: VoiceLanguageRouter(
+            TranscriptionService(adapter or FakeAdapter()), TranscriptionService(canopy)
+        ),
     )
 
 
@@ -88,7 +93,7 @@ def test_transcription_response_is_bounded_and_provenance_aware() -> None:
 @pytest.mark.parametrize(
     ("headers", "payload", "expected"),
     [
-        ({"Content-Type": "audio/wav", "X-Voice-Language": "sd"}, valid_wav(), 422),
+        ({"Content-Type": "audio/wav", "X-Voice-Language": "ps"}, valid_wav(), 422),
         ({"Content-Type": "audio/wav", "X-Voice-Language": "xx"}, valid_wav(), 422),
         ({"Content-Type": "audio/wav", "X-Voice-Language": "en"}, b"bad", 400),
         ({"Content-Type": "audio/mpeg", "X-Voice-Language": "en"}, valid_wav(), 415),
@@ -141,8 +146,51 @@ def test_noncommercial_model_configuration_is_rejected(monkeypatch: pytest.Monke
 
 
 def test_unvalidated_languages_cannot_be_enabled() -> None:
-    with pytest.raises(ValueError, match="Sindhi and Pashto"):
+    with pytest.raises(ValueError, match="Pashto"):
         VoiceHttpSettings(languages=frozenset(Language))
+
+
+def test_experimental_pashto_is_separate_from_frozen_v1() -> None:
+    pashto = FakeAdapter()
+    pashto.spec = ModelSpec(
+        "pashto-ghag-whisper-medium", "Nasimbahar/pashto-ghag-whisper-medium-asr",
+        "ed20e00d47d0852ed24f07b4370c0bdac2e5f241", "apache-2.0",
+    )
+    service = TranscriptionService(pashto)
+    canopy = FakeAdapter()
+    canopy.spec = CANOPY_SPEC
+    voice_app = create_voice_app(
+        VoiceHttpSettings(),
+        service_factory=lambda: VoiceLanguageRouter(
+            TranscriptionService(FakeAdapter()), TranscriptionService(canopy)
+        ),
+        pashto_factory=lambda: service,
+    )
+    with TestClient(voice_app) as client:
+        headers = {"Content-Type": "audio/wav", "X-Voice-Language": "ps"}
+        old = client.post("/api/v1/transcriptions", content=valid_wav(), headers=headers)
+        assert old.status_code == 422
+        response = client.post(
+            "/api/experimental/pashto/transcriptions", content=valid_wav(), headers=headers
+        )
+        assert response.status_code == 200
+        assert response.json()["contract_version"] == "voice-pashto-experimental-v1"
+        assert response.json()["model"] == "pashto-ghag-whisper-medium"
+        other = client.post(
+            "/api/experimental/pashto/transcriptions", content=valid_wav(),
+            headers={**headers, "X-Voice-Language": "en"},
+        )
+        assert other.status_code == 422
+
+
+def test_pashto_unavailable_does_not_break_existing_service() -> None:
+    with TestClient(app()) as client:
+        response = client.post(
+            "/api/experimental/pashto/transcriptions", content=valid_wav(),
+            headers={"Content-Type": "audio/wav", "X-Voice-Language": "ps"},
+        )
+        assert response.status_code == 503
+        assert client.get("/health/ready").status_code == 200
 
 
 def test_english_and_urdu_are_explicit_paths() -> None:

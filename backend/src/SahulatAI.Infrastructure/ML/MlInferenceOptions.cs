@@ -9,4 +9,5 @@ public sealed class MlInferenceOptions
     public string? VisualModel { get; init; }
     public string? VisualEmbeddingVersion { get; init; }
     public string? VoiceBaseUrl { get; init; }
+    public bool AllowDockerHostHttp { get; set; }
 }

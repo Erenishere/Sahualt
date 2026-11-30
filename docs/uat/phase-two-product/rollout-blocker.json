@@ -1,0 +1,8 @@
+﻿{
+    "launcherSyntax":  "PASS",
+    "previewBuildId":  "nqpBNUtk6ECW2LxSAJhfd",
+    "previewDirectory":  ".next-preview",
+    "startAttempt":  "Rejected by execution tool despite explicit user approval",
+    "mainRollout":  "Not attempted after preview start rejection",
+    "mainServicesUnchanged":  true
+}

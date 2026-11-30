@@ -1,0 +1,66 @@
+﻿[
+    {
+        "api":  "http://localhost:5272",
+        "sort":  "relevance",
+        "firstPageItems":  1,
+        "secondPageTested":  true,
+        "total":  7,
+        "passed":  true
+    },
+    {
+        "api":  "http://localhost:5272",
+        "sort":  "price_asc",
+        "firstPageItems":  1,
+        "secondPageTested":  true,
+        "total":  7,
+        "passed":  true
+    },
+    {
+        "api":  "http://localhost:5272",
+        "sort":  "price_desc",
+        "firstPageItems":  1,
+        "secondPageTested":  true,
+        "total":  7,
+        "passed":  true
+    },
+    {
+        "api":  "http://localhost:5272",
+        "sort":  "newest",
+        "firstPageItems":  1,
+        "secondPageTested":  true,
+        "total":  7,
+        "passed":  true
+    },
+    {
+        "api":  "http://127.0.0.1:5273",
+        "sort":  "relevance",
+        "firstPageItems":  1,
+        "secondPageTested":  true,
+        "total":  7,
+        "passed":  true
+    },
+    {
+        "api":  "http://127.0.0.1:5273",
+        "sort":  "price_asc",
+        "firstPageItems":  1,
+        "secondPageTested":  true,
+        "total":  7,
+        "passed":  true
+    },
+    {
+        "api":  "http://127.0.0.1:5273",
+        "sort":  "price_desc",
+        "firstPageItems":  1,
+        "secondPageTested":  true,
+        "total":  7,
+        "passed":  true
+    },
+    {
+        "api":  "http://127.0.0.1:5273",
+        "sort":  "newest",
+        "firstPageItems":  1,
+        "secondPageTested":  true,
+        "total":  7,
+        "passed":  true
+    }
+]

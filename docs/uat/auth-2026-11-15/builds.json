@@ -1,0 +1,50 @@
+{
+  "status": "live-preview-and-main-verified-email-disabled",
+  "backendImage": "sahulat-api:auth-20261115",
+  "backendImageId": "sha256:3d6c4e998b36a3e620301d3317e6c84d7c76f1554c4380aede6e73c23e1b866f",
+  "preview": {
+    "buildId": "xGfXg16kkBVM3N5AxCwSN",
+    "directory": ".next-auth-preview",
+    "passed": 24,
+    "failed": 0,
+    "cleanup": true,
+    "verifiedAt": "2026-11-15T11:03:53.9212590Z",
+    "rollbackContainer": "sahulat-api-5273-pre-auth-20261115-030138-17bb2c"
+  },
+  "main": {
+    "buildId": "QH_cpVXIG8fMv3DUXB0iF",
+    "directory": ".next-auth-main",
+    "passed": 24,
+    "failed": 0,
+    "cleanup": true,
+    "verifiedAt": "2026-11-15T11:06:14.0930481Z",
+    "rollbackContainer": "sahulat-api-5272-pre-auth-20261115-030359-908b24"
+  },
+  "migration": "20261115_012_password_recovery_v1",
+  "migrationSha256": "14e2b056fa7cde49dc5cae617dd6fbc2e70c37a2f00d0eb6b019e5ebfbb753eb",
+  "grantSha256": "e9edc9457a135a299ca762574d4b9e9932526218f1911418e1ea4e6958f07f84",
+  "migrationApproved": true,
+  "migrationApplied": true,
+  "grantsApplied": true,
+  "backendTestsPassed": 144,
+  "backendTestsSkipped": 0,
+  "backendTestReport": "backend/obj/phase1-verification/c4972ae96792/results/phase1.trx",
+  "frontendTestsPassed": 40,
+  "visibleFixtureChecksPassed": 16,
+  "visibleFixtureChecksFailed": 0,
+  "operatorPreflightPassed": true,
+  "operatorApplyExecuted": true,
+  "liveAcceptance": "preview 24 passed; main 24 passed; zero failures and cleanup true in both",
+  "smtpAuthenticated": false,
+  "smtpStatusCode": 535,
+  "externalEmailSent": false,
+  "runtimePrivilegeProbe": "docs/uat/auth-2026-11-15/runtime-privileges.json",
+  "firstPreviewFailure": "Browser page closed during rate-window wait; 13 checks passed; cleanup true; automatic rollback restored Account preview",
+  "passwordRecoveryAvailable": false,
+  "postRolloutVerification": "docs/uat/auth-2026-11-15/post-rollout-verification.json",
+  "cleanupCommitVerification": "docs/uat/auth-2026-11-15/cleanup-commit-verification.json",
+  "containerRetention": {
+    "running": 2,
+    "stoppedRollback": 2
+  }
+}

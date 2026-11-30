@@ -1,0 +1,10 @@
+{
+  "api": "http://127.0.0.1:5273",
+  "productionLimitUnchanged": true,
+  "temporaryDataset": true,
+  "passed": true,
+  "cleanup": true,
+  "rejectedThenRetried": true,
+  "calls": 2,
+  "waitedMs": 61047
+}

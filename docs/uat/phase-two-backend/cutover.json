@@ -1,0 +1,10 @@
+﻿{
+    "approvedAt":  "2026-11-13T13:51:26.8517070Z",
+    "image":  "sha256:a9aa3855eace9a56d63e0fdd09ceb451a520cd059362be37e203a7ef1e89807d",
+    "oldBackendPid":  3988,
+    "oldBackendLauncherPid":  7332,
+    "oldEncoderPid":  25556,
+    "previewCatalogChecks":  8,
+    "previewRoleChecks":  27,
+    "windowsPolicyChanged":  false
+}

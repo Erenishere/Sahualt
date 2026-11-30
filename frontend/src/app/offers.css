@@ -1,0 +1,12 @@
+.controlled-offers .panel { margin: 18px 0; }
+.controlled-offers .title-row { gap: 16px; flex-wrap: wrap; }
+.controlled-offer-list { display: grid; gap: 16px; margin: 24px 0; }
+.controlled-offer-list .panel { margin: 0; }
+.controlled-offers button { min-height: 44px; }
+.offer-price-row { display: flex; flex-wrap: wrap; gap: 24px; margin: 12px 0; }
+.offer-price-row strong { display: block; font-size: 20px; }
+.offer-counter-form { display: grid; align-items: end; gap: 12px; max-width: 440px; margin: 18px 0; }
+.offer-counter-form button, .controlled-offers .panel > button, .controlled-offers form > button { border: 1px solid var(--line); border-radius: 10px; padding: 10px 16px; margin-right: 10px; }
+.offer-rule-fields { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px; }
+.controlled-offers .status { white-space: normal; }
+@media(max-width:640px) { .offer-rule-fields { grid-template-columns: 1fr; } .offer-price-row { gap: 16px; } .offer-price-row strong { font-size: 18px; } .controlled-offers .title-row h1 { overflow-wrap: anywhere; } }

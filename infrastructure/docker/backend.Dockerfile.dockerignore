@@ -1,0 +1,9 @@
+# Only application source enters this image; local credentials, media and build output stay on the host.
+**
+!backend/
+!backend/src/
+!backend/src/**
+backend/**/bin/
+backend/**/obj/
+backend/**/.env*
+backend/**/appsettings.Local.json

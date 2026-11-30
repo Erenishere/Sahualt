@@ -1,0 +1,81 @@
+{
+  "mode": "built-artifact-api-fixtures",
+  "visibleBrowser": true,
+  "liveDatabaseWrites": false,
+  "passed": 18,
+  "failed": 0,
+  "results": [
+    {
+      "name": "private-account-data-and-responsive-layout",
+      "status": "PASS"
+    },
+    {
+      "name": "profile-error-never-becomes-empty-editable-profile",
+      "status": "PASS"
+    },
+    {
+      "name": "profile-validation-and-failed-save-preserve-draft",
+      "status": "PASS"
+    },
+    {
+      "name": "address-validation-create-and-real-versioned-edit",
+      "status": "PASS"
+    },
+    {
+      "name": "stale-address-edit-is-visible-and-preserves-input",
+      "status": "PASS"
+    },
+    {
+      "name": "address-removal-needs-confirmation",
+      "status": "PASS"
+    },
+    {
+      "name": "followed-stores-are-private-bookmarks-and-can-unfollow",
+      "status": "PASS"
+    },
+    {
+      "name": "follows-failure-does-not-hide-profile",
+      "status": "PASS"
+    },
+    {
+      "name": "deferred-password-recovery-never-promises-an-email",
+      "status": "PASS"
+    },
+    {
+      "name": "guest-account-does-not-request-private-data",
+      "status": "PASS"
+    },
+    {
+      "name": "inbox-unread-first-and-paginated",
+      "status": "PASS"
+    },
+    {
+      "name": "mark-read-unread-and-filter-reflect-server-state",
+      "status": "PASS"
+    },
+    {
+      "name": "notification-preferences-save-only-supported-channel",
+      "status": "PASS"
+    },
+    {
+      "name": "inbox-failure-never-looks-empty",
+      "status": "PASS"
+    },
+    {
+      "name": "preferences-failure-does-not-invent-default-options",
+      "status": "PASS"
+    },
+    {
+      "name": "guest-inbox-never-requests-private-notifications",
+      "status": "PASS"
+    },
+    {
+      "name": "vendor-only-user-can-read-own-inbox-without-customer-profile",
+      "status": "PASS"
+    },
+    {
+      "name": "store-follow-button-persists-a-bookmark",
+      "status": "PASS"
+    }
+  ]
+}

@@ -95,6 +95,11 @@ public sealed class VendorAssistantApiTests
         var product = await allowed.Content.ReadFromJsonAsync<VendorProductDetails>();
         Assert.Equal(ProductId, product?.ProductId);
 
+        var cursor = Guid.NewGuid();
+        using var nextPage = await client.GetAsync($"{path}?listingsAfter={cursor}");
+        Assert.Equal(HttpStatusCode.OK, nextPage.StatusCode);
+        Assert.Equal(cursor, ((FakeCatalogReader)factory.Services.GetRequiredService<IVendorCatalogReader>()).LastListingsAfter);
+
         using var otherProduct = await client.GetAsync($"/api/v1/vendors/{VendorId}/catalog/products/{Guid.NewGuid()}");
         Assert.Equal(HttpStatusCode.NotFound, otherProduct.StatusCode);
 
@@ -281,6 +286,59 @@ public sealed class VendorAssistantApiTests
         Assert.Equal("no-store", published.Headers.CacheControl?.ToString());
     }
 
+    [Fact]
+    public async Task ProductAttributeWritesRequireVendorEditorScope()
+    {
+        using var factory = new Factory();
+        using var client = factory.CreateClient();
+        using var login = new HttpRequestMessage(HttpMethod.Post, "/api/v1/auth/login")
+        { Content = JsonContent.Create(new { email = "owner@example.test", password = "test-password" }) };
+        login.Headers.Add("Origin", FrontendOrigin);
+        using var loginResponse = await client.SendAsync(login);
+        Assert.Equal(HttpStatusCode.OK, loginResponse.StatusCode);
+
+        var path = $"/api/v1/vendors/{VendorId}/catalog/products/{ProductId}/attributes";
+        var access = (FakeAccessReader)factory.Services.GetRequiredService<IVendorAccessReader>();
+        var attributeService = (FakeCatalogAttributeService)factory.Services.GetRequiredService<ICatalogAttributeService>();
+        access.CanEdit = false;
+        using var viewer = AttributeRequest(path);
+        using var viewerResponse = await client.SendAsync(viewer);
+        Assert.Equal(HttpStatusCode.Forbidden, viewerResponse.StatusCode);
+        Assert.Null(attributeService.LastSaved);
+
+        access.CanEdit = true;
+        using var otherVendor = AttributeRequest(
+            $"/api/v1/vendors/{Guid.NewGuid()}/catalog/products/{ProductId}/attributes");
+        using var otherVendorResponse = await client.SendAsync(otherVendor);
+        Assert.Equal(HttpStatusCode.NotFound, otherVendorResponse.StatusCode);
+        Assert.Null(attributeService.LastSaved);
+
+        using var save = AttributeRequest(path);
+        using var saved = await client.SendAsync(save);
+        Assert.Equal(HttpStatusCode.NoContent, saved.StatusCode);
+        Assert.NotNull(attributeService.LastSaved);
+    }
+
+    [Fact]
+    public async Task SearchRejectsUnknownCategoryAttributeFilters()
+    {
+        using var factory = new Factory();
+        using var client = factory.CreateClient();
+        using var response = await client.GetAsync(
+            "/api/v1/catalog/products?category=kurta&attribute=color%3Anot-a-color");
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
+    private static HttpRequestMessage AttributeRequest(string path)
+    {
+        var request = new HttpRequestMessage(HttpMethod.Put, path)
+        {
+            Content = JsonContent.Create(new SaveCatalogProductAttributes([], []))
+        };
+        request.Headers.Add("Origin", FrontendOrigin);
+        return request;
+    }
+
     private static HttpRequestMessage VariantRequest(string path, decimal price)
     {
         var request = new HttpRequestMessage(HttpMethod.Post, path)
@@ -311,9 +369,11 @@ public sealed class VendorAssistantApiTests
                 services.RemoveAll<IUserAuthenticator>();
                 services.RemoveAll<IVendorAccessReader>();
                 services.RemoveAll<IVendorCatalogReader>();
+                services.RemoveAll<ICatalogAttributeService>();
                 services.AddSingleton<IUserAuthenticator>(new FakeAuthenticator());
                 services.AddSingleton<IVendorAccessReader>(new FakeAccessReader());
                 services.AddSingleton<IVendorCatalogReader>(new FakeCatalogReader());
+                services.AddSingleton<ICatalogAttributeService>(new FakeCatalogAttributeService());
                 if (_enableWriter)
                 {
                     services.RemoveAll<IDraftProductWriter>();
@@ -331,8 +391,10 @@ public sealed class VendorAssistantApiTests
 
     private sealed class FakeAuthenticator : IUserAuthenticator
     {
-        public Task<Guid?> AuthenticateAsync(string email, string password, CancellationToken cancellationToken) =>
-            Task.FromResult<Guid?>(email == "owner@example.test" && password == "test-password" ? UserId : null);
+        public Task<AuthenticatedUser?> AuthenticateAsync(string email, string password, CancellationToken cancellationToken) =>
+            Task.FromResult<AuthenticatedUser?>(email == "owner@example.test" && password == "test-password" ? new(UserId, new string('A',64)) : null);
+        public Task<bool> ValidateSessionAsync(Guid userId, string stamp, CancellationToken cancellationToken) =>
+            Task.FromResult(userId == UserId && stamp == new string('A',64));
     }
 
     private sealed class FakeAccessReader : IVendorAccessReader
@@ -402,8 +464,53 @@ public sealed class VendorAssistantApiTests
                 userId == UserId && vendorId == VendorId && productId == ProductId);
     }
 
+    private sealed class FakeCatalogAttributeService : ICatalogAttributeService
+    {
+        private static readonly Guid CategoryId = Guid.Parse("d118d96b-7995-48fd-9e37-cd24c1b9588a");
+        public SaveCatalogProductAttributes? LastSaved { get; private set; }
+
+        public Task<IReadOnlyList<PublicCatalogCategory>> GetPublicCategoriesAsync(
+            CancellationToken cancellationToken) =>
+            Task.FromResult<IReadOnlyList<PublicCatalogCategory>>(
+                [new PublicCatalogCategory(CategoryId, null, "Kurta", "kurta")]);
+
+        public Task<Guid?> FindActiveCategoryIdAsync(string category, CancellationToken cancellationToken) =>
+            Task.FromResult<Guid?>(category.Equals("kurta", StringComparison.OrdinalIgnoreCase) ? CategoryId : null);
+
+        public Task<IReadOnlyList<CatalogAttributeDefinition>> GetCategorySchemaAsync(
+            Guid categoryId, CancellationToken cancellationToken) =>
+            Task.FromResult<IReadOnlyList<CatalogAttributeDefinition>>(categoryId == CategoryId
+                ? [new CatalogAttributeDefinition("color", "Color", "text", true, "variant", true, true,
+                    [new CatalogAttributeOption("black", "Black")])]
+                : []);
+
+        public Task<CatalogProductAttributeState?> GetProductAttributesAsync(
+            Guid userId, Guid vendorId, Guid productId, CancellationToken cancellationToken) =>
+            Task.FromResult<CatalogProductAttributeState?>(
+                userId == UserId && vendorId == VendorId && productId == ProductId
+                    ? new CatalogProductAttributeState(CategoryId, [], [], [])
+                    : null);
+
+        public Task<CatalogAttributeSaveResult> SaveProductAttributesAsync(
+            Guid userId, Guid vendorId, Guid productId, SaveCatalogProductAttributes request,
+            CancellationToken cancellationToken)
+        {
+            LastSaved = request;
+            return Task.FromResult(userId == UserId && vendorId == VendorId && productId == ProductId
+                ? new CatalogAttributeSaveResult(CatalogAttributeSaveStatus.Saved)
+                : new CatalogAttributeSaveResult(CatalogAttributeSaveStatus.ProductNotFound));
+        }
+
+        public Task<bool> ValidateFiltersAsync(
+            Guid? categoryId, IReadOnlyList<CatalogAttributeFilter> filters,
+            CancellationToken cancellationToken) =>
+            Task.FromResult(filters.Count == 0 || (categoryId == CategoryId &&
+                filters.All(filter => filter.AttributeKey == "color" && filter.OptionKey == "black")));
+    }
+
     private sealed class FakeCatalogReader : IVendorCatalogReader
     {
+        public Guid? LastListingsAfter { get; private set; }
         public Task<IReadOnlyList<CatalogCategory>> GetActiveCategoriesAsync(Guid userId, Guid vendorId,
             CancellationToken cancellationToken) => Task.FromResult<IReadOnlyList<CatalogCategory>>(
                 userId == UserId && vendorId == VendorId
@@ -416,9 +523,13 @@ public sealed class VendorAssistantApiTests
                     : [], null));
 
         public Task<VendorProductDetails?> GetProductDetailsAsync(Guid userId, Guid vendorId, Guid productId,
-            CancellationToken cancellationToken) => Task.FromResult<VendorProductDetails?>(
+            CancellationToken cancellationToken, Guid? listingsAfter = null)
+        {
+            LastListingsAfter = listingsAfter;
+            return Task.FromResult<VendorProductDetails?>(
                 userId == UserId && vendorId == VendorId && productId == ProductId
                     ? new VendorProductDetails(ProductId, "Test Product", "Test description", "draft", [], false) : null);
+        }
 
         public Task<ProductPage> GetDraftProductsAsync(Guid userId, Guid vendorId, int limit,
             CancellationToken cancellationToken) => Task.FromResult(new ProductPage(0, []));

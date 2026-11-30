@@ -1,0 +1,34 @@
+{
+    "testedAt":  "2026-11-13T11:10:08.1468443+00:00",
+    "method":  "Fresh source build and execution in .NET 10 Linux SDK; disposable isolated PostgreSQL 18 with pgvector",
+    "total":  106,
+    "passed":  106,
+    "failed":  0,
+    "skipped":  0,
+    "postgresTests":  [
+                          {
+                              "name":  "SahulatAI.UnitTests.PhaseOneCommerceRegressionTests.DeniedVendorOfferCallChangesNoRows",
+                              "outcome":  "Passed"
+                          },
+                          {
+                              "name":  "SahulatAI.UnitTests.PhaseOneCommerceRegressionTests.VendorReadOfUnacceptedOrderReturnsNoFullContactInPayload",
+                              "outcome":  "Passed"
+                          },
+                          {
+                              "name":  "SahulatAI.UnitTests.PostgresMarketplaceIntegrationTests.Vendor_listing_is_published_and_customer_filters_match_the_exact_variant",
+                              "outcome":  "Passed"
+                          },
+                          {
+                              "name":  "SahulatAI.UnitTests.PhaseOneCommerceRegressionTests.DualRoleAccountCannotOfferOnOwnListing",
+                              "outcome":  "Passed"
+                          }
+                      ],
+    "sdkImageDigest":  "sha256:fe0fd4e93bd2fbb47c883b7a6369e5c8d3db8bf01cdc5981f6ee35fbdf3ff4fb",
+    "postgresImageDigest":  "sha256:2ba9ca5f2e7daa0f0e7723cba1ee9167bab54efd3640516a44ac1a928dd67e7a",
+    "limits":  [
+                   "Native Windows assembly execution remains blocked by Application Control; no policy changes were made.",
+                   "Offline package restore did not run a vulnerability audit.",
+                   "Test runtime uses combined test-only DML privileges; production grant equivalence was not certified.",
+                   "Source database was read only for schema and controlled taxonomy; all regression business data lived in the disposable container."
+               ]
+}

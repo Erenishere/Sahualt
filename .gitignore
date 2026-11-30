@@ -25,6 +25,14 @@ ml-pipeline/build/
 frontend/node_modules/
 frontend/.next/
 frontend/.next-dev/
+frontend/.next-preview/
+frontend/.next-cart-preview/
+frontend/.next-cart-main/
+frontend/.next-checkout-preview/
+frontend/.next-checkout-main/
+frontend/.next-orders-preview/
+frontend/.next-orders-main/
+frontend/.next-rollback*/
 frontend/out/
 frontend/.turbo/
 **/*.tsbuildinfo
@@ -51,3 +59,15 @@ ml-pipeline/.pytest_*_gate_tmp*/
 
 # Separate generated Sites prototype
 sites-prototype/
+
+frontend/.next-offers-main/
+frontend/.next-offers-preview/
+
+frontend/.next-account-main/
+frontend/.next-account-preview/
+frontend/.next-ui-preview/
+frontend/.next-ui-audit/
+
+backend/.local-smtp.json
+frontend/.next-auth-main/
+frontend/.next-auth-preview/

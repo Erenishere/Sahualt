@@ -1,0 +1,26 @@
+﻿[
+    {
+        "label":  "full-suite-before-final-currency-and-http-assertions",
+        "artifact":  "backend/obj/phase1-verification/42d2a8476d90/results/phase1.trx",
+        "counters":  {
+                         "total":  110,
+                         "executed":  110,
+                         "passed":  110,
+                         "failed":  0,
+                         "notExecuted":  0
+                     },
+        "finished":  "2026-11-13T13:19:38.8849115+00:00"
+    },
+    {
+        "label":  "final-targeted-search-and-publication",
+        "artifact":  "backend/obj/phase1-verification/f76c7b309157/results/phase1.trx",
+        "counters":  {
+                         "total":  5,
+                         "executed":  5,
+                         "passed":  5,
+                         "failed":  0,
+                         "notExecuted":  0
+                     },
+        "finished":  "2026-11-13T13:31:08.1923675+00:00"
+    }
+]

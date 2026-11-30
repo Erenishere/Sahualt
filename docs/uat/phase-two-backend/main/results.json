@@ -1,0 +1,44 @@
+{
+  "stage": "main",
+  "web": "http://localhost:3000",
+  "api": "http://localhost:5272",
+  "syntheticResponses": false,
+  "dataset": "Existing local development catalog; no production-data certification",
+  "totalCount": 7,
+  "passed": 8,
+  "failed": 0,
+  "results": [
+    {
+      "id": "liveness-readiness-and-guest-auth",
+      "status": "PASS"
+    },
+    {
+      "id": "full-catalog-count-and-four-sorts-across-pages",
+      "status": "PASS"
+    },
+    {
+      "id": "browser-real-count-sort-and-url-restore",
+      "status": "PASS"
+    },
+    {
+      "id": "price-filter-count-uses-real-matching-products",
+      "status": "PASS"
+    },
+    {
+      "id": "stored-image-is-readable-from-mounted-media",
+      "status": "PASS"
+    },
+    {
+      "id": "empty-results-and-invalid-sort-are-explicit",
+      "status": "PASS"
+    },
+    {
+      "id": "write-origin-and-fresh-transcription-boundary",
+      "status": "PASS"
+    },
+    {
+      "id": "real-search-responsive-layout",
+      "status": "PASS"
+    }
+  ]
+}

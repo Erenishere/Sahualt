@@ -1,0 +1,220 @@
+{
+  "stage": "admin",
+  "testedAt": "2026-11-15T10:16:41.310Z",
+  "method": "Actual isolated production frontend, installed Chrome, labelled browser-only API fixtures; no database writes or existing service changes.",
+  "passed": 12,
+  "failed": 0,
+  "runtimeErrors": [],
+  "expectedNetworkErrors": [],
+  "unknownApi": [],
+  "interactions": [
+    {
+      "screen": "admin-overview",
+      "check": "mobile-menu",
+      "width": 320,
+      "status": "PASS"
+    }
+  ],
+  "results": [
+    {
+      "screen": "admin-overview",
+      "width": 1440,
+      "status": "PASS",
+      "viewport": 1440,
+      "document": 1440,
+      "bodyFont": "Manrope, \"Manrope Fallback\", system-ui, sans-serif",
+      "headingFont": "Archivo, \"Archivo Fallback\", sans-serif",
+      "headings": [
+        "Platform overview",
+        "Pending vendor approvals (1)",
+        "Recent platform audit activity"
+      ],
+      "overflow": []
+    },
+    {
+      "screen": "admin-overview",
+      "width": 768,
+      "status": "PASS",
+      "viewport": 768,
+      "document": 753,
+      "bodyFont": "Manrope, \"Manrope Fallback\", system-ui, sans-serif",
+      "headingFont": "Archivo, \"Archivo Fallback\", sans-serif",
+      "headings": [
+        "Platform overview",
+        "Pending vendor approvals (1)",
+        "Recent platform audit activity"
+      ],
+      "overflow": []
+    },
+    {
+      "screen": "admin-overview",
+      "width": 390,
+      "status": "PASS",
+      "viewport": 390,
+      "document": 375,
+      "bodyFont": "Manrope, \"Manrope Fallback\", system-ui, sans-serif",
+      "headingFont": "Archivo, \"Archivo Fallback\", sans-serif",
+      "headings": [
+        "Platform overview",
+        "Pending vendor approvals (1)",
+        "Recent platform audit activity"
+      ],
+      "overflow": []
+    },
+    {
+      "screen": "admin-overview",
+      "width": 320,
+      "status": "PASS",
+      "viewport": 320,
+      "document": 305,
+      "bodyFont": "Manrope, \"Manrope Fallback\", system-ui, sans-serif",
+      "headingFont": "Archivo, \"Archivo Fallback\", sans-serif",
+      "headings": [
+        "Platform overview",
+        "Pending vendor approvals (1)",
+        "Recent platform audit activity"
+      ],
+      "overflow": []
+    },
+    {
+      "screen": "admin-users",
+      "width": 1440,
+      "status": "PASS",
+      "viewport": 1440,
+      "document": 1440,
+      "bodyFont": "Manrope, \"Manrope Fallback\", system-ui, sans-serif",
+      "headingFont": "Archivo, \"Archivo Fallback\", sans-serif",
+      "headings": [
+        "Users"
+      ],
+      "overflow": []
+    },
+    {
+      "screen": "admin-users",
+      "width": 768,
+      "status": "PASS",
+      "viewport": 768,
+      "document": 768,
+      "bodyFont": "Manrope, \"Manrope Fallback\", system-ui, sans-serif",
+      "headingFont": "Archivo, \"Archivo Fallback\", sans-serif",
+      "headings": [
+        "Users"
+      ],
+      "overflow": []
+    },
+    {
+      "screen": "admin-users",
+      "width": 390,
+      "status": "PASS",
+      "viewport": 390,
+      "document": 390,
+      "bodyFont": "Manrope, \"Manrope Fallback\", system-ui, sans-serif",
+      "headingFont": "Archivo, \"Archivo Fallback\", sans-serif",
+      "headings": [
+        "Users"
+      ],
+      "overflow": [
+        "TABLE.admin-workspace_table__TL5vd",
+        "THEAD.",
+        "TR.",
+        "TH.",
+        "TH.",
+        "TH.",
+        "TH.",
+        "TBODY."
+      ]
+    },
+    {
+      "screen": "admin-users",
+      "width": 320,
+      "status": "PASS",
+      "viewport": 320,
+      "document": 320,
+      "bodyFont": "Manrope, \"Manrope Fallback\", system-ui, sans-serif",
+      "headingFont": "Archivo, \"Archivo Fallback\", sans-serif",
+      "headings": [
+        "Users"
+      ],
+      "overflow": [
+        "TABLE.admin-workspace_table__TL5vd",
+        "THEAD.",
+        "TR.",
+        "TH.",
+        "TH.",
+        "TH.",
+        "TH.",
+        "TBODY."
+      ]
+    },
+    {
+      "screen": "admin-vendors",
+      "width": 1440,
+      "status": "PASS",
+      "viewport": 1440,
+      "document": 1440,
+      "bodyFont": "Manrope, \"Manrope Fallback\", system-ui, sans-serif",
+      "headingFont": "Archivo, \"Archivo Fallback\", sans-serif",
+      "headings": [
+        "Vendors"
+      ],
+      "overflow": []
+    },
+    {
+      "screen": "admin-vendors",
+      "width": 768,
+      "status": "PASS",
+      "viewport": 768,
+      "document": 768,
+      "bodyFont": "Manrope, \"Manrope Fallback\", system-ui, sans-serif",
+      "headingFont": "Archivo, \"Archivo Fallback\", sans-serif",
+      "headings": [
+        "Vendors"
+      ],
+      "overflow": []
+    },
+    {
+      "screen": "admin-vendors",
+      "width": 390,
+      "status": "PASS",
+      "viewport": 390,
+      "document": 390,
+      "bodyFont": "Manrope, \"Manrope Fallback\", system-ui, sans-serif",
+      "headingFont": "Archivo, \"Archivo Fallback\", sans-serif",
+      "headings": [
+        "Vendors"
+      ],
+      "overflow": [
+        "TABLE.admin-workspace_table__TL5vd",
+        "THEAD.",
+        "TR.",
+        "TH.",
+        "TH.",
+        "TH.",
+        "TH.",
+        "TBODY."
+      ]
+    },
+    {
+      "screen": "admin-vendors",
+      "width": 320,
+      "status": "PASS",
+      "viewport": 320,
+      "document": 320,
+      "bodyFont": "Manrope, \"Manrope Fallback\", system-ui, sans-serif",
+      "headingFont": "Archivo, \"Archivo Fallback\", sans-serif",
+      "headings": [
+        "Vendors"
+      ],
+      "overflow": [
+        "TABLE.admin-workspace_table__TL5vd",
+        "THEAD.",
+        "TR.",
+        "TH.",
+        "TH.",
+        "TH.",
+        "TH.",
+        "TBODY."
+      ]
+    }
+  ]
+}

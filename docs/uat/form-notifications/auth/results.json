@@ -1,0 +1,74 @@
+{
+  "mode": "built-artifact-api-fixtures",
+  "visibleBrowser": true,
+  "liveEmailSent": false,
+  "liveDatabaseWrites": false,
+  "passed": 16,
+  "failed": 0,
+  "results": [
+    {
+      "name": "login-field-errors-do-not-send-empty-credentials",
+      "status": "PASS"
+    },
+    {
+      "name": "invalid-login-preserves-input-and-shows-real-error",
+      "status": "PASS"
+    },
+    {
+      "name": "password-visibility-toggle-is-accessible",
+      "status": "PASS"
+    },
+    {
+      "name": "login-preserves-return-path-and-remembers-email-only",
+      "status": "PASS"
+    },
+    {
+      "name": "signup-field-password-confirmation-and-consent-validation",
+      "status": "PASS"
+    },
+    {
+      "name": "signup-completes-registration-and-signin",
+      "status": "PASS"
+    },
+    {
+      "name": "forgot-password-link-preserves-allowed-return-path",
+      "status": "PASS"
+    },
+    {
+      "name": "forgot-request-returns-generic-eligible-account-message",
+      "status": "PASS"
+    },
+    {
+      "name": "unconfigured-provider-is-visibly-unavailable",
+      "status": "PASS"
+    },
+    {
+      "name": "provider-options-failure-can-retry-without-fake-success",
+      "status": "PASS"
+    },
+    {
+      "name": "failed-recovery-keeps-email-and-reports-service-error",
+      "status": "PASS"
+    },
+    {
+      "name": "reset-without-token-cannot-submit",
+      "status": "PASS"
+    },
+    {
+      "name": "reset-validates-new-password-and-confirmation",
+      "status": "PASS"
+    },
+    {
+      "name": "reset-scrubs-fragment-and-completes-without-storing-secret",
+      "status": "PASS"
+    },
+    {
+      "name": "expired-link-error-offers-a-new-link",
+      "status": "PASS"
+    },
+    {
+      "name": "all-auth-pages-are-responsive-and-inspectable",
+      "status": "PASS"
+    }
+  ]
+}

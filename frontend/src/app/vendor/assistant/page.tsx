@@ -2,11 +2,12 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
+import { useSession } from "@/context/session-context";
 import { VendorHeader } from "@/components/vendor-header";
 import { backendGet, backendPost, BackendRequestError } from "@/services/backend-client";
 import styles from "./vendor-assistant.module.css";
 
-type Vendor = { vendorId: string; displayName: string; role: string };
+type Vendor = { vendorId: string; displayName?: string; role: string };
 type Session = { userId: string; vendors: Vendor[] };
 type Evidence = {
   entityType: string;
@@ -37,6 +38,7 @@ function errorMessage(error: unknown): string {
 }
 
 export default function VendorAssistantPage() {
+  const { login: signIn, logout: signOut } = useSession();
   const [checkingSession, setCheckingSession] = useState(true);
   const [session, setSession] = useState<Session | null>(null);
   const [email, setEmail] = useState("");
@@ -73,8 +75,7 @@ export default function VendorAssistantPage() {
     setBusy(true);
     setError("");
     try {
-      await backendPost<{ userId: string }>("/api/v1/auth/login", { email, password });
-      const current = await backendGet<Session>("/api/v1/auth/me");
+      const current = await signIn(email, password);
       setSession(current);
       setVendorId(current.vendors[0]?.vendorId ?? "");
       setPassword("");
@@ -90,7 +91,7 @@ export default function VendorAssistantPage() {
     setBusy(true);
     setError("");
     try {
-      await backendPost<void>("/api/v1/auth/logout");
+      await signOut();
       setSession(null);
       setAnswer(null);
       setProductId("");

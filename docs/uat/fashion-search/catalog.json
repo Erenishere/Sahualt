@@ -1,0 +1,121 @@
+{
+  "createdAt": "2026-11-09T09:48:12.656Z",
+  "vendorId": "01a1bb14-fe35-75ae-993a-46f7732d7bb8",
+  "slug": "fashion-uat",
+  "storefront": "http://localhost:3000/shop/fashion-uat",
+  "provenance": "Existing repository-generated demo fashion artwork. No frozen ML evaluation fixtures used. Stock is simulated for local UAT.",
+  "products": [
+    {
+      "productId": "01a1bb1f-db54-7a2a-a65b-703f29fd0b15",
+      "name": "Emerald Embroidered Lawn Kurta",
+      "category": "kurtas-and-suits",
+      "color": "green",
+      "size": "M",
+      "price": 4850,
+      "imagePath": "frontend/public/demo/stores/noor-fashion/products/embroidered-lawn-kurta.webp",
+      "listings": [
+        {
+          "listingId": "01a1bb1f-dc41-77ae-b2cf-9ba621d5b2ed",
+          "price": 4850,
+          "onHandQuantity": 12
+        }
+      ]
+    },
+    {
+      "productId": "01a1bf62-a6d5-7623-96ff-88553fb3dab3",
+      "name": "Maroon Chiffon Embroidered Kurta",
+      "category": "kurtas-and-suits",
+      "color": "maroon",
+      "size": "M",
+      "price": 6990,
+      "imagePath": "frontend/public/demo/stores/noor-fashion/products/chiffon-embroidered-kurta.webp",
+      "listings": [
+        {
+          "listingId": "01a1bf62-a709-7313-ad14-71f0b1817424",
+          "price": 6990,
+          "onHandQuantity": 12
+        }
+      ]
+    },
+    {
+      "productId": "01a1bf62-a7b6-7810-9d24-ab5169948671",
+      "name": "Printed Lawn Suit",
+      "category": "kurtas-and-suits",
+      "color": "multicolor",
+      "size": "M",
+      "price": 3490,
+      "imagePath": "frontend/public/demo/stores/noor-fashion/products/printed-lawn-suit.webp",
+      "listings": [
+        {
+          "listingId": "01a1bfb3-736c-73a3-802e-a0271875f31d",
+          "price": 3490,
+          "onHandQuantity": 12
+        }
+      ]
+    },
+    {
+      "productId": "01a1bfb3-7629-7a9a-9863-935be7c6e844",
+      "name": "Three Piece Lawn Suit",
+      "category": "kurtas-and-suits",
+      "color": "pink",
+      "size": "M",
+      "price": 5490,
+      "imagePath": "frontend/public/demo/stores/noor-fashion/products/three-piece-lawn-suit.webp",
+      "listings": [
+        {
+          "listingId": "01a1bfb3-765a-79b2-811d-2477963fd7f3",
+          "price": 5490,
+          "onHandQuantity": 12
+        }
+      ]
+    },
+    {
+      "productId": "01a1bfb3-76c5-734f-b8f2-0531a7f9ea56",
+      "name": "Premium Chiffon Scarf",
+      "category": "dupattas-and-scarves",
+      "color": "multicolor",
+      "size": "one size",
+      "price": 1490,
+      "imagePath": "frontend/public/demo/stores/noor-fashion/products/premium-chiffon-scarf.webp",
+      "listings": [
+        {
+          "listingId": "01a1bfb4-61a4-7d6c-9c67-f26c6a416ef1",
+          "price": 1490,
+          "onHandQuantity": 12
+        }
+      ]
+    },
+    {
+      "productId": "01a1bfb4-6214-7f3a-a6de-ba6c78936003",
+      "name": "Embroidered Khussa",
+      "category": "footwear",
+      "color": "beige",
+      "size": "38",
+      "price": 2990,
+      "imagePath": "frontend/public/demo/stores/noor-fashion/products/embroidered-khussa.webp",
+      "listings": [
+        {
+          "listingId": "01a1bfb4-6244-7f27-ad55-8174e8ab0e51",
+          "price": 2990,
+          "onHandQuantity": 12
+        }
+      ]
+    },
+    {
+      "productId": "01a1bfb4-62b7-75f9-8c42-f2fc25119915",
+      "name": "Textured Handbag",
+      "category": "bags-and-accessories",
+      "color": "green",
+      "size": "one size",
+      "price": 3990,
+      "imagePath": "frontend/public/demo/stores/noor-fashion/products/textured-handbag.webp",
+      "listings": [
+        {
+          "listingId": "01a1bfb5-4d87-7cff-84ac-a96196645520",
+          "price": 3990,
+          "onHandQuantity": 12
+        }
+      ]
+    }
+  ]
+}

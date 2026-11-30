@@ -1,0 +1,14 @@
+{
+  "fixture": true,
+  "origin": "http://localhost:3004",
+  "results": [
+    {
+      "name": "cursor-appends-next-page",
+      "status": "PASS"
+    },
+    {
+      "name": "stale-page-shows-refresh-without-duplicates",
+      "status": "PASS"
+    }
+  ]
+}

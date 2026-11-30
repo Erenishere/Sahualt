@@ -327,3 +327,20 @@ pending genuine human query/relevance freezes; no HTTP route exposes text evalua
 See `reports/product_text_v1_validation.md` for current document-gate verification and
 `reports/validation.md` for
 checks actually executed in this workspace and unresolved environment failures.
+
+## Experimental live-catalog FashionCLIP embedding adapter
+
+Start the separate authenticated embedding adapter with:
+
+```powershell
+python -m sahulat_visual.catalog_embeddings_cli --host 127.0.0.1 --port 8766
+```
+
+It loads the pinned FashionCLIP dual encoder from the local model cache and exposes
+text/image embedding endpoints for the ASP.NET backend. It does not open PostgreSQL,
+read the Khaadi fixture, or modify Visual Retrieval V1. Set
+`FASHIONCLIP_CATALOG_API_TOKEN` through private process configuration; use a private
+network and HTTPS outside local development. The backend stores vectors in its own
+PostgreSQL migration and rechecks current listing, variant, price, and stock
+eligibility on experimental searches. This adapter adds no multilingual query
+normalization or benchmark evidence.

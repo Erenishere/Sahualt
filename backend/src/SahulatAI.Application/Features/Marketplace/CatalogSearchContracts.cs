@@ -4,7 +4,8 @@ public sealed record CatalogSearchPage(
     string Mode,
     string? Query,
     IReadOnlyList<PublicProductSummary> Items,
-    Guid? NextAfter);
+    Guid? NextAfter,
+    Guid? SearchId = null);
 
 public interface ICatalogSearchService
 {
@@ -14,7 +15,8 @@ public interface ICatalogSearchService
         string? category,
         string? vendorSlug,
         int limit,
-        CancellationToken cancellationToken);
+        CancellationToken cancellationToken,
+        Guid? after = null);
 
     Task<CatalogSearchPage> SearchByImageAsync(
         byte[] image,
@@ -22,9 +24,4 @@ public interface ICatalogSearchService
         int limit,
         CancellationToken cancellationToken);
 
-    Task<CatalogSearchPage> SearchByVoiceAsync(
-        byte[] audio,
-        string language,
-        int limit,
-        CancellationToken cancellationToken);
 }

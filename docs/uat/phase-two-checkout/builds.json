@@ -1,0 +1,12 @@
+﻿{
+    "main":  {
+                 "url":  "http://localhost:3000",
+                 "api":  "http://localhost:5272",
+                 "buildId":  "GDbxnZC8mpU152dHOfYUC"
+             },
+    "preview":  {
+                    "url":  "http://127.0.0.1:3002",
+                    "api":  "http://127.0.0.1:5273",
+                    "buildId":  "907gl2iVM1Zfv1kJfmo7w"
+                }
+}

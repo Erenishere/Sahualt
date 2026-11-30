@@ -76,10 +76,14 @@ public sealed class MlInferenceClient(HttpClient httpClient, IOptions<MlInferenc
         ArgumentNullException.ThrowIfNull(audio);
         if (audio.Length is 0 or > MaxAudioBytes)
             throw new ArgumentOutOfRangeException(nameof(audio));
-        if (language is not ("en" or "ur"))
+        if (language is not ("en" or "ur" or "sd" or "ps"))
             throw new ArgumentException("This language is not enabled for serving.", nameof(language));
 
-        using var request = new HttpRequestMessage(HttpMethod.Post, Endpoint(_options.VoiceBaseUrl, "/api/v1/transcriptions"))
+        var model = language == "en" ? VoiceModel : language == "ps" ? "pashto-ghag-whisper-medium" : "canopy-m";
+        var revision = language == "en" ? VoiceRevision : language == "ps" ? "ed20e00d47d0852ed24f07b4370c0bdac2e5f241" : "8b6556c3e06dec24726816e6a32e8be27fdbc881";
+        var contract = language == "ps" ? "voice-pashto-experimental-v1" : "voice-http-v1";
+        var path = language == "ps" ? "/api/experimental/pashto/transcriptions" : "/api/v1/transcriptions";
+        using var request = new HttpRequestMessage(HttpMethod.Post, Endpoint(_options.VoiceBaseUrl, path))
         { Content = new ByteArrayContent(audio) };
         request.Content.Headers.ContentType = new MediaTypeHeaderValue("audio/wav");
         request.Headers.Add("X-Voice-Language", language);
@@ -89,10 +93,10 @@ public sealed class MlInferenceClient(HttpClient httpClient, IOptions<MlInferenc
             var root = json.RootElement;
             var checksum = RequiredString(root, "transcript_checksum");
             var audioHash = RequiredString(root, "audio_sha256");
-            if (RequiredString(root, "contract_version") != "voice-http-v1" ||
+            if (RequiredString(root, "contract_version") != contract ||
                 RequiredString(root, "language") != language ||
-                RequiredString(root, "model") != VoiceModel ||
-                RequiredString(root, "revision") != VoiceRevision ||
+                RequiredString(root, "model") != model ||
+                RequiredString(root, "revision") != revision ||
                 audioHash != Convert.ToHexStringLower(SHA256.HashData(audio)) ||
                 checksum.Length != 71 || !checksum.StartsWith("sha256:", StringComparison.Ordinal) ||
                 !IsLowerHex(checksum.AsSpan(7)))
@@ -101,7 +105,7 @@ public sealed class MlInferenceClient(HttpClient httpClient, IOptions<MlInferenc
             var text = RequiredString(root, "text");
             if (text.Length > 2048)
                 throw new MlInferenceException("Invalid voice transcript.");
-            return new VoiceTranscription(language, text, VoiceModel, VoiceRevision, audioHash, checksum);
+            return new VoiceTranscription(language, text, model, revision, audioHash, checksum);
         }
         catch (Exception exception) when (exception is JsonException or InvalidOperationException or KeyNotFoundException or FormatException)
         {
@@ -111,31 +115,41 @@ public sealed class MlInferenceClient(HttpClient httpClient, IOptions<MlInferenc
 
     private async Task<JsonDocument> SendJsonAsync(HttpRequestMessage request, CancellationToken cancellationToken)
     {
-        using var response = await httpClient.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cancellationToken);
-        if (!response.IsSuccessStatusCode)
-            throw new MlInferenceException($"ML service returned HTTP {(int)response.StatusCode}.");
-        if (response.Content.Headers.ContentType?.MediaType != "application/json" ||
-            response.Content.Headers.ContentLength > MaxResponseBytes)
-            throw new MlInferenceException("Invalid ML service response headers.");
-
-        await using var stream = await response.Content.ReadAsStreamAsync(cancellationToken);
-        using var buffer = new MemoryStream();
-        var chunk = new byte[8192];
-        int count;
-        while ((count = await stream.ReadAsync(chunk, cancellationToken)) != 0)
-        {
-            if (buffer.Length + count > MaxResponseBytes)
-                throw new MlInferenceException("ML service response is too large.");
-            buffer.Write(chunk, 0, count);
-        }
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        if (httpClient.Timeout != Timeout.InfiniteTimeSpan)
+            timeout.CancelAfter(httpClient.Timeout);
         try
         {
-            return JsonDocument.Parse(buffer.ToArray());
+            using var response = await httpClient.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, timeout.Token);
+            if (!response.IsSuccessStatusCode)
+                throw new MlInferenceException($"ML service returned HTTP {(int)response.StatusCode}.");
+            if (response.Content.Headers.ContentType?.MediaType != "application/json" ||
+                response.Content.Headers.ContentLength > MaxResponseBytes)
+                throw new MlInferenceException("Invalid ML service response headers.");
+
+            await using var stream = await response.Content.ReadAsStreamAsync(timeout.Token);
+            using var buffer = new MemoryStream();
+            var chunk = new byte[8192];
+            int count;
+            while ((count = await stream.ReadAsync(chunk, timeout.Token)) != 0)
+            {
+                if (buffer.Length + count > MaxResponseBytes)
+                    throw new MlInferenceException("ML service response is too large.");
+                buffer.Write(chunk, 0, count);
+            }
+            try
+            {
+                return JsonDocument.Parse(buffer.ToArray());
+            }
+            catch (JsonException)
+            {
+                throw new MlInferenceException("Invalid ML service JSON.");
+            }
         }
-        catch (JsonException)
-        {
-            throw new MlInferenceException("Invalid ML service JSON.");
-        }
+        catch (Exception error) when (error is HttpRequestException or IOException)
+        { throw new MlInferenceException("ML service is unavailable."); }
+        catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
+        { throw new MlInferenceException("ML service timed out."); }
     }
 
     private static string RequiredString(JsonElement obj, string name)
@@ -147,16 +161,19 @@ public sealed class MlInferenceClient(HttpClient httpClient, IOptions<MlInferenc
     }
 
     private static string Required(string? value, string name) =>
-        string.IsNullOrWhiteSpace(value) ? throw new InvalidOperationException($"MlServices:{name} is required.") : value;
+        string.IsNullOrWhiteSpace(value)
+            ? throw new MlInferenceException($"MlServices:{name} is not configured.")
+            : value;
 
-    private static Uri Endpoint(string? baseUrl, string path)
+    private Uri Endpoint(string? baseUrl, string path)
     {
         var value = Required(baseUrl, "BaseUrl");
         if (!Uri.TryCreate(value, UriKind.Absolute, out var uri) ||
             uri.Scheme is not ("http" or "https") || uri.UserInfo.Length != 0 ||
             uri.AbsolutePath != "/" || uri.Query.Length != 0 || uri.Fragment.Length != 0 ||
-            (uri.Scheme == "http" && !uri.IsLoopback))
-            throw new InvalidOperationException("ML service URL must be HTTPS or loopback HTTP without a path.");
+            (uri.Scheme == "http" && !uri.IsLoopback &&
+             !(_options.AllowDockerHostHttp && uri.Host == "host.docker.internal")))
+            throw new MlInferenceException("ML service URL is invalid.");
         return new Uri(uri, path);
     }
 

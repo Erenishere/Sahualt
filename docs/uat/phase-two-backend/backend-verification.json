@@ -1,0 +1,26 @@
+﻿[
+    {
+        "label":  "full-backend-container-profile",
+        "artifact":  "backend/obj/phase1-verification/79f6e455ee00/results/phase1.trx",
+        "counters":  {
+                         "total":  118,
+                         "executed":  118,
+                         "passed":  118,
+                         "failed":  0,
+                         "notExecuted":  0
+                     },
+        "finished":  "2026-11-13T13:43:42.5780675+00:00"
+    },
+    {
+        "label":  "final-publication-time-and-http-regressions",
+        "artifact":  "backend/obj/phase1-verification/89ae633665d6/results/phase1.trx",
+        "counters":  {
+                         "total":  5,
+                         "executed":  5,
+                         "passed":  5,
+                         "failed":  0,
+                         "notExecuted":  0
+                     },
+        "finished":  "2026-11-13T13:47:08.6351833+00:00"
+    }
+]

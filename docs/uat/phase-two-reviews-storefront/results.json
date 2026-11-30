@@ -1,0 +1,13 @@
+{
+  "runAt": "2026-11-22T18:57:45.124Z",
+  "fixtures": "Seeded scratch PostgreSQL; live API and browser",
+  "passed": [
+    "Public totals and minimal public fields; private eligibility",
+    "Product rating, Reviews tab, and guest eligibility",
+    "Rating filter preserves count and average",
+    "Storefront catalog, city, followers, policies and mobile reviews",
+    "Unavailable store returns a 404 with a recoverable storefront page",
+    "Follow button label remains visible on mobile"
+  ],
+  "vendorBrowserFixture": "PASS: targets the selected store and previews draft fields without a save. Published storefront was checked against the live isolated API."
+}

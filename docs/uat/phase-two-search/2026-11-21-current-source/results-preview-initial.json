@@ -1,0 +1,105 @@
+{
+  "origin": "http://localhost:3000",
+  "preview": "http://localhost:3004",
+  "liveBackendSortContractVerified": true,
+  "passed": 18,
+  "failed": 1,
+  "results": [
+    {
+      "id": "full-count-server-order-and-pagination",
+      "fixture": true,
+      "status": "PASS"
+    },
+    {
+      "id": "filters-survive-reload-and-back",
+      "fixture": true,
+      "status": "PASS"
+    },
+    {
+      "id": "draft-price-validation-before-submit",
+      "fixture": true,
+      "status": "PASS"
+    },
+    {
+      "id": "invalid-link-can-clear-filters",
+      "fixture": true,
+      "status": "PASS"
+    },
+    {
+      "id": "load-more-failure-preserves-products",
+      "fixture": true,
+      "status": "PASS"
+    },
+    {
+      "id": "late-pagination-cannot-append-to-new-query",
+      "fixture": true,
+      "status": "PASS"
+    },
+    {
+      "id": "stale-cursor-offers-refresh-instead-of-silent-truncation",
+      "fixture": true,
+      "status": "PASS"
+    },
+    {
+      "id": "changing-results-never-render-duplicate-products",
+      "fixture": true,
+      "status": "PASS"
+    },
+    {
+      "id": "category-error-and-retry-preserve-results",
+      "fixture": true,
+      "status": "PASS"
+    },
+    {
+      "id": "attribute-error-retry-retains-selected-filter",
+      "fixture": true,
+      "status": "PASS"
+    },
+    {
+      "id": "old-api-count-and-sort-fallback",
+      "fixture": true,
+      "status": "PASS"
+    },
+    {
+      "id": "old-api-cannot-silently-ignore-sort-link",
+      "fixture": true,
+      "status": "PASS"
+    },
+    {
+      "id": "search-error-is-distinct-from-empty",
+      "fixture": true,
+      "status": "PASS"
+    },
+    {
+      "id": "unknown-stock-not-searchable-or-counted-as-exact",
+      "fixture": true,
+      "status": "PASS"
+    },
+    {
+      "id": "missing-product-image-does-not-substitute-another-product",
+      "fixture": true,
+      "status": "PASS"
+    },
+    {
+      "id": "loading-state-is-visible",
+      "fixture": true,
+      "status": "PASS"
+    },
+    {
+      "id": "image-results-cannot-reuse-another-modality-cache",
+      "fixture": true,
+      "status": "PASS"
+    },
+    {
+      "id": "responsive-filters-and-layout",
+      "fixture": true,
+      "status": "FAIL",
+      "error": "locator.click: Timeout 15000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: 'Filters +', exact: true })\u001b[22m\n"
+    },
+    {
+      "id": "live-api-count-and-sort-capability",
+      "fixture": false,
+      "status": "PASS"
+    }
+  ]
+}

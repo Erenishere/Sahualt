@@ -1,0 +1,8 @@
+﻿{
+    "rollbackContainer":  "sahulat-api-5273-pre-account-20261114-094630-e45d8b",
+    "imageId":  "sha256:36dd9392b936341ebc23748c6f213e2a24ad135e9389e294719350e25a4189fc",
+    "running":  false,
+    "state":  "created",
+    "reason":  "Original stopped preview rollback disappeared during acceptance; reconstructed from verified previous image and unchanged runtime configuration",
+    "restoredAt":  "2026-11-14T17:51:00.9369184Z"
+}

@@ -1,0 +1,90 @@
+{
+  "web": "http://localhost:3000",
+  "api": "http://localhost:5272",
+  "visibleBrowser": true,
+  "directHttp": true,
+  "mockedSuccessResponses": false,
+  "oneOrderResponseIntentionallyDropped": true,
+  "dataset": "Two temporary labelled catalog fixtures in the local development database; no existing inventory modified",
+  "cleanup": true,
+  "passed": 19,
+  "failed": 0,
+  "results": [
+    {
+      "name": "fresh-preview-health-catalog-and-cart-contract",
+      "status": "PASS"
+    },
+    {
+      "name": "temporary-customers-and-two-scoped-vendors-ready",
+      "status": "PASS"
+    },
+    {
+      "name": "guest-pdp-add-then-signin-merges-without-doubling",
+      "status": "PASS"
+    },
+    {
+      "name": "two-vendors-live-quantity-and-invalid-promo-field-error",
+      "status": "PASS"
+    },
+    {
+      "name": "save-for-later-direct-link-reload-and-variant-return",
+      "status": "PASS"
+    },
+    {
+      "name": "cart-survives-visible-signout-and-signin",
+      "status": "PASS"
+    },
+    {
+      "name": "another-customer-cannot-read-or-remove-owned-lines",
+      "status": "PASS"
+    },
+    {
+      "name": "paused-store-line-retained-and-cannot-checkout",
+      "status": "PASS"
+    },
+    {
+      "name": "real-order-lost-response-retry-replays-identical-key",
+      "status": "PASS"
+    },
+    {
+      "name": "successful-store-consumed-and-failed-store-remains",
+      "status": "PASS"
+    },
+    {
+      "name": "stale-quote-rejected-with-no-additional-order",
+      "status": "PASS"
+    },
+    {
+      "name": "second-vendor-order-uses-server-total-and-empty-cart",
+      "status": "PASS"
+    },
+    {
+      "name": "direct-mobile-cart-and-checkout-routes-have-no-runtime-errors",
+      "status": "PASS"
+    },
+    {
+      "name": "real-order-history-and-ownership-boundaries",
+      "status": "PASS"
+    },
+    {
+      "name": "real-courier-tracking-and-delivered-unpaid-history",
+      "status": "PASS"
+    },
+    {
+      "name": "real-delivered-review-and-idempotent-submission",
+      "status": "PASS"
+    },
+    {
+      "name": "real-snapshot-invoice-download",
+      "status": "PASS"
+    },
+    {
+      "name": "real-explicit-cod-collection-and-replay",
+      "status": "PASS"
+    },
+    {
+      "name": "real-buy-again-merges-current-catalog-line",
+      "status": "PASS"
+    }
+  ]
+}

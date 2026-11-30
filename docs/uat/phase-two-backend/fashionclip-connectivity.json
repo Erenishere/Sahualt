@@ -1,0 +1,8 @@
+﻿{
+    "status":  200,
+    "model":  "fashionclip",
+    "embeddingVersion":  "fashionclip-vit-b32-7e3ba62ce16b-ba97d5d96cd5-v1",
+    "results":  1,
+    "positiveStockOnly":  true,
+    "accuracyEvaluated":  false
+}

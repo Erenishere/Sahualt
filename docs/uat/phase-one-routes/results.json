@@ -1,0 +1,121 @@
+{
+  "testedAt": "2026-11-13T11:06:23.097Z",
+  "frontend": "http://localhost:3000",
+  "backend": "http://localhost:5272",
+  "method": "Visible installed Chrome; real routed pages and local API, no mocked successful business responses.",
+  "limits": "Checks existing Phase 1 routes. Deferred canonical routes, real ML quality, purchase/fulfillment, and reload of the running Windows API are not established.",
+  "counts": {
+    "PASS": 27
+  },
+  "results": [
+    {
+      "id": "guest-home",
+      "status": "PASS"
+    },
+    {
+      "id": "guest-empty-search",
+      "status": "PASS"
+    },
+    {
+      "id": "guest-private-cart",
+      "status": "PASS"
+    },
+    {
+      "id": "guest-private-checkout",
+      "status": "PASS"
+    },
+    {
+      "id": "guest-private-orders",
+      "status": "PASS"
+    },
+    {
+      "id": "guest-private-offers",
+      "status": "PASS"
+    },
+    {
+      "id": "invalid-product-route",
+      "status": "PASS"
+    },
+    {
+      "id": "unknown-store",
+      "status": "PASS"
+    },
+    {
+      "id": "mobile-home-and-menu",
+      "status": "PASS"
+    },
+    {
+      "id": "vendor-visible-login-deep-link",
+      "status": "PASS"
+    },
+    {
+      "id": "vendor-route-vendor",
+      "status": "PASS"
+    },
+    {
+      "id": "vendor-route-orders",
+      "status": "PASS"
+    },
+    {
+      "id": "vendor-route-offers",
+      "status": "PASS"
+    },
+    {
+      "id": "vendor-route-analytics",
+      "status": "PASS"
+    },
+    {
+      "id": "vendor-route-settings",
+      "status": "PASS"
+    },
+    {
+      "id": "vendor-route-team",
+      "status": "PASS"
+    },
+    {
+      "id": "vendor-route-assistant",
+      "status": "PASS"
+    },
+    {
+      "id": "vendor-mobile-catalog",
+      "status": "PASS"
+    },
+    {
+      "id": "customer-route-profile",
+      "status": "PASS"
+    },
+    {
+      "id": "customer-route-orders",
+      "status": "PASS"
+    },
+    {
+      "id": "customer-route-offers",
+      "status": "PASS"
+    },
+    {
+      "id": "customer-route-cart",
+      "status": "PASS"
+    },
+    {
+      "id": "customer-route-checkout",
+      "status": "PASS"
+    },
+    {
+      "id": "admin-route-admin",
+      "status": "PASS"
+    },
+    {
+      "id": "admin-route-admin-users",
+      "status": "PASS"
+    },
+    {
+      "id": "admin-route-admin-vendors",
+      "status": "PASS"
+    },
+    {
+      "id": "no-browser-runtime-errors",
+      "status": "PASS"
+    }
+  ],
+  "errors": []
+}

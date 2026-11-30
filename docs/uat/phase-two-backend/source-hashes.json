@@ -1,0 +1,18 @@
+﻿[
+    {
+        "path":  "backend/src/SahulatAI.Infrastructure/Persistence/PostgresPublicCatalogReader.cs",
+        "sha256":  "5e204ce6ea45a7bb378ad592dd0aca106bfedc7f142d6922ac9970cc8be97c61"
+    },
+    {
+        "path":  "backend/src/SahulatAI.Api/Program.cs",
+        "sha256":  "04ef0ebf6721a7671150da0c6dec820314e1aadcde76a96184f41d68b6d002f0"
+    },
+    {
+        "path":  "backend/src/SahulatAI.Infrastructure/ML/MlInferenceOptions.cs",
+        "sha256":  "89acb57202d9d63b94492de0cde70e36ba2890cd4ef75e6305f9e4df0f8d8ca8"
+    },
+    {
+        "path":  "backend/src/SahulatAI.Infrastructure/ML/MlInferenceClient.cs",
+        "sha256":  "954ccbe34d480c1b0b7066c04dea6c07ab6535b48abd470ef05d5f888c93a493"
+    }
+]

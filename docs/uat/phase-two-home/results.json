@@ -1,0 +1,89 @@
+{
+  "origin": "http://localhost:3000",
+  "preview": "http://localhost:3002",
+  "liveMlVerified": false,
+  "passed": 16,
+  "failed": 0,
+  "results": [
+    {
+      "id": "live-home-and-responsive-layout",
+      "fixture": false,
+      "status": "PASS"
+    },
+    {
+      "id": "eligible-products-and-independent-categories",
+      "fixture": true,
+      "status": "PASS"
+    },
+    {
+      "id": "category-navigation-uses-api-slug",
+      "fixture": true,
+      "status": "PASS"
+    },
+    {
+      "id": "product-card-opens-returned-product",
+      "fixture": true,
+      "status": "PASS"
+    },
+    {
+      "id": "empty-states-for-each-rail",
+      "fixture": true,
+      "status": "PASS"
+    },
+    {
+      "id": "product-outage-preserves-categories-and-retries",
+      "fixture": true,
+      "status": "PASS"
+    },
+    {
+      "id": "category-outage-preserves-products-and-retries",
+      "fixture": true,
+      "status": "PASS"
+    },
+    {
+      "id": "offline-retry-preserves-query-and-recovers",
+      "fixture": true,
+      "status": "PASS"
+    },
+    {
+      "id": "product-loading-does-not-block-categories",
+      "fixture": true,
+      "status": "PASS"
+    },
+    {
+      "id": "empty-query-and-enter-button-parity",
+      "fixture": true,
+      "status": "PASS"
+    },
+    {
+      "id": "suggested-search-preserves-supported-mode",
+      "fixture": true,
+      "status": "PASS"
+    },
+    {
+      "id": "image-validation-focus-remove-and-no-early-search",
+      "fixture": true,
+      "status": "PASS"
+    },
+    {
+      "id": "cancelled-image-request-cannot-navigate-later",
+      "fixture": true,
+      "status": "PASS"
+    },
+    {
+      "id": "failed-combined-search-retains-input-and-retries",
+      "fixture": true,
+      "status": "PASS"
+    },
+    {
+      "id": "reviewed-voice-image-and-text-submit-one-query",
+      "fixture": true,
+      "status": "PASS"
+    },
+    {
+      "id": "microphone-denial-supports-typed-fallback",
+      "fixture": true,
+      "status": "PASS"
+    }
+  ]
+}

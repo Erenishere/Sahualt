@@ -1,0 +1,87 @@
+{
+  "web": "http://127.0.0.1:3002",
+  "api": "http://127.0.0.1:5273",
+  "visibleBrowser": true,
+  "directHttp": true,
+  "mockedSuccessResponses": false,
+  "oneOrderResponseIntentionallyDropped": true,
+  "dataset": "Two temporary labelled catalog fixtures in the local development database; no existing inventory modified",
+  "cleanup": true,
+  "passed": 17,
+  "failed": 1,
+  "results": [
+    {
+      "name": "fresh-preview-health-catalog-and-cart-contract",
+      "status": "PASS"
+    },
+    {
+      "name": "temporary-customers-and-two-scoped-vendors-ready",
+      "status": "PASS"
+    },
+    {
+      "name": "guest-pdp-add-then-signin-merges-without-doubling",
+      "status": "PASS"
+    },
+    {
+      "name": "two-vendors-live-quantity-and-invalid-promo-field-error",
+      "status": "PASS"
+    },
+    {
+      "name": "save-for-later-direct-link-reload-and-variant-return",
+      "status": "PASS"
+    },
+    {
+      "name": "cart-survives-visible-signout-and-signin",
+      "status": "PASS"
+    },
+    {
+      "name": "another-customer-cannot-read-or-remove-owned-lines",
+      "status": "PASS"
+    },
+    {
+      "name": "paused-store-line-retained-and-cannot-checkout",
+      "status": "PASS"
+    },
+    {
+      "name": "real-order-lost-response-retry-replays-identical-key",
+      "status": "PASS"
+    },
+    {
+      "name": "successful-store-consumed-and-failed-store-remains",
+      "status": "PASS"
+    },
+    {
+      "name": "stale-quote-rejected-with-no-additional-order",
+      "status": "PASS"
+    },
+    {
+      "name": "second-vendor-order-uses-server-total-and-empty-cart",
+      "status": "PASS"
+    },
+    {
+      "name": "direct-mobile-cart-and-checkout-routes-have-no-runtime-errors",
+      "status": "PASS"
+    },
+    {
+      "name": "real-private-opt-in-rules-and-authorization",
+      "status": "PASS"
+    },
+    {
+      "name": "real-pdp-manual-offer-and-exact-key-replay",
+      "status": "PASS"
+    },
+    {
+      "name": "real-vendor-and-buyer-counters-reset-clock-and-cap-rounds",
+      "status": "PASS"
+    },
+    {
+      "name": "real-vendor-acceptance-refreshes-the-owned-queue",
+      "status": "PASS"
+    },
+    {
+      "name": "real-accepted-offer-cart-checkout-and-single-use",
+      "status": "FAIL",
+      "error": "locator.click: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: 'Continue to payment', exact: true })\u001b[22m\n"
+    }
+  ]
+}

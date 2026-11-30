@@ -1,0 +1,106 @@
+﻿{
+    "verifiedAt":  "2026-11-15T11:08:04.2856018Z",
+    "checks":  [
+                   {
+                       "Stage":  "preview",
+                       "Route":  "/health/live",
+                       "Status":  200
+                   },
+                   {
+                       "Stage":  "preview",
+                       "Route":  "/health/ready",
+                       "Status":  200
+                   },
+                   {
+                       "Stage":  "preview",
+                       "Route":  "/api/v1/catalog/products?limit=1",
+                       "Status":  200
+                   },
+                   {
+                       "Stage":  "preview",
+                       "Route":  "/login",
+                       "Status":  200,
+                       "BuildId":  "xGfXg16kkBVM3N5AxCwSN"
+                   },
+                   {
+                       "Stage":  "preview",
+                       "Route":  "/signup",
+                       "Status":  200,
+                       "BuildId":  "xGfXg16kkBVM3N5AxCwSN"
+                   },
+                   {
+                       "Stage":  "preview",
+                       "Route":  "/forgot-password",
+                       "Status":  200,
+                       "BuildId":  "xGfXg16kkBVM3N5AxCwSN"
+                   },
+                   {
+                       "Stage":  "preview",
+                       "Route":  "/reset-password",
+                       "Status":  200,
+                       "BuildId":  "xGfXg16kkBVM3N5AxCwSN"
+                   },
+                   {
+                       "Stage":  "preview",
+                       "PasswordRecoveryAvailable":  false
+                   },
+                   {
+                       "Stage":  "preview",
+                       "Rollback":  "sahulat-api-5273-pre-auth-20261115-030138-17bb2c",
+                       "Stopped":  true,
+                       "PreviousImageVerified":  true
+                   },
+                   {
+                       "Stage":  "main",
+                       "Route":  "/health/live",
+                       "Status":  200
+                   },
+                   {
+                       "Stage":  "main",
+                       "Route":  "/health/ready",
+                       "Status":  200
+                   },
+                   {
+                       "Stage":  "main",
+                       "Route":  "/api/v1/catalog/products?limit=1",
+                       "Status":  200
+                   },
+                   {
+                       "Stage":  "main",
+                       "Route":  "/login",
+                       "Status":  200,
+                       "BuildId":  "QH_cpVXIG8fMv3DUXB0iF"
+                   },
+                   {
+                       "Stage":  "main",
+                       "Route":  "/signup",
+                       "Status":  200,
+                       "BuildId":  "QH_cpVXIG8fMv3DUXB0iF"
+                   },
+                   {
+                       "Stage":  "main",
+                       "Route":  "/forgot-password",
+                       "Status":  200,
+                       "BuildId":  "QH_cpVXIG8fMv3DUXB0iF"
+                   },
+                   {
+                       "Stage":  "main",
+                       "Route":  "/reset-password",
+                       "Status":  200,
+                       "BuildId":  "QH_cpVXIG8fMv3DUXB0iF"
+                   },
+                   {
+                       "Stage":  "main",
+                       "PasswordRecoveryAvailable":  false
+                   },
+                   {
+                       "Stage":  "main",
+                       "Rollback":  "sahulat-api-5272-pre-auth-20261115-030359-908b24",
+                       "Stopped":  true,
+                       "PreviousImageVerified":  true
+                   }
+               ],
+    "runningApiContainers":  2,
+    "stoppedRollbackContainers":  2,
+    "externalEmailDeliveryVerified":  false
+}

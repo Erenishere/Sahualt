@@ -26,14 +26,29 @@
       "@/*": [
         "./src/*"
       ]
-    }
+    },
+    "allowImportingTsExtensions": true
   },
   "include": [
     "**/*.ts",
     "**/*.tsx",
+    ".next-account-main/types/**/*.ts",
+    ".next-account-preview/types/**/*.ts",
+    ".next-auth-preview/types/**/*.ts",
+    ".next-cart-main/types/**/*.ts",
+    ".next-cart-preview/types/**/*.ts",
+    ".next-checkout-main/types/**/*.ts",
+    ".next-checkout-preview/types/**/*.ts",
+    ".next-dev/types/**/*.ts",
+    ".next-offers-main/types/**/*.ts",
+    ".next-offers-preview/types/**/*.ts",
+    ".next-orders-main/types/**/*.ts",
+    ".next-orders-preview/types/**/*.ts",
+    ".next-preview/types/**/*.ts",
+    ".next-ui-preview/types/**/*.ts",
     ".next/types/**/*.ts",
     "next-env.d.ts",
-    ".next-dev/types/**/*.ts"
+    ".next-auth-main/types/**/*.ts"
   ],
   "exclude": [
     "node_modules"

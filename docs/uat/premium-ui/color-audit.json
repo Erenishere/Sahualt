@@ -1,0 +1,17 @@
+{
+  "verifiedAt": "2026-11-15T10:21:59.003Z",
+  "originalColorTokens": 16,
+  "changedTokens": [],
+  "newColorLiterals": [],
+  "editedFilesComparedWithStartSnapshot": [
+    "next.config.ts",
+    "src\\app\\design-system.css",
+    "src\\app\\layout.tsx",
+    "src\\app\\vendor\\assistant\\vendor-assistant.module.css",
+    "src\\app\\vendor\\catalog\\vendor-catalog.module.css",
+    "src\\app\\vendor\\register\\vendor-register.module.css",
+    "src\\app\\vendor\\[vendorId]\\products\\[productId]\\product-detail.module.css",
+    "src\\components\\admin-workspace.module.css",
+    "src\\components\\vendor-workspace.module.css"
+  ]
+}

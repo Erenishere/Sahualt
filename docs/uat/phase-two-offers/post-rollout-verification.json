@@ -1,0 +1,30 @@
+﻿{
+    "verifiedAt":  "2026-11-14T16:55:53.2436929Z",
+    "stages":  [
+                   {
+                       "stage":  "main",
+                       "url":  "http://localhost:3000/account/offers",
+                       "buildId":  "7uD2WOTctO1_-gCcqjsrF",
+                       "httpStatus":  200,
+                       "liveness":  "live",
+                       "readiness":  "ready",
+                       "catalogItems":  1
+                   },
+                   {
+                       "stage":  "preview",
+                       "url":  "http://127.0.0.1:3002/account/offers",
+                       "buildId":  "izEYrZnTTsT_XnqbwNC5j",
+                       "httpStatus":  200,
+                       "liveness":  "live",
+                       "readiness":  "ready",
+                       "catalogItems":  1
+                   }
+               ],
+    "retention":  {
+                      "running":  2,
+                      "stoppedRollback":  2,
+                      "oldStoppedRemoved":  5,
+                      "imagesRemoved":  0,
+                      "volumesRemoved":  0
+                  }
+}

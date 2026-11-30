@@ -1,0 +1,47 @@
+{
+  "api": "http://localhost:5272",
+  "directHttp": true,
+  "checks": [
+    {
+      "method": "GET",
+      "route": "/health/live",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "route": "/health/ready",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "route": "/api/v1/catalog/products?limit=1",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "route": "/api/v1/auth/customer-registrations",
+      "status": 202
+    },
+    {
+      "method": "POST",
+      "route": "/api/v1/auth/login",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "route": "/api/v1/cart",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "route": "/api/v1/cart/merge",
+      "status": 204
+    },
+    {
+      "method": "POST",
+      "route": "/api/v1/cart/checkout",
+      "status": 409
+    }
+  ],
+  "cleanup": true
+}

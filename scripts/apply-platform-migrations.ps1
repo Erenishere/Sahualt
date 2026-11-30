@@ -14,7 +14,17 @@ $Migrations = @(
     @{ Id = "20260926_002_search_lexical_v1"; RelativePath = "ml-pipeline/database/migrations/20260926_002_search_lexical_v1.sql"; ContainerPath = "/opt/sahulat/migrations/20260926_002_search_lexical_v1.sql" },
     @{ Id = "20260926_003_text_dense_prototype_v1"; RelativePath = "ml-pipeline/database/migrations/20260926_003_text_dense_prototype_v1.sql"; ContainerPath = "/opt/sahulat/migrations/20260926_003_text_dense_prototype_v1.sql" },
     @{ Id = "20261011_004_backend_business_baseline_v1"; RelativePath = "backend/database/migrations/20261011_004_backend_business_baseline_v1.sql"; ContainerPath = "/opt/sahulat/backend-migrations/20261011_004_backend_business_baseline_v1.sql" },
-    @{ Id = "20261011_005_commerce_foundation_v1"; RelativePath = "backend/database/migrations/20261011_005_commerce_foundation_v1.sql"; ContainerPath = "/opt/sahulat/backend-migrations/20261011_005_commerce_foundation_v1.sql" }
+    @{ Id = "20261011_005_commerce_foundation_v1"; RelativePath = "backend/database/migrations/20261011_005_commerce_foundation_v1.sql"; ContainerPath = "/opt/sahulat/backend-migrations/20261011_005_commerce_foundation_v1.sql" },
+    @{ Id = "20261013_006_catalog_attributes_v1"; RelativePath = "backend/database/migrations/20261013_006_catalog_attributes_v1.sql"; ContainerPath = "/opt/sahulat/backend-migrations/20261013_006_catalog_attributes_v1.sql" },
+    @{ Id = "20261017_007_fashionclip_live_catalog_v1"; RelativePath = "backend/database/migrations/20261017_007_fashionclip_live_catalog_v1.sql"; ContainerPath = "/opt/sahulat/backend-migrations/20261017_007_fashionclip_live_catalog_v1.sql" },
+    @{ Id = "20261113_008_persisted_cart_v1"; RelativePath = "backend/database/migrations/20261113_008_persisted_cart_v1.sql"; ContainerPath = "/opt/sahulat/backend-migrations/20261113_008_persisted_cart_v1.sql" },
+    @{ Id = "20261113_009_order_experience_v1"; RelativePath = "backend/database/migrations/20261113_009_order_experience_v1.sql"; ContainerPath = "/opt/sahulat/backend-migrations/20261113_009_order_experience_v1.sql" },
+    @{ Id = "20261114_010_controlled_offers_v1"; RelativePath = "backend/database/migrations/20261114_010_controlled_offers_v1.sql"; ContainerPath = "/opt/sahulat/backend-migrations/20261114_010_controlled_offers_v1.sql" },
+    @{ Id = "20261114_011_account_notifications_v1"; RelativePath = "backend/database/migrations/20261114_011_account_notifications_v1.sql"; ContainerPath = "/opt/sahulat/backend-migrations/20261114_011_account_notifications_v1.sql" },
+    @{ Id = "20261115_012_password_recovery_v1"; RelativePath = "backend/database/migrations/20261115_012_password_recovery_v1.sql"; ContainerPath = "/opt/sahulat/backend-migrations/20261115_012_password_recovery_v1.sql" },
+    @{ Id = "20261121_013_search_telemetry_v1"; RelativePath = "backend/database/migrations/20261121_013_search_telemetry_v1.sql"; ContainerPath = "/opt/sahulat/backend-migrations/20261121_013_search_telemetry_v1.sql" },
+    @{ Id = "20261121_014_search_telemetry_retention_v1"; RelativePath = "backend/database/migrations/20261121_014_search_telemetry_retention_v1.sql"; ContainerPath = "/opt/sahulat/backend-migrations/20261121_014_search_telemetry_retention_v1.sql" },
+    @{ Id = "20261122_015_public_reviews_storefront_v1"; RelativePath = "backend/database/migrations/20261122_015_public_reviews_storefront_v1.sql"; ContainerPath = "/opt/sahulat/backend-migrations/20261122_015_public_reviews_storefront_v1.sql" }
 )
 
 function Get-NormalizedSha256([string]$Path) {
@@ -23,7 +33,10 @@ function Get-NormalizedSha256([string]$Path) {
     $bytes = [System.Text.Encoding]::UTF8.GetBytes($normalized)
     $sha = [System.Security.Cryptography.SHA256]::Create()
     try {
-        return [System.BitConverter]::ToString($sha.ComputeHash($bytes)).Replace("-", "").ToLowerInvariant()
+        $checksum = [System.BitConverter]::ToString($sha.ComputeHash($bytes)).Replace("-", "").ToLowerInvariant()
+        # Migration 010 was approved/applied with its CRLF file digest. Accept only that exact logical content.
+        if ([IO.Path]::GetFileName($Path) -eq '20261114_010_controlled_offers_v1.sql' -and $checksum -eq '05de4cfaa5cdaf0cf0ea65e278106675544bba597172521de3828e3a53d75bbc') { return 'eab700d62448483825a809a70ebf53bcbb3ba7ff676c9df83b822a91c0c59339' }
+        return $checksum
     }
     finally {
         $sha.Dispose()
@@ -91,8 +104,11 @@ if ($Local) {
         if ($LASTEXITCODE -ne 0) {
             throw "Migration failed or checksum mismatch: $($migration.Id)"
         }
+        # Some psql versions ignore arguments to \quit; stop before the next migration if the registry disagrees.
+        $verified = & $psqlPath @psqlTarget -At -c "SELECT checksum='$($migration.Checksum)' FROM integration.schema_migrations WHERE migration_id='$($migration.Id)'"
+        if ($LASTEXITCODE -ne 0 -or $verified.Trim() -ne 't') { throw "Migration registry verification failed: $($migration.Id)" }
     }
-    Write-Host "Platform migrations 001 through 005 are current on local database $DatabaseName."
+    Write-Host "Platform migrations 001 through 015 are current on local database $DatabaseName."
     return
 }
 
@@ -119,8 +135,11 @@ try {
         if ($LASTEXITCODE -ne 0) {
             throw "Migration failed or checksum mismatch: $($migration.Id)"
         }
+        # Verify each committed migration before allowing the next one.
+        $verified = & docker compose exec -T postgres psql -X -w -At -U postgres -d $databaseName -c "SELECT checksum='$($migration.Checksum)' FROM integration.schema_migrations WHERE migration_id='$($migration.Id)'"
+        if ($LASTEXITCODE -ne 0 -or $verified.Trim() -ne 't') { throw "Migration registry verification failed: $($migration.Id)" }
     }
-    Write-Host "Platform migrations 001 through 005 are current on $databaseName."
+    Write-Host "Platform migrations 001 through 015 are current on $databaseName."
 }
 finally {
     Pop-Location

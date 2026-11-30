@@ -1,0 +1,9 @@
+﻿{
+    "database":  "sahulat_ai_dev",
+    "migration":  "20261114_011_account_notifications_v1",
+    "migrationSha256":  "5d740262ec88256ac5984e6403ab5ec5adf17a5bac13ef88b94b5c31f3dfe197",
+    "grantSha256":  "47e198211e8ac225b60056433d4a0b339bf1caeff763984d57f8fddf3a28d096",
+    "migrationApplied":  true,
+    "grantsApplied":  true,
+    "appliedAt":  "2026-11-14T17:46:21.1602590Z"
+}

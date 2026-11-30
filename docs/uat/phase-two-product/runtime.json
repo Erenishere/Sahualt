@@ -1,0 +1,11 @@
+﻿{
+    "previewImage":  "sha256:5ed87e32b13f4efc42abfffa70a89584efd47b0e8a62e1c0c713c28efdac4f8a",
+    "mainImage":  "sha256:a9aa3855eace9a56d63e0fdd09ceb451a520cd059362be37e203a7ef1e89807d",
+    "previewOrigin":  "http://127.0.0.1:3002",
+    "previewHasGallery":  true,
+    "previewHasSpecifications":  true,
+    "mainReady":  "ready",
+    "frontendPreviewListeners":  0,
+    "publicPreviewProductId":  "01a1bb1f-db54-7a2a-a65b-703f29fd0b15",
+    "publicPreviewListingId":  "01a1bb1f-dc41-77ae-b2cf-9ba621d5b2ed"
+}

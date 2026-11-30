@@ -1,0 +1,106 @@
+{
+  "frontend": "http://localhost:3000",
+  "preview": "http://localhost:3002",
+  "fixtureResponsesOnly": true,
+  "ordersPlaced": false,
+  "passed": 24,
+  "failed": 0,
+  "results": [
+    {
+      "name": "gallery-thumbnail-keyboard-zoom-and-focus",
+      "status": "PASS"
+    },
+    {
+      "name": "size-gates-actions-and-quantity-is-stock-bounded",
+      "status": "PASS"
+    },
+    {
+      "name": "variant-identity-survives-url-reload-and-plural-route",
+      "status": "PASS"
+    },
+    {
+      "name": "unavailable-positive-stock-and-unknown-stock-never-buyable",
+      "status": "PASS"
+    },
+    {
+      "name": "real-variant-specs-and-keyboard-tabs-without-invented-claims",
+      "status": "PASS"
+    },
+    {
+      "name": "buy-now-revalidates-and-preserves-exact-listing-without-ordering",
+      "status": "PASS"
+    },
+    {
+      "name": "guest-cart-intent-survives-sign-in-redirect",
+      "status": "PASS"
+    },
+    {
+      "name": "changed-price-requires-review-before-cart-write",
+      "status": "PASS"
+    },
+    {
+      "name": "stock-loss-blocks-cart-and-quantity-change-requires-review",
+      "status": "PASS"
+    },
+    {
+      "name": "zero-stock-on-recheck-is-unavailable",
+      "status": "PASS"
+    },
+    {
+      "name": "late-recheck-cannot-write-cart-or-navigate-after-leaving",
+      "status": "PASS"
+    },
+    {
+      "name": "late-first-product-response-cannot-overwrite-next-product",
+      "status": "PASS"
+    },
+    {
+      "name": "api-failure-and-offline-retry-are-not-not-found",
+      "status": "PASS"
+    },
+    {
+      "name": "not-found-is-an-explicit-browse-state",
+      "status": "PASS"
+    },
+    {
+      "name": "offline-response-retries-without-an-empty-success",
+      "status": "PASS"
+    },
+    {
+      "name": "empty-listings-offer-a-browse-recovery",
+      "status": "PASS"
+    },
+    {
+      "name": "invalid-variant-link-does-not-request-product",
+      "status": "PASS"
+    },
+    {
+      "name": "empty-gallery-does-not-substitute-another-product",
+      "status": "PASS"
+    },
+    {
+      "name": "broken-photo-shows-placeholder-and-other-photos-remain-usable",
+      "status": "PASS"
+    },
+    {
+      "name": "own-listing-hides-offer-action",
+      "status": "PASS"
+    },
+    {
+      "name": "manual-offer-review-confirm-failure-retry-preserves-listing",
+      "status": "PASS"
+    },
+    {
+      "name": "offer-escape-restores-focus-without-submission",
+      "status": "PASS"
+    },
+    {
+      "name": "existing-cart-or-negotiated-item-is-not-silently-replaced",
+      "status": "PASS"
+    },
+    {
+      "name": "responsive-gallery-buy-box-specs-and-dialogs",
+      "status": "PASS"
+    }
+  ]
+}

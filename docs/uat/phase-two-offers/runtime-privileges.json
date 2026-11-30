@@ -1,0 +1,16 @@
+﻿{
+    "runtimeUser":  "sahulat_api_commerce",
+    "maxRounds":  3,
+    "rulesRead":  true,
+    "rulesInsert":  true,
+    "rulesUpdate":  false,
+    "rulesDelete":  false,
+    "eventsRead":  true,
+    "eventsInsert":  true,
+    "eventsUpdate":  false,
+    "eventsDelete":  false,
+    "idempotencyInsert":  true,
+    "buyerPriceUpdate":  true,
+    "catalogPriceUpdate":  false,
+    "directCatalogExpiryExecution":  false
+}

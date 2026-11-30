@@ -1,0 +1,53 @@
+{
+  "status": "live-preview-and-main-verified",
+  "preview": {
+    "buildId": "mAXPKcb8ALGjWsDMLQryB",
+    "directory": ".next-account-preview",
+    "api": "http://127.0.0.1:5273",
+    "passed": 21,
+    "failed": 0,
+    "cleanup": true,
+    "verifiedAt": "2026-11-14T17:48:22.1165625Z",
+    "rollbackContainer": "sahulat-api-5273-pre-account-20261114-094630-e45d8b"
+  },
+  "main": {
+    "buildId": "9vnzXCxlrPlUvxn9W6baq",
+    "directory": ".next-account-main",
+    "api": "http://localhost:5272",
+    "passed": 21,
+    "failed": 0,
+    "cleanup": true,
+    "verifiedAt": "2026-11-14T17:50:05.6940613Z",
+    "rollbackContainer": "sahulat-api-5272-pre-account-20261114-094823-2856b6"
+  },
+  "backendImage": "sahulat-api:account-20261114",
+  "backendImageId": "sha256:2f94af541471793be65a420328297e27e951ed0940ea2b974e434dbc3a9986b0",
+  "migration": "20261114_011_account_notifications_v1",
+  "migrationSha256": "5d740262ec88256ac5984e6403ab5ec5adf17a5bac13ef88b94b5c31f3dfe197",
+  "grantSha256": "47e198211e8ac225b60056433d4a0b339bf1caeff763984d57f8fddf3a28d096",
+  "migrationApproved": true,
+  "migrationApplied": true,
+  "grantsApplied": true,
+  "fixtureBrowserChecks": 18,
+  "fixtureBrowserFailures": 0,
+  "frontendTestsPassed": 38,
+  "liveAcceptance": "preview 21 passed; main 21 passed; zero failures and scoped cleanup successful in both",
+  "operatorCommand": "powershell.exe -NoProfile -File scripts/rollout-orders.ps1 -Feature Account -Apply",
+  "operatorPreflightPassed": true,
+  "operatorApplyExecuted": true,
+  "smtp": "Deferred by user; recovery visibly unavailable",
+  "currentRuntime": "Account preview/main active; exact images/builds, liveness/readiness/catalog and previous Offers rollback copies verified",
+  "containerRetention": {
+    "running": 2,
+    "stoppedRollback": 2
+  },
+  "backendTestsPassed": 141,
+  "backendTestsSkipped": 0,
+  "backendTestsFailed": 0,
+  "backendTestReport": "backend/obj/phase1-verification/2a4ef3cba594/results/phase1.trx",
+  "runtimePrivilegeProbe": "docs/uat/phase-two-account/runtime-privileges.json",
+  "postRolloutVerification": "docs/uat/phase-two-account/post-rollout-verification.json",
+  "cleanupCommitVerification": "docs/uat/phase-two-account/cleanup-commit-verification.json",
+  "previewRollbackRestoration": "docs/uat/phase-two-account/preview-rollback-restoration.json",
+  "agentApplyExecuted": true
+}

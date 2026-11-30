@@ -1,0 +1,102 @@
+{
+  "runAt": "2026-11-22T18:09:00.137Z",
+  "method": "Visible Chrome, real local APIs and the existing seven-item demo catalog. Voice uses cached public FLEURS read speech played through Chrome’s test microphone. The review edit supplies a known fashion query for the retrieval check.",
+  "results": [
+    {
+      "id": "S01",
+      "story": "Fashion-only storefront",
+      "expected": "Seven published, in-stock products, all belonging to the new UAT vendor.",
+      "status": "PASS",
+      "actual": "Seven fashion-only demonstration products; existing unrelated stores were preserved.",
+      "image": "S01.png"
+    },
+    {
+      "id": "S02",
+      "story": "Text search: green embroidered kurta",
+      "expected": "Expected fashion item appears in the top three semantic results; no other vendor leaks.",
+      "status": "PASS",
+      "actual": "Expected item rank: 1. Exploratory local example; no aggregate relevance score claimed.",
+      "image": "S02.png"
+    },
+    {
+      "id": "S03",
+      "story": "Text search: embroidered khussa shoes",
+      "expected": "Expected fashion item appears in the top three semantic results; no other vendor leaks.",
+      "status": "PASS",
+      "actual": "Expected item rank: 1. Exploratory local example; no aggregate relevance score claimed.",
+      "image": "S03.png"
+    },
+    {
+      "id": "S04",
+      "story": "Text search: chiffon scarf",
+      "expected": "Expected fashion item appears in the top three semantic results; no other vendor leaks.",
+      "status": "PASS",
+      "actual": "Expected item rank: 1. Exploratory local example; no aggregate relevance score claimed.",
+      "image": "S04.png"
+    },
+    {
+      "id": "S05",
+      "story": "Image-only search",
+      "expected": "Real FashionCLIP retrieves the matching fashion product in its top three results.",
+      "status": "PASS",
+      "actual": "Reference garment rank: 1",
+      "image": "S05.png"
+    },
+    {
+      "id": "S06",
+      "story": "Image + context + explicit budget",
+      "expected": "Text/image search respects the selected PKR 5,000 budget and fashion vendor.",
+      "status": "PASS",
+      "actual": "5 results within PKR 5,000.",
+      "image": "S06.png"
+    },
+    {
+      "id": "S07",
+      "story": "Search image validation",
+      "expected": "A text document cannot be used as an image query.",
+      "status": "PASS",
+      "actual": "Expected behavior observed.",
+      "image": "S07.png"
+    },
+    {
+      "id": "S08",
+      "story": "Mobile recording dialog",
+      "expected": "Voice uses live microphone controls and transcript review, with no audio file picker.",
+      "status": "PASS",
+      "actual": "Expected behavior observed.",
+      "image": "S08.png"
+    },
+    {
+      "id": "voice-en",
+      "story": "English recording and reviewed search",
+      "expected": "One real transcription after Stop, then live catalog search using only the edited text and typed context.",
+      "status": "PASS",
+      "actual": "Real transcription in 38.0s after Stop. Catalog match at rank 1.",
+      "image": "voice-en.png"
+    },
+    {
+      "id": "voice-ur",
+      "story": "Urdu recording and reviewed search",
+      "expected": "One real transcription after Stop, then live catalog search using only the edited text and typed context.",
+      "status": "PASS",
+      "actual": "Real transcription in 3.2s after Stop. Catalog match at rank 1.",
+      "image": "voice-ur.png"
+    },
+    {
+      "id": "voice-sd",
+      "story": "Sindhi recording and reviewed search",
+      "expected": "One real transcription after Stop, then live catalog search using only the edited text and typed context.",
+      "status": "PASS",
+      "actual": "Real transcription in 0.9s after Stop. Catalog match at rank 1.",
+      "image": "voice-sd.png"
+    },
+    {
+      "id": "voice-ps",
+      "story": "Experimental Pashto recording and reviewed search",
+      "expected": "One real transcription after Stop, then live catalog search using only the edited text and typed context.",
+      "status": "PASS",
+      "actual": "Real transcription in 31.8s after Stop. Catalog match at rank 1.",
+      "image": "voice-ps.png"
+    }
+  ]
+}

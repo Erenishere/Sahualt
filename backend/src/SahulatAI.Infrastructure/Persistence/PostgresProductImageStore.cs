@@ -83,6 +83,45 @@ public sealed class PostgresProductImageWriter(
         return null;
     }
 
+    public async Task<bool> ArchiveAsync(Guid userId, Guid vendorId, Guid productId, Guid imageId,
+        CancellationToken cancellationToken)
+    {
+        const string sql = """
+            UPDATE catalog.product_images im
+            SET status = 'archived', archived_at = now(), updated_at = now()
+            FROM catalog.products p
+            JOIN catalog.vendors v ON v.id = p.vendor_id
+            JOIN iam.vendor_memberships m ON m.vendor_id = v.id
+            JOIN iam.users u ON u.id = m.user_id
+            WHERE im.id = @image_id AND im.product_id = @product_id
+              AND p.id = im.product_id AND p.vendor_id = @vendor_id AND p.status = 'draft'
+              AND im.status = 'active' AND im.archived_at IS NULL
+              AND u.id = @user_id AND u.status = 'active'
+              AND m.status = 'active' AND m.role IN ('owner', 'manager', 'staff')
+              AND v.status = 'active'
+            RETURNING im.storage_key
+            """;
+        string? storageKey;
+        await using (var command = writer.DataSource.CreateCommand(sql))
+        {
+            command.Parameters.AddWithValue("image_id", imageId);
+            command.Parameters.AddWithValue("product_id", productId);
+            command.Parameters.AddWithValue("vendor_id", vendorId);
+            command.Parameters.AddWithValue("user_id", userId);
+            storageKey = await command.ExecuteScalarAsync(cancellationToken) as string;
+        }
+        if (storageKey is null) return false;
+        try
+        {
+            await store.DeleteAsync(storageKey, cancellationToken);
+        }
+        catch (Exception error) when (error is AmazonS3Exception or IOException or UnauthorizedAccessException)
+        {
+            logger.LogError(error, "Could not remove archived product image object {StorageKey}", storageKey);
+        }
+        return true;
+    }
+
     private async Task TryDeleteAsync(string key)
     {
         try { await store.DeleteAsync(key, CancellationToken.None); }
@@ -141,6 +180,9 @@ public sealed class UnavailableProductImageStore : IProductImageWriter, IProduct
     public Task<UploadedProductImage?> UploadAsync(Guid userId, Guid vendorId, Guid productId,
         byte[] bytes, string mimeType, int width, int height, CancellationToken cancellationToken) =>
         throw new ProductImageStoreUnavailableException();
+
+    public Task<bool> ArchiveAsync(Guid userId, Guid vendorId, Guid productId, Guid imageId,
+        CancellationToken cancellationToken) => throw new ProductImageStoreUnavailableException();
 
     public Task<ProductImageContent?> GetAsync(Guid userId, Guid vendorId, Guid productId,
         Guid imageId, CancellationToken cancellationToken) =>

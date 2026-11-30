@@ -1,0 +1,942 @@
+{
+  "stage": "baseline",
+  "testedAt": "2026-11-14T18:03:06.949Z",
+  "method": "Actual isolated production frontend, installed Chrome, labelled browser-only API fixtures; no database writes or existing service changes.",
+  "passed": 49,
+  "failed": 1,
+  "runtimeErrors": [
+    {
+      "screen": "vendor-editor",
+      "message": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+    }
+  ],
+  "unknownApi": [
+    "GET /api/v1/vendors/00000000-0000-0000-0000-000000000020/catalog/categories"
+  ],
+  "results": [
+    {
+      "screen": "home",
+      "width": 1440,
+      "status": "PASS",
+      "viewport": 1440,
+      "document": 1425,
+      "bodyFont": "\"DM Sans\", system-ui, sans-serif",
+      "headingFont": "\"Playfair Display\", Georgia, serif",
+      "headings": [
+        "Dhoondo,apne andaaz mein.",
+        "Shop by Category",
+        "Featured Products",
+        "Explore Local Stores",
+        "Bring your catalog to Sahulat.",
+        "From an idea to the right product.",
+        "Shop",
+        "Vendors",
+        "Account",
+        "Payment"
+      ],
+      "overflow": []
+    },
+    {
+      "screen": "home",
+      "width": 390,
+      "status": "PASS",
+      "viewport": 390,
+      "document": 375,
+      "bodyFont": "\"DM Sans\", system-ui, sans-serif",
+      "headingFont": "\"Playfair Display\", Georgia, serif",
+      "headings": [
+        "Dhoondo,apne andaaz mein.",
+        "Shop by Category",
+        "Featured Products",
+        "Explore Local Stores",
+        "Bring your catalog to Sahulat.",
+        "From an idea to the right product.",
+        "Shop",
+        "Vendors",
+        "Account",
+        "Payment"
+      ],
+      "overflow": [
+        "BUTTON.",
+        "BUTTON."
+      ]
+    },
+    {
+      "screen": "search",
+      "width": 1440,
+      "status": "PASS",
+      "viewport": 1440,
+      "document": 1425,
+      "bodyFont": "\"DM Sans\", system-ui, sans-serif",
+      "headingFont": "\"Playfair Display\", Georgia, serif",
+      "headings": [
+        "kurta",
+        "Shop",
+        "Vendors",
+        "Account",
+        "Payment"
+      ],
+      "overflow": []
+    },
+    {
+      "screen": "search",
+      "width": 390,
+      "status": "PASS",
+      "viewport": 390,
+      "document": 375,
+      "bodyFont": "\"DM Sans\", system-ui, sans-serif",
+      "headingFont": "\"Playfair Display\", Georgia, serif",
+      "headings": [
+        "kurta",
+        "Shop",
+        "Vendors",
+        "Account",
+        "Payment"
+      ],
+      "overflow": []
+    },
+    {
+      "screen": "store",
+      "width": 1440,
+      "status": "PASS",
+      "viewport": 1440,
+      "document": 1425,
+      "bodyFont": "\"DM Sans\", system-ui, sans-serif",
+      "headingFont": "\"Playfair Display\", Georgia, serif",
+      "headings": [
+        "UI fixture local store",
+        "Shop",
+        "Vendors",
+        "Account",
+        "Payment"
+      ],
+      "overflow": []
+    },
+    {
+      "screen": "store",
+      "width": 390,
+      "status": "PASS",
+      "viewport": 390,
+      "document": 375,
+      "bodyFont": "\"DM Sans\", system-ui, sans-serif",
+      "headingFont": "\"Playfair Display\", Georgia, serif",
+      "headings": [
+        "UI fixture local store",
+        "Shop",
+        "Vendors",
+        "Account",
+        "Payment"
+      ],
+      "overflow": []
+    },
+    {
+      "screen": "product",
+      "width": 1440,
+      "status": "PASS",
+      "viewport": 1440,
+      "document": 1425,
+      "bodyFont": "\"DM Sans\", system-ui, sans-serif",
+      "headingFont": "\"Playfair Display\", Georgia, serif",
+      "headings": [
+        "UI fixture Embroidered cotton kurta",
+        "Description",
+        "Specifications",
+        "UI fixture local store",
+        "Shop",
+        "Vendors",
+        "Account",
+        "Payment"
+      ],
+      "overflow": []
+    },
+    {
+      "screen": "product",
+      "width": 390,
+      "status": "PASS",
+      "viewport": 390,
+      "document": 375,
+      "bodyFont": "\"DM Sans\", system-ui, sans-serif",
+      "headingFont": "\"Playfair Display\", Georgia, serif",
+      "headings": [
+        "UI fixture Embroidered cotton kurta",
+        "Description",
+        "Specifications",
+        "UI fixture local store",
+        "Shop",
+        "Vendors",
+        "Account",
+        "Payment"
+      ],
+      "overflow": []
+    },
+    {
+      "screen": "cart",
+      "width": 1440,
+      "status": "PASS",
+      "viewport": 1440,
+      "document": 1425,
+      "bodyFont": "\"DM Sans\", system-ui, sans-serif",
+      "headingFont": "\"Playfair Display\", Georgia, serif",
+      "headings": [
+        "Your cart",
+        "UI fixture local store",
+        "UI fixture studio",
+        "Shop",
+        "Vendors",
+        "Account",
+        "Payment"
+      ],
+      "overflow": []
+    },
+    {
+      "screen": "cart",
+      "width": 390,
+      "status": "PASS",
+      "viewport": 390,
+      "document": 375,
+      "bodyFont": "\"DM Sans\", system-ui, sans-serif",
+      "headingFont": "\"Playfair Display\", Georgia, serif",
+      "headings": [
+        "Your cart",
+        "UI fixture local store",
+        "UI fixture studio",
+        "Shop",
+        "Vendors",
+        "Account",
+        "Payment"
+      ],
+      "overflow": []
+    },
+    {
+      "screen": "saved",
+      "width": 1440,
+      "status": "PASS",
+      "viewport": 1440,
+      "document": 1425,
+      "bodyFont": "\"DM Sans\", system-ui, sans-serif",
+      "headingFont": "\"Playfair Display\", Georgia, serif",
+      "headings": [
+        "Saved for later",
+        "Saved for later",
+        "Shop",
+        "Vendors",
+        "Account",
+        "Payment"
+      ],
+      "overflow": []
+    },
+    {
+      "screen": "saved",
+      "width": 390,
+      "status": "PASS",
+      "viewport": 390,
+      "document": 375,
+      "bodyFont": "\"DM Sans\", system-ui, sans-serif",
+      "headingFont": "\"Playfair Display\", Georgia, serif",
+      "headings": [
+        "Saved for later",
+        "Saved for later",
+        "Shop",
+        "Vendors",
+        "Account",
+        "Payment"
+      ],
+      "overflow": []
+    },
+    {
+      "screen": "checkout",
+      "width": 1440,
+      "status": "PASS",
+      "viewport": 1440,
+      "document": 1425,
+      "bodyFont": "\"DM Sans\", system-ui, sans-serif",
+      "headingFont": "\"Playfair Display\", Georgia, serif",
+      "headings": [
+        "Complete your order",
+        "Delivery address",
+        "Payment",
+        "Order summary",
+        "Shop",
+        "Vendors",
+        "Account",
+        "Payment"
+      ],
+      "overflow": []
+    },
+    {
+      "screen": "checkout",
+      "width": 390,
+      "status": "PASS",
+      "viewport": 390,
+      "document": 375,
+      "bodyFont": "\"DM Sans\", system-ui, sans-serif",
+      "headingFont": "\"Playfair Display\", Georgia, serif",
+      "headings": [
+        "Complete your order",
+        "Delivery address",
+        "Payment",
+        "Order summary",
+        "Shop",
+        "Vendors",
+        "Account",
+        "Payment"
+      ],
+      "overflow": []
+    },
+    {
+      "screen": "orders",
+      "width": 1440,
+      "status": "PASS",
+      "viewport": 1440,
+      "document": 1425,
+      "bodyFont": "\"DM Sans\", system-ui, sans-serif",
+      "headingFont": "\"Playfair Display\", Georgia, serif",
+      "headings": [
+        "My orders",
+        "UI fixture Embroidered cotton kurta",
+        "Shop",
+        "Vendors",
+        "Account",
+        "Payment"
+      ],
+      "overflow": []
+    },
+    {
+      "screen": "orders",
+      "width": 390,
+      "status": "PASS",
+      "viewport": 390,
+      "document": 375,
+      "bodyFont": "\"DM Sans\", system-ui, sans-serif",
+      "headingFont": "\"Playfair Display\", Georgia, serif",
+      "headings": [
+        "My orders",
+        "UI fixture Embroidered cotton kurta",
+        "Shop",
+        "Vendors",
+        "Account",
+        "Payment"
+      ],
+      "overflow": []
+    },
+    {
+      "screen": "order-detail",
+      "width": 1440,
+      "status": "PASS",
+      "viewport": 1440,
+      "document": 1425,
+      "bodyFont": "\"DM Sans\", system-ui, sans-serif",
+      "headingFont": "\"Playfair Display\", Georgia, serif",
+      "headings": [
+        "UI-FIXTURE-ORDER",
+        "Order history",
+        "Delivery",
+        "Payment summary",
+        "Order items",
+        "Review your purchase",
+        "Shop",
+        "Vendors",
+        "Account",
+        "Payment"
+      ],
+      "overflow": []
+    },
+    {
+      "screen": "order-detail",
+      "width": 390,
+      "status": "PASS",
+      "viewport": 390,
+      "document": 375,
+      "bodyFont": "\"DM Sans\", system-ui, sans-serif",
+      "headingFont": "\"Playfair Display\", Georgia, serif",
+      "headings": [
+        "UI-FIXTURE-ORDER",
+        "Order history",
+        "Delivery",
+        "Payment summary",
+        "Order items",
+        "Review your purchase",
+        "Shop",
+        "Vendors",
+        "Account",
+        "Payment"
+      ],
+      "overflow": [
+        "DIV.table",
+        "TABLE.",
+        "THEAD.",
+        "TR.",
+        "TH.",
+        "TH.",
+        "TH.",
+        "TBODY."
+      ]
+    },
+    {
+      "screen": "offers",
+      "width": 1440,
+      "status": "PASS",
+      "viewport": 1440,
+      "document": 1425,
+      "bodyFont": "\"DM Sans\", system-ui, sans-serif",
+      "headingFont": "\"Playfair Display\", Georgia, serif",
+      "headings": [
+        "My Offers",
+        "UI fixture Embroidered cotton kurta",
+        "Shop",
+        "Vendors",
+        "Account",
+        "Payment"
+      ],
+      "overflow": []
+    },
+    {
+      "screen": "offers",
+      "width": 390,
+      "status": "PASS",
+      "viewport": 390,
+      "document": 375,
+      "bodyFont": "\"DM Sans\", system-ui, sans-serif",
+      "headingFont": "\"Playfair Display\", Georgia, serif",
+      "headings": [
+        "My Offers",
+        "UI fixture Embroidered cotton kurta",
+        "Shop",
+        "Vendors",
+        "Account",
+        "Payment"
+      ],
+      "overflow": []
+    },
+    {
+      "screen": "account",
+      "width": 1440,
+      "status": "PASS",
+      "viewport": 1440,
+      "document": 1425,
+      "bodyFont": "\"DM Sans\", system-ui, sans-serif",
+      "headingFont": "\"Playfair Display\", Georgia, serif",
+      "headings": [
+        "My account",
+        "Personal details",
+        "Delivery addresses",
+        "Followed stores",
+        "Shop",
+        "Vendors",
+        "Account",
+        "Payment"
+      ],
+      "overflow": []
+    },
+    {
+      "screen": "account",
+      "width": 390,
+      "status": "PASS",
+      "viewport": 390,
+      "document": 375,
+      "bodyFont": "\"DM Sans\", system-ui, sans-serif",
+      "headingFont": "\"Playfair Display\", Georgia, serif",
+      "headings": [
+        "My account",
+        "Personal details",
+        "Delivery addresses",
+        "Followed stores",
+        "Shop",
+        "Vendors",
+        "Account",
+        "Payment"
+      ],
+      "overflow": []
+    },
+    {
+      "screen": "notifications",
+      "width": 1440,
+      "status": "PASS",
+      "viewport": 1440,
+      "document": 1425,
+      "bodyFont": "\"DM Sans\", system-ui, sans-serif",
+      "headingFont": "\"Playfair Display\", Georgia, serif",
+      "headings": [
+        "Notifications",
+        "UI fixture order update",
+        "Notification preferences",
+        "Shop",
+        "Vendors",
+        "Account",
+        "Payment"
+      ],
+      "overflow": []
+    },
+    {
+      "screen": "notifications",
+      "width": 390,
+      "status": "PASS",
+      "viewport": 390,
+      "document": 375,
+      "bodyFont": "\"DM Sans\", system-ui, sans-serif",
+      "headingFont": "\"Playfair Display\", Georgia, serif",
+      "headings": [
+        "Notifications",
+        "UI fixture order update",
+        "Notification preferences",
+        "Shop",
+        "Vendors",
+        "Account",
+        "Payment"
+      ],
+      "overflow": []
+    },
+    {
+      "screen": "login",
+      "width": 1440,
+      "status": "PASS",
+      "viewport": 1440,
+      "document": 1440,
+      "bodyFont": "\"DM Sans\", system-ui, sans-serif",
+      "headingFont": "\"Playfair Display\", Georgia, serif",
+      "headings": [
+        "Welcome backto Sahulat",
+        "Sign in"
+      ],
+      "overflow": []
+    },
+    {
+      "screen": "login",
+      "width": 390,
+      "status": "PASS",
+      "viewport": 390,
+      "document": 375,
+      "bodyFont": "\"DM Sans\", system-ui, sans-serif",
+      "headingFont": "\"Playfair Display\", Georgia, serif",
+      "headings": [
+        "Welcome backto Sahulat",
+        "Sign in"
+      ],
+      "overflow": []
+    },
+    {
+      "screen": "vendor-overview",
+      "width": 1440,
+      "status": "PASS",
+      "viewport": 1440,
+      "document": 1425,
+      "bodyFont": "\"DM Sans\", system-ui, sans-serif",
+      "headingFont": "\"Playfair Display\", Georgia, serif",
+      "headings": [
+        "UI fixture local store",
+        "Your store checklist",
+        "Pending customer offers",
+        "Recent orders",
+        "Workspace tools"
+      ],
+      "overflow": []
+    },
+    {
+      "screen": "vendor-overview",
+      "width": 390,
+      "status": "PASS",
+      "viewport": 390,
+      "document": 375,
+      "bodyFont": "\"DM Sans\", system-ui, sans-serif",
+      "headingFont": "\"Playfair Display\", Georgia, serif",
+      "headings": [
+        "UI fixture local store",
+        "Your store checklist",
+        "Pending customer offers",
+        "Recent orders",
+        "Workspace tools"
+      ],
+      "overflow": [
+        "A.",
+        "A.",
+        "A.",
+        "A.",
+        "A.",
+        "A.",
+        "BUTTON."
+      ]
+    },
+    {
+      "screen": "vendor-catalog",
+      "width": 1440,
+      "status": "PASS",
+      "viewport": 1440,
+      "document": 1425,
+      "bodyFont": "\"DM Sans\", system-ui, sans-serif",
+      "headingFont": "\"Playfair Display\", Georgia, serif",
+      "headings": [
+        "Your catalog",
+        "Add a draft product"
+      ],
+      "overflow": []
+    },
+    {
+      "screen": "vendor-catalog",
+      "width": 390,
+      "status": "PASS",
+      "viewport": 390,
+      "document": 375,
+      "bodyFont": "\"DM Sans\", system-ui, sans-serif",
+      "headingFont": "\"Playfair Display\", Georgia, serif",
+      "headings": [
+        "Your catalog",
+        "Add a draft product"
+      ],
+      "overflow": [
+        "A.",
+        "A.",
+        "A.",
+        "A.",
+        "A.",
+        "A.",
+        "BUTTON.",
+        "TABLE.vendor-catalog_table__15Afx"
+      ]
+    },
+    {
+      "screen": "vendor-editor",
+      "width": 1440,
+      "status": "PASS",
+      "viewport": 1440,
+      "document": 1425,
+      "bodyFont": "\"DM Sans\", system-ui, sans-serif",
+      "headingFont": "\"Playfair Display\", Georgia, serif",
+      "headings": [
+        "UI fixture Embroidered cotton kurta",
+        "Store and search readiness",
+        "Category",
+        "Category-specific details",
+        "Customer preview",
+        "Add a variant and draft listing",
+        "Product image",
+        "Publication checklist",
+        "Listings",
+        "Update stock and availability"
+      ],
+      "overflow": []
+    },
+    {
+      "screen": "vendor-editor",
+      "status": "FAIL",
+      "message": "vendor-editor overflow at 390: [\"A.\",\"A.\",\"A.\",\"A.\",\"A.\",\"A.\",\"BUTTON.\",\"INPUT.\"]"
+    },
+    {
+      "screen": "vendor-orders",
+      "width": 1440,
+      "status": "PASS",
+      "viewport": 1440,
+      "document": 1440,
+      "bodyFont": "\"DM Sans\", system-ui, sans-serif",
+      "headingFont": "\"Playfair Display\", Georgia, serif",
+      "headings": [
+        "Orders",
+        "UI-FIXTURE-ORDER"
+      ],
+      "overflow": []
+    },
+    {
+      "screen": "vendor-orders",
+      "width": 390,
+      "status": "PASS",
+      "viewport": 390,
+      "document": 375,
+      "bodyFont": "\"DM Sans\", system-ui, sans-serif",
+      "headingFont": "\"Playfair Display\", Georgia, serif",
+      "headings": [
+        "Orders",
+        "UI-FIXTURE-ORDER"
+      ],
+      "overflow": [
+        "A.",
+        "A.",
+        "A.",
+        "A.",
+        "A.",
+        "A.",
+        "BUTTON."
+      ]
+    },
+    {
+      "screen": "vendor-offers",
+      "width": 1440,
+      "status": "PASS",
+      "viewport": 1440,
+      "document": 1425,
+      "bodyFont": "\"DM Sans\", system-ui, sans-serif",
+      "headingFont": "\"Playfair Display\", Georgia, serif",
+      "headings": [
+        "Customer offers",
+        "Offer rules",
+        "UI fixture Embroidered cotton kurta"
+      ],
+      "overflow": []
+    },
+    {
+      "screen": "vendor-offers",
+      "width": 390,
+      "status": "PASS",
+      "viewport": 390,
+      "document": 375,
+      "bodyFont": "\"DM Sans\", system-ui, sans-serif",
+      "headingFont": "\"Playfair Display\", Georgia, serif",
+      "headings": [
+        "Customer offers",
+        "Offer rules",
+        "UI fixture Embroidered cotton kurta"
+      ],
+      "overflow": [
+        "A.",
+        "A.",
+        "A.",
+        "A.",
+        "A.",
+        "A.",
+        "BUTTON."
+      ]
+    },
+    {
+      "screen": "vendor-analytics",
+      "width": 1440,
+      "status": "PASS",
+      "viewport": 1440,
+      "document": 1440,
+      "bodyFont": "\"DM Sans\", system-ui, sans-serif",
+      "headingFont": "\"Playfair Display\", Georgia, serif",
+      "headings": [
+        "Analytics",
+        "Revenue & conversion",
+        "Top products (30d)"
+      ],
+      "overflow": []
+    },
+    {
+      "screen": "vendor-analytics",
+      "width": 390,
+      "status": "PASS",
+      "viewport": 390,
+      "document": 375,
+      "bodyFont": "\"DM Sans\", system-ui, sans-serif",
+      "headingFont": "\"Playfair Display\", Georgia, serif",
+      "headings": [
+        "Analytics",
+        "Revenue & conversion",
+        "Top products (30d)"
+      ],
+      "overflow": [
+        "A.",
+        "A.",
+        "A.",
+        "A.",
+        "A.",
+        "A.",
+        "BUTTON."
+      ]
+    },
+    {
+      "screen": "vendor-settings",
+      "width": 1440,
+      "status": "PASS",
+      "viewport": 1440,
+      "document": 1440,
+      "bodyFont": "\"DM Sans\", system-ui, sans-serif",
+      "headingFont": "\"Playfair Display\", Georgia, serif",
+      "headings": [
+        "Store settings"
+      ],
+      "overflow": []
+    },
+    {
+      "screen": "vendor-settings",
+      "width": 390,
+      "status": "PASS",
+      "viewport": 390,
+      "document": 390,
+      "bodyFont": "\"DM Sans\", system-ui, sans-serif",
+      "headingFont": "\"Playfair Display\", Georgia, serif",
+      "headings": [
+        "Store settings"
+      ],
+      "overflow": [
+        "A.",
+        "A.",
+        "A.",
+        "A.",
+        "A.",
+        "A.",
+        "BUTTON."
+      ]
+    },
+    {
+      "screen": "vendor-assistant",
+      "width": 1440,
+      "status": "PASS",
+      "viewport": 1440,
+      "document": 1440,
+      "bodyFont": "\"DM Sans\", system-ui, sans-serif",
+      "headingFont": "\"Playfair Display\", Georgia, serif",
+      "headings": [
+        "Ask Sahulat Assistant",
+        "Try a question"
+      ],
+      "overflow": []
+    },
+    {
+      "screen": "vendor-assistant",
+      "width": 390,
+      "status": "PASS",
+      "viewport": 390,
+      "document": 375,
+      "bodyFont": "\"DM Sans\", system-ui, sans-serif",
+      "headingFont": "\"Playfair Display\", Georgia, serif",
+      "headings": [
+        "Ask Sahulat Assistant",
+        "Try a question"
+      ],
+      "overflow": [
+        "A.",
+        "A.",
+        "A.",
+        "A.",
+        "A.",
+        "A.",
+        "BUTTON."
+      ]
+    },
+    {
+      "screen": "vendor-team",
+      "width": 1440,
+      "status": "PASS",
+      "viewport": 1440,
+      "document": 1440,
+      "bodyFont": "\"DM Sans\", system-ui, sans-serif",
+      "headingFont": "\"Playfair Display\", Georgia, serif",
+      "headings": [
+        "Store team",
+        "Invite an existing Sahulat account"
+      ],
+      "overflow": []
+    },
+    {
+      "screen": "vendor-team",
+      "width": 390,
+      "status": "PASS",
+      "viewport": 390,
+      "document": 375,
+      "bodyFont": "\"DM Sans\", system-ui, sans-serif",
+      "headingFont": "\"Playfair Display\", Georgia, serif",
+      "headings": [
+        "Store team",
+        "Invite an existing Sahulat account"
+      ],
+      "overflow": [
+        "A.",
+        "A.",
+        "A.",
+        "A.",
+        "A.",
+        "A.",
+        "BUTTON."
+      ]
+    },
+    {
+      "screen": "admin-overview",
+      "width": 1440,
+      "status": "PASS",
+      "viewport": 1440,
+      "document": 1440,
+      "bodyFont": "\"DM Sans\", system-ui, sans-serif",
+      "headingFont": "\"Playfair Display\", Georgia, serif",
+      "headings": [
+        "Platform overview",
+        "Pending vendor approvals (1)",
+        "Recent platform audit activity"
+      ],
+      "overflow": []
+    },
+    {
+      "screen": "admin-overview",
+      "width": 390,
+      "status": "PASS",
+      "viewport": 390,
+      "document": 375,
+      "bodyFont": "\"DM Sans\", system-ui, sans-serif",
+      "headingFont": "\"Playfair Display\", Georgia, serif",
+      "headings": [
+        "Platform overview",
+        "Pending vendor approvals (1)",
+        "Recent platform audit activity"
+      ],
+      "overflow": []
+    },
+    {
+      "screen": "admin-users",
+      "width": 1440,
+      "status": "PASS",
+      "viewport": 1440,
+      "document": 1440,
+      "bodyFont": "\"DM Sans\", system-ui, sans-serif",
+      "headingFont": "\"Playfair Display\", Georgia, serif",
+      "headings": [
+        "Users"
+      ],
+      "overflow": []
+    },
+    {
+      "screen": "admin-users",
+      "width": 390,
+      "status": "PASS",
+      "viewport": 390,
+      "document": 390,
+      "bodyFont": "\"DM Sans\", system-ui, sans-serif",
+      "headingFont": "\"Playfair Display\", Georgia, serif",
+      "headings": [
+        "Users"
+      ],
+      "overflow": [
+        "TABLE.admin-workspace_table__TL5vd",
+        "THEAD.",
+        "TR.",
+        "TH.",
+        "TH.",
+        "TH.",
+        "TH.",
+        "TBODY."
+      ]
+    },
+    {
+      "screen": "admin-vendors",
+      "width": 1440,
+      "status": "PASS",
+      "viewport": 1440,
+      "document": 1440,
+      "bodyFont": "\"DM Sans\", system-ui, sans-serif",
+      "headingFont": "\"Playfair Display\", Georgia, serif",
+      "headings": [
+        "Vendors"
+      ],
+      "overflow": []
+    },
+    {
+      "screen": "admin-vendors",
+      "width": 390,
+      "status": "PASS",
+      "viewport": 390,
+      "document": 390,
+      "bodyFont": "\"DM Sans\", system-ui, sans-serif",
+      "headingFont": "\"Playfair Display\", Georgia, serif",
+      "headings": [
+        "Vendors"
+      ],
+      "overflow": [
+        "TABLE.admin-workspace_table__TL5vd",
+        "THEAD.",
+        "TR.",
+        "TH.",
+        "TH.",
+        "TH.",
+        "TH.",
+        "TBODY."
+      ]
+    }
+  ]
+}

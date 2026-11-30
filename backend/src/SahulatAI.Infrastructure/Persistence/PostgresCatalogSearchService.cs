@@ -18,12 +18,15 @@ public sealed class PostgresCatalogSearchService(
         string? category,
         string? vendorSlug,
         int limit,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken,
+        Guid? after = null)
     {
         var normalized = string.IsNullOrWhiteSpace(query) ? null : query.Trim();
         if (limit is < 1 or > 50) limit = 24;
 
-        if (mode is "semantic" or "hybrid" && normalized is not null)
+        // A cursor is issued only by the catalog fallback, never the bounded
+        // experimental ranking. Keep subsequent pages on the same path.
+        if (after is null && (mode is "semantic" or "hybrid") && normalized is not null)
         {
             var ids = await SemanticProductIdsAsync(normalized, limit * 2, cancellationToken);
             if (ids.Count > 0)
@@ -34,7 +37,7 @@ public sealed class PostgresCatalogSearchService(
             }
         }
 
-        var page = await catalog.SearchAsync(normalized, category, vendorSlug, null, limit, cancellationToken);
+        var page = await catalog.SearchAsync(normalized, category, vendorSlug, after, limit, null, cancellationToken);
         return new CatalogSearchPage(mode == "semantic" ? "keyword-fallback" : mode, normalized, page.Items, page.NextAfter);
     }
 
@@ -52,16 +55,6 @@ public sealed class PostgresCatalogSearchService(
             source, visual.Matches.Select(m => m.ExternalProductId).ToArray(), cancellationToken);
         var items = await catalog.ListSummariesByProductIdsAsync(ids.Take(limit).ToArray(), cancellationToken);
         return new CatalogSearchPage("image", null, items, null);
-    }
-
-    public async Task<CatalogSearchPage> SearchByVoiceAsync(
-        byte[] audio,
-        string language,
-        int limit,
-        CancellationToken cancellationToken)
-    {
-        var transcript = await ml.TranscribeAsync(audio, language, cancellationToken);
-        return await SearchAsync(transcript.Text, "semantic", null, null, limit, cancellationToken);
     }
 
     private async Task<List<Guid>> SemanticProductIdsAsync(string query, int limit, CancellationToken cancellationToken)

@@ -1,0 +1,61 @@
+{
+  "mode": "built-artifact-api-fixtures",
+  "visibleBrowser": true,
+  "liveDatabaseWrites": false,
+  "passed": 13,
+  "failed": 0,
+  "results": [
+    {
+      "name": "list-filtering-and-real-delivered-vocabulary",
+      "status": "PASS"
+    },
+    {
+      "name": "failure-is-never-an-empty-order-history",
+      "status": "PASS"
+    },
+    {
+      "name": "historical-timestamps-tracking-and-unpaid-delivery",
+      "status": "PASS"
+    },
+    {
+      "name": "legacy-snapshots-are-not-fabricated-full-history",
+      "status": "PASS"
+    },
+    {
+      "name": "cancel-confirmation-and-recorded-cancellation",
+      "status": "PASS"
+    },
+    {
+      "name": "buy-again-uses-current-cart-prices-and-no-old-offer",
+      "status": "PASS"
+    },
+    {
+      "name": "buy-again-retains-unavailable-lines-in-cart",
+      "status": "PASS"
+    },
+    {
+      "name": "invoice-download-uses-snapshots-and-print-frame",
+      "status": "PASS"
+    },
+    {
+      "name": "delivered-only-review-submission-and-inline-validation",
+      "status": "PASS"
+    },
+    {
+      "name": "pending-order-does-not-offer-review",
+      "status": "PASS"
+    },
+    {
+      "name": "pagination-keeps-older-orders-reachable",
+      "status": "PASS"
+    },
+    {
+      "name": "private-invoice-requires-signin",
+      "status": "PASS"
+    },
+    {
+      "name": "vendor-cod-collection-needs-explicit-confirmation",
+      "status": "PASS"
+    }
+  ]
+}

@@ -15,8 +15,8 @@ import { fetchSession, login as apiLogin, logout as apiLogout } from "@/services
 type SessionContextValue = {
   session: AuthSession | null;
   loading: boolean;
-  refresh: () => Promise<void>;
-  login: (email: string, password: string) => Promise<void>;
+  refresh: () => Promise<AuthSession | null>;
+  login: (email: string, password: string) => Promise<AuthSession>;
   logout: () => Promise<void>;
 };
 
@@ -29,6 +29,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const refresh = useCallback(async () => {
     const next = await fetchSession();
     setSession(next);
+    return next;
   }, []);
 
   useEffect(() => {
@@ -40,7 +41,9 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const login = useCallback(
     async (email: string, password: string) => {
       await apiLogin(email, password);
-      await refresh();
+      const next = await refresh();
+      if (!next) throw new Error("Sign in succeeded, but the account session could not be loaded.");
+      return next;
     },
     [refresh],
   );

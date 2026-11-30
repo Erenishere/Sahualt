@@ -108,18 +108,18 @@ public sealed class AuthController(IUserAuthenticator authenticator, IVendorAcce
             string.IsNullOrEmpty(request.Password) || request.Password.Length > 1024)
             return BadRequest(new ProblemDetails { Title = "Invalid login request.", Status = 400 });
 
-        var userId = await authenticator.AuthenticateAsync(request.Email, request.Password, cancellationToken);
-        if (userId is null)
+        var user = await authenticator.AuthenticateAsync(request.Email, request.Password, cancellationToken);
+        if (user is null)
             return Unauthorized(new ProblemDetails { Title = "Invalid credentials.", Status = 401 });
 
-        var claims = new[] { new Claim(ClaimTypes.NameIdentifier, userId.Value.ToString("D")) };
+        var claims = new[] { new Claim(ClaimTypes.NameIdentifier, user.UserId.ToString("D")), new Claim("credential_stamp", user.CredentialStamp) };
         var identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
         await HttpContext.SignInAsync(
             CookieAuthenticationDefaults.AuthenticationScheme,
             new ClaimsPrincipal(identity),
             new AuthenticationProperties { IsPersistent = false });
         Response.Headers.CacheControl = "no-store";
-        return Ok(new { userId });
+        return Ok(new { userId = user.UserId });
     }
 
     [HttpGet("me")]

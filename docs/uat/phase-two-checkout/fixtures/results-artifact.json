@@ -1,0 +1,79 @@
+{
+  "mode": "built-artifact-spa-fixtures",
+  "visibleBrowser": true,
+  "httpServerStarted": false,
+  "liveApiVerified": false,
+  "liveDatabaseWrites": false,
+  "passed": 17,
+  "failed": 0,
+  "results": [
+    {
+      "name": "vendor-groups-quantities-and-responsive-layout",
+      "status": "PASS"
+    },
+    {
+      "name": "server-promo-field-errors-and-removal",
+      "status": "PASS"
+    },
+    {
+      "name": "blocked-lines-retained-and-checkout-disabled",
+      "status": "PASS"
+    },
+    {
+      "name": "saved-items-persist-and-have-variant-selection",
+      "status": "PASS"
+    },
+    {
+      "name": "stale-edit-refreshes-without-losing-other-store",
+      "status": "PASS"
+    },
+    {
+      "name": "guest-merge-uses-maximum-and-clears-only-after-ack",
+      "status": "PASS"
+    },
+    {
+      "name": "lost-order-response-recovers-identical-key-after-reload",
+      "status": "PASS"
+    },
+    {
+      "name": "disabled-cart-api-is-an-error-never-an-empty-cart",
+      "status": "PASS"
+    },
+    {
+      "name": "inline-delivery-errors-step-focus-and-normalized-order",
+      "status": "PASS"
+    },
+    {
+      "name": "profile-failure-visible-manual-entry-and-retry-preserve-edits",
+      "status": "PASS"
+    },
+    {
+      "name": "late-profile-response-does-not-overwrite-a-typed-address",
+      "status": "PASS"
+    },
+    {
+      "name": "saved-default-address-selection-and-back-navigation",
+      "status": "PASS"
+    },
+    {
+      "name": "corrupt-recovery-blocks-new-orders",
+      "status": "PASS"
+    },
+    {
+      "name": "storage-unavailable-blocks-before-any-order-post",
+      "status": "PASS"
+    },
+    {
+      "name": "confirmed-order-survives-recovery-cleanup-error",
+      "status": "PASS"
+    },
+    {
+      "name": "definite-validation-rejection-restores-address-editing",
+      "status": "PASS"
+    },
+    {
+      "name": "checkout-review-responsive-and-submit-not-doubled",
+      "status": "PASS"
+    }
+  ]
+}

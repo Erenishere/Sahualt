@@ -13,6 +13,7 @@ dependencies = ["numpy==2.2.6", "Pillow==11.3.0", "PyYAML==6.0.2"]
 ml = ["torch==2.10.0", "torchvision==0.25.0", "open_clip_torch==3.3.0", "transformers==4.57.6", "huggingface_hub==0.36.2", "safetensors==0.7.0"]
 dev = ["pytest==8.4.2", "ruff==0.14.14", "mypy==1.19.1", "types-PyYAML==6.0.12.20250915"]
 api = ["fastapi==0.141.1", "starlette==1.6.0", "pydantic==2.13.5", "uvicorn==0.52.4", "python-multipart==0.0.32"]
+voice-canopy = ["canopy-asr @ git+https://github.com/Proxima-AI-Co/canopy.git@13b8e7ad194aa07cc3c5834408fbe69fe7b63f1c"]
 api-test = ["httpx==0.28.1"]
 
 [project.scripts]
@@ -23,6 +24,7 @@ sahulat-db-review = "sahulat_database.integrity_review_cli:main"
 sahulat-import-khaadi = "sahulat_text.ingestion.khaadi_cli:main"
 sahulat-build-product-text = "sahulat_text.documents.cli:main"
 sahulat-ai-api = "sahulat_api.cli:main"
+sahulat-fashionclip-catalog-api = "sahulat_visual.catalog_embeddings_cli:main"
 sahulat-voice-api = "sahulat_api.voice_cli:main"
 
 [tool.setuptools.packages.find]

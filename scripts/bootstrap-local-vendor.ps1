@@ -1,4 +1,4 @@
-param([switch]$Apply)
+param([switch]$Apply, [switch]$EnsureCapabilities)
 
 $ErrorActionPreference = "Stop"
 $rootPath = Split-Path -Parent $PSScriptRoot
@@ -23,7 +23,8 @@ if (-not $databaseUrl) { throw "DATABASE_URL is missing from ml-pipeline/.env." 
 
 $env:SAHULAT_ADMIN_DATABASE_URL = $databaseUrl
 try {
-    & dotnet run --project $projectPath -- --apply
+    $operation = if ($EnsureCapabilities) { "--ensure-capabilities" } else { "--apply" }
+    & dotnet run --project $projectPath -- $operation
     if ($LASTEXITCODE -ne 0) { throw "Local bootstrap failed." }
 }
 finally {

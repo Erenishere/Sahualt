@@ -1,0 +1,2232 @@
+{
+  "stage": "all",
+  "testedAt": "2026-11-15T10:22:37.186Z",
+  "method": "Actual isolated production frontend, installed Chrome, labelled browser-only API fixtures; no database writes or existing service changes.",
+  "passed": 116,
+  "failed": 0,
+  "runtimeErrors": [],
+  "expectedNetworkErrors": [
+    {
+      "screen": "home",
+      "message": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+    },
+    {
+      "screen": "home",
+      "message": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+    },
+    {
+      "screen": "search",
+      "message": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+    },
+    {
+      "screen": "search",
+      "message": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+    },
+    {
+      "screen": "cart",
+      "message": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+    }
+  ],
+  "unknownApi": [],
+  "interactions": [
+    {
+      "screen": "home",
+      "check": "mobile-menu",
+      "width": 320,
+      "status": "PASS"
+    },
+    {
+      "screen": "home",
+      "check": "image-dialog-empty",
+      "width": 320,
+      "status": "PASS"
+    },
+    {
+      "screen": "home",
+      "check": "image-dialog-selected",
+      "width": 320,
+      "status": "PASS"
+    },
+    {
+      "screen": "home",
+      "check": "image-dialog-invalid-file",
+      "width": 320,
+      "status": "PASS"
+    },
+    {
+      "screen": "home",
+      "check": "empty",
+      "width": 1440,
+      "status": "PASS"
+    },
+    {
+      "screen": "home",
+      "check": "empty",
+      "width": 390,
+      "status": "PASS"
+    },
+    {
+      "screen": "home",
+      "check": "error",
+      "width": 1440,
+      "status": "PASS"
+    },
+    {
+      "screen": "home",
+      "check": "error",
+      "width": 390,
+      "status": "PASS"
+    },
+    {
+      "screen": "home",
+      "check": "loading",
+      "width": 390,
+      "status": "PASS"
+    },
+    {
+      "screen": "search",
+      "check": "expanded-filters",
+      "width": 320,
+      "status": "PASS"
+    },
+    {
+      "screen": "search",
+      "check": "empty",
+      "width": 1440,
+      "status": "PASS"
+    },
+    {
+      "screen": "search",
+      "check": "empty",
+      "width": 390,
+      "status": "PASS"
+    },
+    {
+      "screen": "search",
+      "check": "error",
+      "width": 1440,
+      "status": "PASS"
+    },
+    {
+      "screen": "search",
+      "check": "error",
+      "width": 390,
+      "status": "PASS"
+    },
+    {
+      "screen": "search",
+      "check": "loading",
+      "width": 390,
+      "status": "PASS"
+    },
+    {
+      "screen": "product",
+      "check": "selected-variant-specifications",
+      "width": 320,
+      "status": "PASS"
+    },
+    {
+      "screen": "product",
+      "check": "photo-zoom",
+      "width": 320,
+      "status": "PASS"
+    },
+    {
+      "screen": "cart",
+      "check": "empty",
+      "width": 1440,
+      "status": "PASS"
+    },
+    {
+      "screen": "cart",
+      "check": "empty",
+      "width": 390,
+      "status": "PASS"
+    },
+    {
+      "screen": "cart",
+      "check": "error",
+      "width": 1440,
+      "status": "PASS"
+    },
+    {
+      "screen": "cart",
+      "check": "error",
+      "width": 390,
+      "status": "PASS"
+    },
+    {
+      "screen": "cart",
+      "check": "loading",
+      "width": 390,
+      "status": "PASS"
+    },
+    {
+      "screen": "checkout",
+      "check": "payment-step",
+      "width": 320,
+      "status": "PASS"
+    },
+    {
+      "screen": "checkout",
+      "check": "review-step",
+      "width": 320,
+      "status": "PASS"
+    },
+    {
+      "screen": "checkout",
+      "check": "review-step",
+      "width": 1440,
+      "status": "PASS"
+    },
+    {
+      "screen": "vendor-overview",
+      "check": "mobile-menu",
+      "width": 320,
+      "status": "PASS"
+    },
+    {
+      "screen": "admin-overview",
+      "check": "mobile-menu",
+      "width": 320,
+      "status": "PASS"
+    }
+  ],
+  "results": [
+    {
+      "screen": "home",
+      "width": 1440,
+      "status": "PASS",
+      "viewport": 1440,
+      "document": 1425,
+      "bodyFont": "Manrope, \"Manrope Fallback\", system-ui, sans-serif",
+      "headingFont": "Archivo, \"Archivo Fallback\", sans-serif",
+      "headings": [
+        "Dhoondo,apne andaaz mein.",
+        "Shop by Category",
+        "Featured Products",
+        "Explore Local Stores",
+        "Bring your catalog to Sahulat.",
+        "From an idea to the right product.",
+        "Shop",
+        "Vendors",
+        "Account",
+        "Payment"
+      ],
+      "overflow": []
+    },
+    {
+      "screen": "home",
+      "width": 768,
+      "status": "PASS",
+      "viewport": 768,
+      "document": 753,
+      "bodyFont": "Manrope, \"Manrope Fallback\", system-ui, sans-serif",
+      "headingFont": "Archivo, \"Archivo Fallback\", sans-serif",
+      "headings": [
+        "Dhoondo,apne andaaz mein.",
+        "Shop by Category",
+        "Featured Products",
+        "Explore Local Stores",
+        "Bring your catalog to Sahulat.",
+        "From an idea to the right product.",
+        "Shop",
+        "Vendors",
+        "Account",
+        "Payment"
+      ],
+      "overflow": []
+    },
+    {
+      "screen": "home",
+      "width": 390,
+      "status": "PASS",
+      "viewport": 390,
+      "document": 375,
+      "bodyFont": "Manrope, \"Manrope Fallback\", system-ui, sans-serif",
+      "headingFont": "Archivo, \"Archivo Fallback\", sans-serif",
+      "headings": [
+        "Dhoondo,apne andaaz mein.",
+        "Shop by Category",
+        "Featured Products",
+        "Explore Local Stores",
+        "Bring your catalog to Sahulat.",
+        "From an idea to the right product.",
+        "Shop",
+        "Vendors",
+        "Account",
+        "Payment"
+      ],
+      "overflow": [
+        "BUTTON.",
+        "BUTTON."
+      ]
+    },
+    {
+      "screen": "home",
+      "width": 320,
+      "status": "PASS",
+      "viewport": 320,
+      "document": 305,
+      "bodyFont": "Manrope, \"Manrope Fallback\", system-ui, sans-serif",
+      "headingFont": "Archivo, \"Archivo Fallback\", sans-serif",
+      "headings": [
+        "Dhoondo,apne andaaz mein.",
+        "Shop by Category",
+        "Featured Products",
+        "Explore Local Stores",
+        "Bring your catalog to Sahulat.",
+        "From an idea to the right product.",
+        "Shop",
+        "Vendors",
+        "Account",
+        "Payment"
+      ],
+      "overflow": [
+        "BUTTON.",
+        "BUTTON.",
+        "BUTTON."
+      ]
+    },
+    {
+      "screen": "search",
+      "width": 1440,
+      "status": "PASS",
+      "viewport": 1440,
+      "document": 1425,
+      "bodyFont": "Manrope, \"Manrope Fallback\", system-ui, sans-serif",
+      "headingFont": "Archivo, \"Archivo Fallback\", sans-serif",
+      "headings": [
+        "kurta",
+        "Shop",
+        "Vendors",
+        "Account",
+        "Payment"
+      ],
+      "overflow": []
+    },
+    {
+      "screen": "search",
+      "width": 768,
+      "status": "PASS",
+      "viewport": 768,
+      "document": 753,
+      "bodyFont": "Manrope, \"Manrope Fallback\", system-ui, sans-serif",
+      "headingFont": "Archivo, \"Archivo Fallback\", sans-serif",
+      "headings": [
+        "kurta",
+        "Shop",
+        "Vendors",
+        "Account",
+        "Payment"
+      ],
+      "overflow": []
+    },
+    {
+      "screen": "search",
+      "width": 390,
+      "status": "PASS",
+      "viewport": 390,
+      "document": 375,
+      "bodyFont": "Manrope, \"Manrope Fallback\", system-ui, sans-serif",
+      "headingFont": "Archivo, \"Archivo Fallback\", sans-serif",
+      "headings": [
+        "kurta",
+        "Shop",
+        "Vendors",
+        "Account",
+        "Payment"
+      ],
+      "overflow": []
+    },
+    {
+      "screen": "search",
+      "width": 320,
+      "status": "PASS",
+      "viewport": 320,
+      "document": 305,
+      "bodyFont": "Manrope, \"Manrope Fallback\", system-ui, sans-serif",
+      "headingFont": "Archivo, \"Archivo Fallback\", sans-serif",
+      "headings": [
+        "kurta",
+        "Shop",
+        "Vendors",
+        "Account",
+        "Payment"
+      ],
+      "overflow": []
+    },
+    {
+      "screen": "store",
+      "width": 1440,
+      "status": "PASS",
+      "viewport": 1440,
+      "document": 1425,
+      "bodyFont": "Manrope, \"Manrope Fallback\", system-ui, sans-serif",
+      "headingFont": "Archivo, \"Archivo Fallback\", sans-serif",
+      "headings": [
+        "Local Atelier (visual preview)",
+        "Shop",
+        "Vendors",
+        "Account",
+        "Payment"
+      ],
+      "overflow": []
+    },
+    {
+      "screen": "store",
+      "width": 768,
+      "status": "PASS",
+      "viewport": 768,
+      "document": 753,
+      "bodyFont": "Manrope, \"Manrope Fallback\", system-ui, sans-serif",
+      "headingFont": "Archivo, \"Archivo Fallback\", sans-serif",
+      "headings": [
+        "Local Atelier (visual preview)",
+        "Shop",
+        "Vendors",
+        "Account",
+        "Payment"
+      ],
+      "overflow": []
+    },
+    {
+      "screen": "store",
+      "width": 390,
+      "status": "PASS",
+      "viewport": 390,
+      "document": 375,
+      "bodyFont": "Manrope, \"Manrope Fallback\", system-ui, sans-serif",
+      "headingFont": "Archivo, \"Archivo Fallback\", sans-serif",
+      "headings": [
+        "Local Atelier (visual preview)",
+        "Shop",
+        "Vendors",
+        "Account",
+        "Payment"
+      ],
+      "overflow": []
+    },
+    {
+      "screen": "store",
+      "width": 320,
+      "status": "PASS",
+      "viewport": 320,
+      "document": 305,
+      "bodyFont": "Manrope, \"Manrope Fallback\", system-ui, sans-serif",
+      "headingFont": "Archivo, \"Archivo Fallback\", sans-serif",
+      "headings": [
+        "Local Atelier (visual preview)",
+        "Shop",
+        "Vendors",
+        "Account",
+        "Payment"
+      ],
+      "overflow": []
+    },
+    {
+      "screen": "product",
+      "width": 1440,
+      "status": "PASS",
+      "viewport": 1440,
+      "document": 1425,
+      "bodyFont": "Manrope, \"Manrope Fallback\", system-ui, sans-serif",
+      "headingFont": "Archivo, \"Archivo Fallback\", sans-serif",
+      "headings": [
+        "UI fixture Embroidered cotton kurta",
+        "Description",
+        "Specifications",
+        "Local Atelier (visual preview)",
+        "Shop",
+        "Vendors",
+        "Account",
+        "Payment"
+      ],
+      "overflow": []
+    },
+    {
+      "screen": "product",
+      "width": 768,
+      "status": "PASS",
+      "viewport": 768,
+      "document": 753,
+      "bodyFont": "Manrope, \"Manrope Fallback\", system-ui, sans-serif",
+      "headingFont": "Archivo, \"Archivo Fallback\", sans-serif",
+      "headings": [
+        "UI fixture Embroidered cotton kurta",
+        "Description",
+        "Specifications",
+        "Local Atelier (visual preview)",
+        "Shop",
+        "Vendors",
+        "Account",
+        "Payment"
+      ],
+      "overflow": []
+    },
+    {
+      "screen": "product",
+      "width": 390,
+      "status": "PASS",
+      "viewport": 390,
+      "document": 375,
+      "bodyFont": "Manrope, \"Manrope Fallback\", system-ui, sans-serif",
+      "headingFont": "Archivo, \"Archivo Fallback\", sans-serif",
+      "headings": [
+        "UI fixture Embroidered cotton kurta",
+        "Description",
+        "Specifications",
+        "Local Atelier (visual preview)",
+        "Shop",
+        "Vendors",
+        "Account",
+        "Payment"
+      ],
+      "overflow": []
+    },
+    {
+      "screen": "product",
+      "width": 320,
+      "status": "PASS",
+      "viewport": 320,
+      "document": 305,
+      "bodyFont": "Manrope, \"Manrope Fallback\", system-ui, sans-serif",
+      "headingFont": "Archivo, \"Archivo Fallback\", sans-serif",
+      "headings": [
+        "UI fixture Embroidered cotton kurta",
+        "Description",
+        "Specifications",
+        "Local Atelier (visual preview)",
+        "Shop",
+        "Vendors",
+        "Account",
+        "Payment"
+      ],
+      "overflow": [
+        "BUTTON."
+      ]
+    },
+    {
+      "screen": "cart",
+      "width": 1440,
+      "status": "PASS",
+      "viewport": 1440,
+      "document": 1425,
+      "bodyFont": "Manrope, \"Manrope Fallback\", system-ui, sans-serif",
+      "headingFont": "Archivo, \"Archivo Fallback\", sans-serif",
+      "headings": [
+        "Your cart",
+        "UI fixture local store",
+        "UI fixture studio",
+        "Saved for later",
+        "Shop",
+        "Vendors",
+        "Account",
+        "Payment"
+      ],
+      "overflow": []
+    },
+    {
+      "screen": "cart",
+      "width": 768,
+      "status": "PASS",
+      "viewport": 768,
+      "document": 753,
+      "bodyFont": "Manrope, \"Manrope Fallback\", system-ui, sans-serif",
+      "headingFont": "Archivo, \"Archivo Fallback\", sans-serif",
+      "headings": [
+        "Your cart",
+        "UI fixture local store",
+        "UI fixture studio",
+        "Saved for later",
+        "Shop",
+        "Vendors",
+        "Account",
+        "Payment"
+      ],
+      "overflow": []
+    },
+    {
+      "screen": "cart",
+      "width": 390,
+      "status": "PASS",
+      "viewport": 390,
+      "document": 375,
+      "bodyFont": "Manrope, \"Manrope Fallback\", system-ui, sans-serif",
+      "headingFont": "Archivo, \"Archivo Fallback\", sans-serif",
+      "headings": [
+        "Your cart",
+        "UI fixture local store",
+        "UI fixture studio",
+        "Saved for later",
+        "Shop",
+        "Vendors",
+        "Account",
+        "Payment"
+      ],
+      "overflow": []
+    },
+    {
+      "screen": "cart",
+      "width": 320,
+      "status": "PASS",
+      "viewport": 320,
+      "document": 305,
+      "bodyFont": "Manrope, \"Manrope Fallback\", system-ui, sans-serif",
+      "headingFont": "Archivo, \"Archivo Fallback\", sans-serif",
+      "headings": [
+        "Your cart",
+        "UI fixture local store",
+        "UI fixture studio",
+        "Saved for later",
+        "Shop",
+        "Vendors",
+        "Account",
+        "Payment"
+      ],
+      "overflow": []
+    },
+    {
+      "screen": "saved",
+      "width": 1440,
+      "status": "PASS",
+      "viewport": 1440,
+      "document": 1425,
+      "bodyFont": "Manrope, \"Manrope Fallback\", system-ui, sans-serif",
+      "headingFont": "Archivo, \"Archivo Fallback\", sans-serif",
+      "headings": [
+        "Saved for later",
+        "Saved for later",
+        "Shop",
+        "Vendors",
+        "Account",
+        "Payment"
+      ],
+      "overflow": []
+    },
+    {
+      "screen": "saved",
+      "width": 768,
+      "status": "PASS",
+      "viewport": 768,
+      "document": 753,
+      "bodyFont": "Manrope, \"Manrope Fallback\", system-ui, sans-serif",
+      "headingFont": "Archivo, \"Archivo Fallback\", sans-serif",
+      "headings": [
+        "Saved for later",
+        "Saved for later",
+        "Shop",
+        "Vendors",
+        "Account",
+        "Payment"
+      ],
+      "overflow": []
+    },
+    {
+      "screen": "saved",
+      "width": 390,
+      "status": "PASS",
+      "viewport": 390,
+      "document": 375,
+      "bodyFont": "Manrope, \"Manrope Fallback\", system-ui, sans-serif",
+      "headingFont": "Archivo, \"Archivo Fallback\", sans-serif",
+      "headings": [
+        "Saved for later",
+        "Saved for later",
+        "Shop",
+        "Vendors",
+        "Account",
+        "Payment"
+      ],
+      "overflow": []
+    },
+    {
+      "screen": "saved",
+      "width": 320,
+      "status": "PASS",
+      "viewport": 320,
+      "document": 305,
+      "bodyFont": "Manrope, \"Manrope Fallback\", system-ui, sans-serif",
+      "headingFont": "Archivo, \"Archivo Fallback\", sans-serif",
+      "headings": [
+        "Saved for later",
+        "Saved for later",
+        "Shop",
+        "Vendors",
+        "Account",
+        "Payment"
+      ],
+      "overflow": []
+    },
+    {
+      "screen": "checkout",
+      "width": 1440,
+      "status": "PASS",
+      "viewport": 1440,
+      "document": 1425,
+      "bodyFont": "Manrope, \"Manrope Fallback\", system-ui, sans-serif",
+      "headingFont": "Archivo, \"Archivo Fallback\", sans-serif",
+      "headings": [
+        "Complete your order",
+        "Delivery address",
+        "Payment",
+        "Order summary",
+        "Shop",
+        "Vendors",
+        "Account",
+        "Payment"
+      ],
+      "overflow": []
+    },
+    {
+      "screen": "checkout",
+      "width": 768,
+      "status": "PASS",
+      "viewport": 768,
+      "document": 753,
+      "bodyFont": "Manrope, \"Manrope Fallback\", system-ui, sans-serif",
+      "headingFont": "Archivo, \"Archivo Fallback\", sans-serif",
+      "headings": [
+        "Complete your order",
+        "Delivery address",
+        "Payment",
+        "Order summary",
+        "Shop",
+        "Vendors",
+        "Account",
+        "Payment"
+      ],
+      "overflow": []
+    },
+    {
+      "screen": "checkout",
+      "width": 390,
+      "status": "PASS",
+      "viewport": 390,
+      "document": 375,
+      "bodyFont": "Manrope, \"Manrope Fallback\", system-ui, sans-serif",
+      "headingFont": "Archivo, \"Archivo Fallback\", sans-serif",
+      "headings": [
+        "Complete your order",
+        "Delivery address",
+        "Payment",
+        "Order summary",
+        "Shop",
+        "Vendors",
+        "Account",
+        "Payment"
+      ],
+      "overflow": []
+    },
+    {
+      "screen": "checkout",
+      "width": 320,
+      "status": "PASS",
+      "viewport": 320,
+      "document": 305,
+      "bodyFont": "Manrope, \"Manrope Fallback\", system-ui, sans-serif",
+      "headingFont": "Archivo, \"Archivo Fallback\", sans-serif",
+      "headings": [
+        "Complete your order",
+        "Delivery address",
+        "Payment",
+        "Order summary",
+        "Shop",
+        "Vendors",
+        "Account",
+        "Payment"
+      ],
+      "overflow": []
+    },
+    {
+      "screen": "orders",
+      "width": 1440,
+      "status": "PASS",
+      "viewport": 1440,
+      "document": 1425,
+      "bodyFont": "Manrope, \"Manrope Fallback\", system-ui, sans-serif",
+      "headingFont": "Archivo, \"Archivo Fallback\", sans-serif",
+      "headings": [
+        "My orders",
+        "UI fixture Embroidered cotton kurta",
+        "Shop",
+        "Vendors",
+        "Account",
+        "Payment"
+      ],
+      "overflow": []
+    },
+    {
+      "screen": "orders",
+      "width": 768,
+      "status": "PASS",
+      "viewport": 768,
+      "document": 753,
+      "bodyFont": "Manrope, \"Manrope Fallback\", system-ui, sans-serif",
+      "headingFont": "Archivo, \"Archivo Fallback\", sans-serif",
+      "headings": [
+        "My orders",
+        "UI fixture Embroidered cotton kurta",
+        "Shop",
+        "Vendors",
+        "Account",
+        "Payment"
+      ],
+      "overflow": []
+    },
+    {
+      "screen": "orders",
+      "width": 390,
+      "status": "PASS",
+      "viewport": 390,
+      "document": 375,
+      "bodyFont": "Manrope, \"Manrope Fallback\", system-ui, sans-serif",
+      "headingFont": "Archivo, \"Archivo Fallback\", sans-serif",
+      "headings": [
+        "My orders",
+        "UI fixture Embroidered cotton kurta",
+        "Shop",
+        "Vendors",
+        "Account",
+        "Payment"
+      ],
+      "overflow": []
+    },
+    {
+      "screen": "orders",
+      "width": 320,
+      "status": "PASS",
+      "viewport": 320,
+      "document": 305,
+      "bodyFont": "Manrope, \"Manrope Fallback\", system-ui, sans-serif",
+      "headingFont": "Archivo, \"Archivo Fallback\", sans-serif",
+      "headings": [
+        "My orders",
+        "UI fixture Embroidered cotton kurta",
+        "Shop",
+        "Vendors",
+        "Account",
+        "Payment"
+      ],
+      "overflow": []
+    },
+    {
+      "screen": "order-detail",
+      "width": 1440,
+      "status": "PASS",
+      "viewport": 1440,
+      "document": 1425,
+      "bodyFont": "Manrope, \"Manrope Fallback\", system-ui, sans-serif",
+      "headingFont": "Archivo, \"Archivo Fallback\", sans-serif",
+      "headings": [
+        "UI-FIXTURE-ORDER",
+        "Order history",
+        "Delivery",
+        "Payment summary",
+        "Order items",
+        "Review your purchase",
+        "Shop",
+        "Vendors",
+        "Account",
+        "Payment"
+      ],
+      "overflow": []
+    },
+    {
+      "screen": "order-detail",
+      "width": 768,
+      "status": "PASS",
+      "viewport": 768,
+      "document": 753,
+      "bodyFont": "Manrope, \"Manrope Fallback\", system-ui, sans-serif",
+      "headingFont": "Archivo, \"Archivo Fallback\", sans-serif",
+      "headings": [
+        "UI-FIXTURE-ORDER",
+        "Order history",
+        "Delivery",
+        "Payment summary",
+        "Order items",
+        "Review your purchase",
+        "Shop",
+        "Vendors",
+        "Account",
+        "Payment"
+      ],
+      "overflow": []
+    },
+    {
+      "screen": "order-detail",
+      "width": 390,
+      "status": "PASS",
+      "viewport": 390,
+      "document": 375,
+      "bodyFont": "Manrope, \"Manrope Fallback\", system-ui, sans-serif",
+      "headingFont": "Archivo, \"Archivo Fallback\", sans-serif",
+      "headings": [
+        "UI-FIXTURE-ORDER",
+        "Order history",
+        "Delivery",
+        "Payment summary",
+        "Order items",
+        "Review your purchase",
+        "Shop",
+        "Vendors",
+        "Account",
+        "Payment"
+      ],
+      "overflow": [
+        "DIV.table",
+        "TABLE.",
+        "THEAD.",
+        "TR.",
+        "TH.",
+        "TH.",
+        "TH.",
+        "TBODY."
+      ]
+    },
+    {
+      "screen": "order-detail",
+      "width": 320,
+      "status": "PASS",
+      "viewport": 320,
+      "document": 305,
+      "bodyFont": "Manrope, \"Manrope Fallback\", system-ui, sans-serif",
+      "headingFont": "Archivo, \"Archivo Fallback\", sans-serif",
+      "headings": [
+        "UI-FIXTURE-ORDER",
+        "Order history",
+        "Delivery",
+        "Payment summary",
+        "Order items",
+        "Review your purchase",
+        "Shop",
+        "Vendors",
+        "Account",
+        "Payment"
+      ],
+      "overflow": [
+        "DIV.table",
+        "TABLE.",
+        "THEAD.",
+        "TR.",
+        "TH.",
+        "TH.",
+        "TH.",
+        "TH."
+      ]
+    },
+    {
+      "screen": "offers",
+      "width": 1440,
+      "status": "PASS",
+      "viewport": 1440,
+      "document": 1425,
+      "bodyFont": "Manrope, \"Manrope Fallback\", system-ui, sans-serif",
+      "headingFont": "Archivo, \"Archivo Fallback\", sans-serif",
+      "headings": [
+        "My Offers",
+        "UI fixture Embroidered cotton kurta",
+        "Shop",
+        "Vendors",
+        "Account",
+        "Payment"
+      ],
+      "overflow": []
+    },
+    {
+      "screen": "offers",
+      "width": 768,
+      "status": "PASS",
+      "viewport": 768,
+      "document": 753,
+      "bodyFont": "Manrope, \"Manrope Fallback\", system-ui, sans-serif",
+      "headingFont": "Archivo, \"Archivo Fallback\", sans-serif",
+      "headings": [
+        "My Offers",
+        "UI fixture Embroidered cotton kurta",
+        "Shop",
+        "Vendors",
+        "Account",
+        "Payment"
+      ],
+      "overflow": []
+    },
+    {
+      "screen": "offers",
+      "width": 390,
+      "status": "PASS",
+      "viewport": 390,
+      "document": 375,
+      "bodyFont": "Manrope, \"Manrope Fallback\", system-ui, sans-serif",
+      "headingFont": "Archivo, \"Archivo Fallback\", sans-serif",
+      "headings": [
+        "My Offers",
+        "UI fixture Embroidered cotton kurta",
+        "Shop",
+        "Vendors",
+        "Account",
+        "Payment"
+      ],
+      "overflow": []
+    },
+    {
+      "screen": "offers",
+      "width": 320,
+      "status": "PASS",
+      "viewport": 320,
+      "document": 305,
+      "bodyFont": "Manrope, \"Manrope Fallback\", system-ui, sans-serif",
+      "headingFont": "Archivo, \"Archivo Fallback\", sans-serif",
+      "headings": [
+        "My Offers",
+        "UI fixture Embroidered cotton kurta",
+        "Shop",
+        "Vendors",
+        "Account",
+        "Payment"
+      ],
+      "overflow": []
+    },
+    {
+      "screen": "offer-detail",
+      "width": 1440,
+      "status": "PASS",
+      "viewport": 1440,
+      "document": 1425,
+      "bodyFont": "Manrope, \"Manrope Fallback\", system-ui, sans-serif",
+      "headingFont": "Archivo, \"Archivo Fallback\", sans-serif",
+      "headings": [
+        "UI-FIXTURE-OFFER",
+        "Current offer",
+        "Offer history",
+        "Respond to the vendor",
+        "Shop",
+        "Vendors",
+        "Account",
+        "Payment"
+      ],
+      "overflow": []
+    },
+    {
+      "screen": "offer-detail",
+      "width": 768,
+      "status": "PASS",
+      "viewport": 768,
+      "document": 753,
+      "bodyFont": "Manrope, \"Manrope Fallback\", system-ui, sans-serif",
+      "headingFont": "Archivo, \"Archivo Fallback\", sans-serif",
+      "headings": [
+        "UI-FIXTURE-OFFER",
+        "Current offer",
+        "Offer history",
+        "Respond to the vendor",
+        "Shop",
+        "Vendors",
+        "Account",
+        "Payment"
+      ],
+      "overflow": []
+    },
+    {
+      "screen": "offer-detail",
+      "width": 390,
+      "status": "PASS",
+      "viewport": 390,
+      "document": 375,
+      "bodyFont": "Manrope, \"Manrope Fallback\", system-ui, sans-serif",
+      "headingFont": "Archivo, \"Archivo Fallback\", sans-serif",
+      "headings": [
+        "UI-FIXTURE-OFFER",
+        "Current offer",
+        "Offer history",
+        "Respond to the vendor",
+        "Shop",
+        "Vendors",
+        "Account",
+        "Payment"
+      ],
+      "overflow": []
+    },
+    {
+      "screen": "offer-detail",
+      "width": 320,
+      "status": "PASS",
+      "viewport": 320,
+      "document": 305,
+      "bodyFont": "Manrope, \"Manrope Fallback\", system-ui, sans-serif",
+      "headingFont": "Archivo, \"Archivo Fallback\", sans-serif",
+      "headings": [
+        "UI-FIXTURE-OFFER",
+        "Current offer",
+        "Offer history",
+        "Respond to the vendor",
+        "Shop",
+        "Vendors",
+        "Account",
+        "Payment"
+      ],
+      "overflow": []
+    },
+    {
+      "screen": "account",
+      "width": 1440,
+      "status": "PASS",
+      "viewport": 1440,
+      "document": 1425,
+      "bodyFont": "Manrope, \"Manrope Fallback\", system-ui, sans-serif",
+      "headingFont": "Archivo, \"Archivo Fallback\", sans-serif",
+      "headings": [
+        "My account",
+        "Personal details",
+        "Delivery addresses",
+        "Followed stores",
+        "Shop",
+        "Vendors",
+        "Account",
+        "Payment"
+      ],
+      "overflow": []
+    },
+    {
+      "screen": "account",
+      "width": 768,
+      "status": "PASS",
+      "viewport": 768,
+      "document": 753,
+      "bodyFont": "Manrope, \"Manrope Fallback\", system-ui, sans-serif",
+      "headingFont": "Archivo, \"Archivo Fallback\", sans-serif",
+      "headings": [
+        "My account",
+        "Personal details",
+        "Delivery addresses",
+        "Followed stores",
+        "Shop",
+        "Vendors",
+        "Account",
+        "Payment"
+      ],
+      "overflow": []
+    },
+    {
+      "screen": "account",
+      "width": 390,
+      "status": "PASS",
+      "viewport": 390,
+      "document": 375,
+      "bodyFont": "Manrope, \"Manrope Fallback\", system-ui, sans-serif",
+      "headingFont": "Archivo, \"Archivo Fallback\", sans-serif",
+      "headings": [
+        "My account",
+        "Personal details",
+        "Delivery addresses",
+        "Followed stores",
+        "Shop",
+        "Vendors",
+        "Account",
+        "Payment"
+      ],
+      "overflow": []
+    },
+    {
+      "screen": "account",
+      "width": 320,
+      "status": "PASS",
+      "viewport": 320,
+      "document": 305,
+      "bodyFont": "Manrope, \"Manrope Fallback\", system-ui, sans-serif",
+      "headingFont": "Archivo, \"Archivo Fallback\", sans-serif",
+      "headings": [
+        "My account",
+        "Personal details",
+        "Delivery addresses",
+        "Followed stores",
+        "Shop",
+        "Vendors",
+        "Account",
+        "Payment"
+      ],
+      "overflow": []
+    },
+    {
+      "screen": "notifications",
+      "width": 1440,
+      "status": "PASS",
+      "viewport": 1440,
+      "document": 1425,
+      "bodyFont": "Manrope, \"Manrope Fallback\", system-ui, sans-serif",
+      "headingFont": "Archivo, \"Archivo Fallback\", sans-serif",
+      "headings": [
+        "Notifications",
+        "UI fixture order update",
+        "Notification preferences",
+        "Shop",
+        "Vendors",
+        "Account",
+        "Payment"
+      ],
+      "overflow": []
+    },
+    {
+      "screen": "notifications",
+      "width": 768,
+      "status": "PASS",
+      "viewport": 768,
+      "document": 753,
+      "bodyFont": "Manrope, \"Manrope Fallback\", system-ui, sans-serif",
+      "headingFont": "Archivo, \"Archivo Fallback\", sans-serif",
+      "headings": [
+        "Notifications",
+        "UI fixture order update",
+        "Notification preferences",
+        "Shop",
+        "Vendors",
+        "Account",
+        "Payment"
+      ],
+      "overflow": []
+    },
+    {
+      "screen": "notifications",
+      "width": 390,
+      "status": "PASS",
+      "viewport": 390,
+      "document": 375,
+      "bodyFont": "Manrope, \"Manrope Fallback\", system-ui, sans-serif",
+      "headingFont": "Archivo, \"Archivo Fallback\", sans-serif",
+      "headings": [
+        "Notifications",
+        "UI fixture order update",
+        "Notification preferences",
+        "Shop",
+        "Vendors",
+        "Account",
+        "Payment"
+      ],
+      "overflow": []
+    },
+    {
+      "screen": "notifications",
+      "width": 320,
+      "status": "PASS",
+      "viewport": 320,
+      "document": 305,
+      "bodyFont": "Manrope, \"Manrope Fallback\", system-ui, sans-serif",
+      "headingFont": "Archivo, \"Archivo Fallback\", sans-serif",
+      "headings": [
+        "Notifications",
+        "UI fixture order update",
+        "Notification preferences",
+        "Shop",
+        "Vendors",
+        "Account",
+        "Payment"
+      ],
+      "overflow": []
+    },
+    {
+      "screen": "login",
+      "width": 1440,
+      "status": "PASS",
+      "viewport": 1440,
+      "document": 1440,
+      "bodyFont": "Manrope, \"Manrope Fallback\", system-ui, sans-serif",
+      "headingFont": "Archivo, \"Archivo Fallback\", sans-serif",
+      "headings": [
+        "Welcome backto Sahulat",
+        "Sign in"
+      ],
+      "overflow": []
+    },
+    {
+      "screen": "login",
+      "width": 768,
+      "status": "PASS",
+      "viewport": 768,
+      "document": 753,
+      "bodyFont": "Manrope, \"Manrope Fallback\", system-ui, sans-serif",
+      "headingFont": "Archivo, \"Archivo Fallback\", sans-serif",
+      "headings": [
+        "Welcome backto Sahulat",
+        "Sign in"
+      ],
+      "overflow": []
+    },
+    {
+      "screen": "login",
+      "width": 390,
+      "status": "PASS",
+      "viewport": 390,
+      "document": 375,
+      "bodyFont": "Manrope, \"Manrope Fallback\", system-ui, sans-serif",
+      "headingFont": "Archivo, \"Archivo Fallback\", sans-serif",
+      "headings": [
+        "Welcome backto Sahulat",
+        "Sign in"
+      ],
+      "overflow": []
+    },
+    {
+      "screen": "login",
+      "width": 320,
+      "status": "PASS",
+      "viewport": 320,
+      "document": 305,
+      "bodyFont": "Manrope, \"Manrope Fallback\", system-ui, sans-serif",
+      "headingFont": "Archivo, \"Archivo Fallback\", sans-serif",
+      "headings": [
+        "Welcome backto Sahulat",
+        "Sign in"
+      ],
+      "overflow": []
+    },
+    {
+      "screen": "signup",
+      "width": 1440,
+      "status": "PASS",
+      "viewport": 1440,
+      "document": 1440,
+      "bodyFont": "Manrope, \"Manrope Fallback\", system-ui, sans-serif",
+      "headingFont": "Archivo, \"Archivo Fallback\", sans-serif",
+      "headings": [
+        "Create youraccount with Sahulat",
+        "Create your account"
+      ],
+      "overflow": []
+    },
+    {
+      "screen": "signup",
+      "width": 768,
+      "status": "PASS",
+      "viewport": 768,
+      "document": 753,
+      "bodyFont": "Manrope, \"Manrope Fallback\", system-ui, sans-serif",
+      "headingFont": "Archivo, \"Archivo Fallback\", sans-serif",
+      "headings": [
+        "Create youraccount with Sahulat",
+        "Create your account"
+      ],
+      "overflow": []
+    },
+    {
+      "screen": "signup",
+      "width": 390,
+      "status": "PASS",
+      "viewport": 390,
+      "document": 375,
+      "bodyFont": "Manrope, \"Manrope Fallback\", system-ui, sans-serif",
+      "headingFont": "Archivo, \"Archivo Fallback\", sans-serif",
+      "headings": [
+        "Create youraccount with Sahulat",
+        "Create your account"
+      ],
+      "overflow": []
+    },
+    {
+      "screen": "signup",
+      "width": 320,
+      "status": "PASS",
+      "viewport": 320,
+      "document": 305,
+      "bodyFont": "Manrope, \"Manrope Fallback\", system-ui, sans-serif",
+      "headingFont": "Archivo, \"Archivo Fallback\", sans-serif",
+      "headings": [
+        "Create youraccount with Sahulat",
+        "Create your account"
+      ],
+      "overflow": []
+    },
+    {
+      "screen": "vendor-overview",
+      "width": 1440,
+      "status": "PASS",
+      "viewport": 1440,
+      "document": 1425,
+      "bodyFont": "Manrope, \"Manrope Fallback\", system-ui, sans-serif",
+      "headingFont": "Archivo, \"Archivo Fallback\", sans-serif",
+      "headings": [
+        "Local Atelier (visual preview)",
+        "Your store checklist",
+        "Pending customer offers",
+        "Recent orders",
+        "Workspace tools"
+      ],
+      "overflow": []
+    },
+    {
+      "screen": "vendor-overview",
+      "width": 768,
+      "status": "PASS",
+      "viewport": 768,
+      "document": 753,
+      "bodyFont": "Manrope, \"Manrope Fallback\", system-ui, sans-serif",
+      "headingFont": "Archivo, \"Archivo Fallback\", sans-serif",
+      "headings": [
+        "Local Atelier (visual preview)",
+        "Your store checklist",
+        "Pending customer offers",
+        "Recent orders",
+        "Workspace tools"
+      ],
+      "overflow": []
+    },
+    {
+      "screen": "vendor-overview",
+      "width": 390,
+      "status": "PASS",
+      "viewport": 390,
+      "document": 375,
+      "bodyFont": "Manrope, \"Manrope Fallback\", system-ui, sans-serif",
+      "headingFont": "Archivo, \"Archivo Fallback\", sans-serif",
+      "headings": [
+        "Local Atelier (visual preview)",
+        "Your store checklist",
+        "Pending customer offers",
+        "Recent orders",
+        "Workspace tools"
+      ],
+      "overflow": []
+    },
+    {
+      "screen": "vendor-overview",
+      "width": 320,
+      "status": "PASS",
+      "viewport": 320,
+      "document": 305,
+      "bodyFont": "Manrope, \"Manrope Fallback\", system-ui, sans-serif",
+      "headingFont": "Archivo, \"Archivo Fallback\", sans-serif",
+      "headings": [
+        "Local Atelier (visual preview)",
+        "Your store checklist",
+        "Pending customer offers",
+        "Recent orders",
+        "Workspace tools"
+      ],
+      "overflow": []
+    },
+    {
+      "screen": "vendor-catalog",
+      "width": 1440,
+      "status": "PASS",
+      "viewport": 1440,
+      "document": 1425,
+      "bodyFont": "Manrope, \"Manrope Fallback\", system-ui, sans-serif",
+      "headingFont": "Archivo, \"Archivo Fallback\", sans-serif",
+      "headings": [
+        "Your catalog",
+        "Add a draft product"
+      ],
+      "overflow": []
+    },
+    {
+      "screen": "vendor-catalog",
+      "width": 768,
+      "status": "PASS",
+      "viewport": 768,
+      "document": 753,
+      "bodyFont": "Manrope, \"Manrope Fallback\", system-ui, sans-serif",
+      "headingFont": "Archivo, \"Archivo Fallback\", sans-serif",
+      "headings": [
+        "Your catalog",
+        "Add a draft product"
+      ],
+      "overflow": []
+    },
+    {
+      "screen": "vendor-catalog",
+      "width": 390,
+      "status": "PASS",
+      "viewport": 390,
+      "document": 375,
+      "bodyFont": "Manrope, \"Manrope Fallback\", system-ui, sans-serif",
+      "headingFont": "Archivo, \"Archivo Fallback\", sans-serif",
+      "headings": [
+        "Your catalog",
+        "Add a draft product"
+      ],
+      "overflow": [
+        "TABLE.vendor-catalog_table__15Afx",
+        "THEAD.",
+        "TR.",
+        "TH.",
+        "TH.",
+        "TH.",
+        "TBODY.",
+        "TR."
+      ]
+    },
+    {
+      "screen": "vendor-catalog",
+      "width": 320,
+      "status": "PASS",
+      "viewport": 320,
+      "document": 305,
+      "bodyFont": "Manrope, \"Manrope Fallback\", system-ui, sans-serif",
+      "headingFont": "Archivo, \"Archivo Fallback\", sans-serif",
+      "headings": [
+        "Your catalog",
+        "Add a draft product"
+      ],
+      "overflow": [
+        "TABLE.vendor-catalog_table__15Afx",
+        "THEAD.",
+        "TR.",
+        "TH.",
+        "TH.",
+        "TH.",
+        "TBODY.",
+        "TR."
+      ]
+    },
+    {
+      "screen": "vendor-editor",
+      "width": 1440,
+      "status": "PASS",
+      "viewport": 1440,
+      "document": 1425,
+      "bodyFont": "Manrope, \"Manrope Fallback\", system-ui, sans-serif",
+      "headingFont": "Archivo, \"Archivo Fallback\", sans-serif",
+      "headings": [
+        "UI fixture Embroidered cotton kurta",
+        "Store and search readiness",
+        "Category",
+        "Category-specific details",
+        "Customer preview",
+        "Add a variant and draft listing",
+        "Product image",
+        "Publication checklist",
+        "Listings",
+        "Update stock and availability"
+      ],
+      "overflow": []
+    },
+    {
+      "screen": "vendor-editor",
+      "width": 768,
+      "status": "PASS",
+      "viewport": 768,
+      "document": 753,
+      "bodyFont": "Manrope, \"Manrope Fallback\", system-ui, sans-serif",
+      "headingFont": "Archivo, \"Archivo Fallback\", sans-serif",
+      "headings": [
+        "UI fixture Embroidered cotton kurta",
+        "Store and search readiness",
+        "Category",
+        "Category-specific details",
+        "Customer preview",
+        "Add a variant and draft listing",
+        "Product image",
+        "Publication checklist",
+        "Listings",
+        "Update stock and availability"
+      ],
+      "overflow": []
+    },
+    {
+      "screen": "vendor-editor",
+      "width": 390,
+      "status": "PASS",
+      "viewport": 390,
+      "document": 375,
+      "bodyFont": "Manrope, \"Manrope Fallback\", system-ui, sans-serif",
+      "headingFont": "Archivo, \"Archivo Fallback\", sans-serif",
+      "headings": [
+        "UI fixture Embroidered cotton kurta",
+        "Store and search readiness",
+        "Category",
+        "Category-specific details",
+        "Customer preview",
+        "Add a variant and draft listing",
+        "Product image",
+        "Publication checklist",
+        "Listings",
+        "Update stock and availability"
+      ],
+      "overflow": [
+        "TABLE.",
+        "THEAD.",
+        "TR.",
+        "TH.",
+        "TH.",
+        "TH.",
+        "TBODY.",
+        "TR."
+      ]
+    },
+    {
+      "screen": "vendor-editor",
+      "width": 320,
+      "status": "PASS",
+      "viewport": 320,
+      "document": 305,
+      "bodyFont": "Manrope, \"Manrope Fallback\", system-ui, sans-serif",
+      "headingFont": "Archivo, \"Archivo Fallback\", sans-serif",
+      "headings": [
+        "UI fixture Embroidered cotton kurta",
+        "Store and search readiness",
+        "Category",
+        "Category-specific details",
+        "Customer preview",
+        "Add a variant and draft listing",
+        "Product image",
+        "Publication checklist",
+        "Listings",
+        "Update stock and availability"
+      ],
+      "overflow": [
+        "TABLE.",
+        "THEAD.",
+        "TR.",
+        "TH.",
+        "TH.",
+        "TH.",
+        "TH.",
+        "TBODY."
+      ]
+    },
+    {
+      "screen": "vendor-orders",
+      "width": 1440,
+      "status": "PASS",
+      "viewport": 1440,
+      "document": 1440,
+      "bodyFont": "Manrope, \"Manrope Fallback\", system-ui, sans-serif",
+      "headingFont": "Archivo, \"Archivo Fallback\", sans-serif",
+      "headings": [
+        "Orders",
+        "UI-FIXTURE-ORDER"
+      ],
+      "overflow": []
+    },
+    {
+      "screen": "vendor-orders",
+      "width": 768,
+      "status": "PASS",
+      "viewport": 768,
+      "document": 753,
+      "bodyFont": "Manrope, \"Manrope Fallback\", system-ui, sans-serif",
+      "headingFont": "Archivo, \"Archivo Fallback\", sans-serif",
+      "headings": [
+        "Orders",
+        "UI-FIXTURE-ORDER"
+      ],
+      "overflow": []
+    },
+    {
+      "screen": "vendor-orders",
+      "width": 390,
+      "status": "PASS",
+      "viewport": 390,
+      "document": 375,
+      "bodyFont": "Manrope, \"Manrope Fallback\", system-ui, sans-serif",
+      "headingFont": "Archivo, \"Archivo Fallback\", sans-serif",
+      "headings": [
+        "Orders",
+        "UI-FIXTURE-ORDER"
+      ],
+      "overflow": []
+    },
+    {
+      "screen": "vendor-orders",
+      "width": 320,
+      "status": "PASS",
+      "viewport": 320,
+      "document": 305,
+      "bodyFont": "Manrope, \"Manrope Fallback\", system-ui, sans-serif",
+      "headingFont": "Archivo, \"Archivo Fallback\", sans-serif",
+      "headings": [
+        "Orders",
+        "UI-FIXTURE-ORDER"
+      ],
+      "overflow": []
+    },
+    {
+      "screen": "vendor-offers",
+      "width": 1440,
+      "status": "PASS",
+      "viewport": 1440,
+      "document": 1425,
+      "bodyFont": "Manrope, \"Manrope Fallback\", system-ui, sans-serif",
+      "headingFont": "Archivo, \"Archivo Fallback\", sans-serif",
+      "headings": [
+        "Customer offers",
+        "Offer rules",
+        "UI fixture Embroidered cotton kurta"
+      ],
+      "overflow": []
+    },
+    {
+      "screen": "vendor-offers",
+      "width": 768,
+      "status": "PASS",
+      "viewport": 768,
+      "document": 753,
+      "bodyFont": "Manrope, \"Manrope Fallback\", system-ui, sans-serif",
+      "headingFont": "Archivo, \"Archivo Fallback\", sans-serif",
+      "headings": [
+        "Customer offers",
+        "Offer rules",
+        "UI fixture Embroidered cotton kurta"
+      ],
+      "overflow": []
+    },
+    {
+      "screen": "vendor-offers",
+      "width": 390,
+      "status": "PASS",
+      "viewport": 390,
+      "document": 375,
+      "bodyFont": "Manrope, \"Manrope Fallback\", system-ui, sans-serif",
+      "headingFont": "Archivo, \"Archivo Fallback\", sans-serif",
+      "headings": [
+        "Customer offers",
+        "Offer rules",
+        "UI fixture Embroidered cotton kurta"
+      ],
+      "overflow": []
+    },
+    {
+      "screen": "vendor-offers",
+      "width": 320,
+      "status": "PASS",
+      "viewport": 320,
+      "document": 305,
+      "bodyFont": "Manrope, \"Manrope Fallback\", system-ui, sans-serif",
+      "headingFont": "Archivo, \"Archivo Fallback\", sans-serif",
+      "headings": [
+        "Customer offers",
+        "Offer rules",
+        "UI fixture Embroidered cotton kurta"
+      ],
+      "overflow": []
+    },
+    {
+      "screen": "vendor-analytics",
+      "width": 1440,
+      "status": "PASS",
+      "viewport": 1440,
+      "document": 1440,
+      "bodyFont": "Manrope, \"Manrope Fallback\", system-ui, sans-serif",
+      "headingFont": "Archivo, \"Archivo Fallback\", sans-serif",
+      "headings": [
+        "Analytics",
+        "Revenue & conversion",
+        "Top products (30d)"
+      ],
+      "overflow": []
+    },
+    {
+      "screen": "vendor-analytics",
+      "width": 768,
+      "status": "PASS",
+      "viewport": 768,
+      "document": 753,
+      "bodyFont": "Manrope, \"Manrope Fallback\", system-ui, sans-serif",
+      "headingFont": "Archivo, \"Archivo Fallback\", sans-serif",
+      "headings": [
+        "Analytics",
+        "Revenue & conversion",
+        "Top products (30d)"
+      ],
+      "overflow": []
+    },
+    {
+      "screen": "vendor-analytics",
+      "width": 390,
+      "status": "PASS",
+      "viewport": 390,
+      "document": 375,
+      "bodyFont": "Manrope, \"Manrope Fallback\", system-ui, sans-serif",
+      "headingFont": "Archivo, \"Archivo Fallback\", sans-serif",
+      "headings": [
+        "Analytics",
+        "Revenue & conversion",
+        "Top products (30d)"
+      ],
+      "overflow": []
+    },
+    {
+      "screen": "vendor-analytics",
+      "width": 320,
+      "status": "PASS",
+      "viewport": 320,
+      "document": 305,
+      "bodyFont": "Manrope, \"Manrope Fallback\", system-ui, sans-serif",
+      "headingFont": "Archivo, \"Archivo Fallback\", sans-serif",
+      "headings": [
+        "Analytics",
+        "Revenue & conversion",
+        "Top products (30d)"
+      ],
+      "overflow": []
+    },
+    {
+      "screen": "vendor-settings",
+      "width": 1440,
+      "status": "PASS",
+      "viewport": 1440,
+      "document": 1440,
+      "bodyFont": "Manrope, \"Manrope Fallback\", system-ui, sans-serif",
+      "headingFont": "Archivo, \"Archivo Fallback\", sans-serif",
+      "headings": [
+        "Store settings"
+      ],
+      "overflow": []
+    },
+    {
+      "screen": "vendor-settings",
+      "width": 768,
+      "status": "PASS",
+      "viewport": 768,
+      "document": 768,
+      "bodyFont": "Manrope, \"Manrope Fallback\", system-ui, sans-serif",
+      "headingFont": "Archivo, \"Archivo Fallback\", sans-serif",
+      "headings": [
+        "Store settings"
+      ],
+      "overflow": []
+    },
+    {
+      "screen": "vendor-settings",
+      "width": 390,
+      "status": "PASS",
+      "viewport": 390,
+      "document": 375,
+      "bodyFont": "Manrope, \"Manrope Fallback\", system-ui, sans-serif",
+      "headingFont": "Archivo, \"Archivo Fallback\", sans-serif",
+      "headings": [
+        "Store settings"
+      ],
+      "overflow": []
+    },
+    {
+      "screen": "vendor-settings",
+      "width": 320,
+      "status": "PASS",
+      "viewport": 320,
+      "document": 305,
+      "bodyFont": "Manrope, \"Manrope Fallback\", system-ui, sans-serif",
+      "headingFont": "Archivo, \"Archivo Fallback\", sans-serif",
+      "headings": [
+        "Store settings"
+      ],
+      "overflow": []
+    },
+    {
+      "screen": "vendor-assistant",
+      "width": 1440,
+      "status": "PASS",
+      "viewport": 1440,
+      "document": 1440,
+      "bodyFont": "Manrope, \"Manrope Fallback\", system-ui, sans-serif",
+      "headingFont": "Archivo, \"Archivo Fallback\", sans-serif",
+      "headings": [
+        "Ask Sahulat Assistant",
+        "Try a question"
+      ],
+      "overflow": []
+    },
+    {
+      "screen": "vendor-assistant",
+      "width": 768,
+      "status": "PASS",
+      "viewport": 768,
+      "document": 768,
+      "bodyFont": "Manrope, \"Manrope Fallback\", system-ui, sans-serif",
+      "headingFont": "Archivo, \"Archivo Fallback\", sans-serif",
+      "headings": [
+        "Ask Sahulat Assistant",
+        "Try a question"
+      ],
+      "overflow": []
+    },
+    {
+      "screen": "vendor-assistant",
+      "width": 390,
+      "status": "PASS",
+      "viewport": 390,
+      "document": 375,
+      "bodyFont": "Manrope, \"Manrope Fallback\", system-ui, sans-serif",
+      "headingFont": "Archivo, \"Archivo Fallback\", sans-serif",
+      "headings": [
+        "Ask Sahulat Assistant",
+        "Try a question"
+      ],
+      "overflow": []
+    },
+    {
+      "screen": "vendor-assistant",
+      "width": 320,
+      "status": "PASS",
+      "viewport": 320,
+      "document": 305,
+      "bodyFont": "Manrope, \"Manrope Fallback\", system-ui, sans-serif",
+      "headingFont": "Archivo, \"Archivo Fallback\", sans-serif",
+      "headings": [
+        "Ask Sahulat Assistant",
+        "Try a question"
+      ],
+      "overflow": []
+    },
+    {
+      "screen": "vendor-team",
+      "width": 1440,
+      "status": "PASS",
+      "viewport": 1440,
+      "document": 1440,
+      "bodyFont": "Manrope, \"Manrope Fallback\", system-ui, sans-serif",
+      "headingFont": "Archivo, \"Archivo Fallback\", sans-serif",
+      "headings": [
+        "Store team",
+        "Invite an existing Sahulat account"
+      ],
+      "overflow": []
+    },
+    {
+      "screen": "vendor-team",
+      "width": 768,
+      "status": "PASS",
+      "viewport": 768,
+      "document": 768,
+      "bodyFont": "Manrope, \"Manrope Fallback\", system-ui, sans-serif",
+      "headingFont": "Archivo, \"Archivo Fallback\", sans-serif",
+      "headings": [
+        "Store team",
+        "Invite an existing Sahulat account"
+      ],
+      "overflow": []
+    },
+    {
+      "screen": "vendor-team",
+      "width": 390,
+      "status": "PASS",
+      "viewport": 390,
+      "document": 375,
+      "bodyFont": "Manrope, \"Manrope Fallback\", system-ui, sans-serif",
+      "headingFont": "Archivo, \"Archivo Fallback\", sans-serif",
+      "headings": [
+        "Store team",
+        "Invite an existing Sahulat account"
+      ],
+      "overflow": []
+    },
+    {
+      "screen": "vendor-team",
+      "width": 320,
+      "status": "PASS",
+      "viewport": 320,
+      "document": 305,
+      "bodyFont": "Manrope, \"Manrope Fallback\", system-ui, sans-serif",
+      "headingFont": "Archivo, \"Archivo Fallback\", sans-serif",
+      "headings": [
+        "Store team",
+        "Invite an existing Sahulat account"
+      ],
+      "overflow": []
+    },
+    {
+      "screen": "vendor-invitations",
+      "width": 1440,
+      "status": "PASS",
+      "viewport": 1440,
+      "document": 1440,
+      "bodyFont": "Manrope, \"Manrope Fallback\", system-ui, sans-serif",
+      "headingFont": "Archivo, \"Archivo Fallback\", sans-serif",
+      "headings": [
+        "Store invitations"
+      ],
+      "overflow": []
+    },
+    {
+      "screen": "vendor-invitations",
+      "width": 768,
+      "status": "PASS",
+      "viewport": 768,
+      "document": 768,
+      "bodyFont": "Manrope, \"Manrope Fallback\", system-ui, sans-serif",
+      "headingFont": "Archivo, \"Archivo Fallback\", sans-serif",
+      "headings": [
+        "Store invitations"
+      ],
+      "overflow": []
+    },
+    {
+      "screen": "vendor-invitations",
+      "width": 390,
+      "status": "PASS",
+      "viewport": 390,
+      "document": 390,
+      "bodyFont": "Manrope, \"Manrope Fallback\", system-ui, sans-serif",
+      "headingFont": "Archivo, \"Archivo Fallback\", sans-serif",
+      "headings": [
+        "Store invitations"
+      ],
+      "overflow": []
+    },
+    {
+      "screen": "vendor-invitations",
+      "width": 320,
+      "status": "PASS",
+      "viewport": 320,
+      "document": 320,
+      "bodyFont": "Manrope, \"Manrope Fallback\", system-ui, sans-serif",
+      "headingFont": "Archivo, \"Archivo Fallback\", sans-serif",
+      "headings": [
+        "Store invitations"
+      ],
+      "overflow": []
+    },
+    {
+      "screen": "vendor-register",
+      "width": 1440,
+      "status": "PASS",
+      "viewport": 1440,
+      "document": 1440,
+      "bodyFont": "Manrope, \"Manrope Fallback\", system-ui, sans-serif",
+      "headingFont": "Archivo, \"Archivo Fallback\", sans-serif",
+      "headings": [
+        "Register your vendor"
+      ],
+      "overflow": []
+    },
+    {
+      "screen": "vendor-register",
+      "width": 768,
+      "status": "PASS",
+      "viewport": 768,
+      "document": 768,
+      "bodyFont": "Manrope, \"Manrope Fallback\", system-ui, sans-serif",
+      "headingFont": "Archivo, \"Archivo Fallback\", sans-serif",
+      "headings": [
+        "Register your vendor"
+      ],
+      "overflow": []
+    },
+    {
+      "screen": "vendor-register",
+      "width": 390,
+      "status": "PASS",
+      "viewport": 390,
+      "document": 390,
+      "bodyFont": "Manrope, \"Manrope Fallback\", system-ui, sans-serif",
+      "headingFont": "Archivo, \"Archivo Fallback\", sans-serif",
+      "headings": [
+        "Register your vendor"
+      ],
+      "overflow": []
+    },
+    {
+      "screen": "vendor-register",
+      "width": 320,
+      "status": "PASS",
+      "viewport": 320,
+      "document": 320,
+      "bodyFont": "Manrope, \"Manrope Fallback\", system-ui, sans-serif",
+      "headingFont": "Archivo, \"Archivo Fallback\", sans-serif",
+      "headings": [
+        "Register your vendor"
+      ],
+      "overflow": []
+    },
+    {
+      "screen": "admin-overview",
+      "width": 1440,
+      "status": "PASS",
+      "viewport": 1440,
+      "document": 1440,
+      "bodyFont": "Manrope, \"Manrope Fallback\", system-ui, sans-serif",
+      "headingFont": "Archivo, \"Archivo Fallback\", sans-serif",
+      "headings": [
+        "Platform overview",
+        "Pending vendor approvals (1)",
+        "Recent platform audit activity"
+      ],
+      "overflow": []
+    },
+    {
+      "screen": "admin-overview",
+      "width": 768,
+      "status": "PASS",
+      "viewport": 768,
+      "document": 753,
+      "bodyFont": "Manrope, \"Manrope Fallback\", system-ui, sans-serif",
+      "headingFont": "Archivo, \"Archivo Fallback\", sans-serif",
+      "headings": [
+        "Platform overview",
+        "Pending vendor approvals (1)",
+        "Recent platform audit activity"
+      ],
+      "overflow": []
+    },
+    {
+      "screen": "admin-overview",
+      "width": 390,
+      "status": "PASS",
+      "viewport": 390,
+      "document": 375,
+      "bodyFont": "Manrope, \"Manrope Fallback\", system-ui, sans-serif",
+      "headingFont": "Archivo, \"Archivo Fallback\", sans-serif",
+      "headings": [
+        "Platform overview",
+        "Pending vendor approvals (1)",
+        "Recent platform audit activity"
+      ],
+      "overflow": []
+    },
+    {
+      "screen": "admin-overview",
+      "width": 320,
+      "status": "PASS",
+      "viewport": 320,
+      "document": 305,
+      "bodyFont": "Manrope, \"Manrope Fallback\", system-ui, sans-serif",
+      "headingFont": "Archivo, \"Archivo Fallback\", sans-serif",
+      "headings": [
+        "Platform overview",
+        "Pending vendor approvals (1)",
+        "Recent platform audit activity"
+      ],
+      "overflow": []
+    },
+    {
+      "screen": "admin-users",
+      "width": 1440,
+      "status": "PASS",
+      "viewport": 1440,
+      "document": 1440,
+      "bodyFont": "Manrope, \"Manrope Fallback\", system-ui, sans-serif",
+      "headingFont": "Archivo, \"Archivo Fallback\", sans-serif",
+      "headings": [
+        "Users"
+      ],
+      "overflow": []
+    },
+    {
+      "screen": "admin-users",
+      "width": 768,
+      "status": "PASS",
+      "viewport": 768,
+      "document": 768,
+      "bodyFont": "Manrope, \"Manrope Fallback\", system-ui, sans-serif",
+      "headingFont": "Archivo, \"Archivo Fallback\", sans-serif",
+      "headings": [
+        "Users"
+      ],
+      "overflow": []
+    },
+    {
+      "screen": "admin-users",
+      "width": 390,
+      "status": "PASS",
+      "viewport": 390,
+      "document": 390,
+      "bodyFont": "Manrope, \"Manrope Fallback\", system-ui, sans-serif",
+      "headingFont": "Archivo, \"Archivo Fallback\", sans-serif",
+      "headings": [
+        "Users"
+      ],
+      "overflow": [
+        "TABLE.admin-workspace_table__TL5vd",
+        "THEAD.",
+        "TR.",
+        "TH.",
+        "TH.",
+        "TH.",
+        "TH.",
+        "TBODY."
+      ]
+    },
+    {
+      "screen": "admin-users",
+      "width": 320,
+      "status": "PASS",
+      "viewport": 320,
+      "document": 320,
+      "bodyFont": "Manrope, \"Manrope Fallback\", system-ui, sans-serif",
+      "headingFont": "Archivo, \"Archivo Fallback\", sans-serif",
+      "headings": [
+        "Users"
+      ],
+      "overflow": [
+        "TABLE.admin-workspace_table__TL5vd",
+        "THEAD.",
+        "TR.",
+        "TH.",
+        "TH.",
+        "TH.",
+        "TH.",
+        "TBODY."
+      ]
+    },
+    {
+      "screen": "admin-vendors",
+      "width": 1440,
+      "status": "PASS",
+      "viewport": 1440,
+      "document": 1440,
+      "bodyFont": "Manrope, \"Manrope Fallback\", system-ui, sans-serif",
+      "headingFont": "Archivo, \"Archivo Fallback\", sans-serif",
+      "headings": [
+        "Vendors"
+      ],
+      "overflow": []
+    },
+    {
+      "screen": "admin-vendors",
+      "width": 768,
+      "status": "PASS",
+      "viewport": 768,
+      "document": 768,
+      "bodyFont": "Manrope, \"Manrope Fallback\", system-ui, sans-serif",
+      "headingFont": "Archivo, \"Archivo Fallback\", sans-serif",
+      "headings": [
+        "Vendors"
+      ],
+      "overflow": []
+    },
+    {
+      "screen": "admin-vendors",
+      "width": 390,
+      "status": "PASS",
+      "viewport": 390,
+      "document": 390,
+      "bodyFont": "Manrope, \"Manrope Fallback\", system-ui, sans-serif",
+      "headingFont": "Archivo, \"Archivo Fallback\", sans-serif",
+      "headings": [
+        "Vendors"
+      ],
+      "overflow": [
+        "TABLE.admin-workspace_table__TL5vd",
+        "THEAD.",
+        "TR.",
+        "TH.",
+        "TH.",
+        "TH.",
+        "TH.",
+        "TBODY."
+      ]
+    },
+    {
+      "screen": "admin-vendors",
+      "width": 320,
+      "status": "PASS",
+      "viewport": 320,
+      "document": 320,
+      "bodyFont": "Manrope, \"Manrope Fallback\", system-ui, sans-serif",
+      "headingFont": "Archivo, \"Archivo Fallback\", sans-serif",
+      "headings": [
+        "Vendors"
+      ],
+      "overflow": [
+        "TABLE.admin-workspace_table__TL5vd",
+        "THEAD.",
+        "TR.",
+        "TH.",
+        "TH.",
+        "TH.",
+        "TH.",
+        "TBODY."
+      ]
+    }
+  ]
+}

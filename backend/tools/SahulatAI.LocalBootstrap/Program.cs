@@ -2,6 +2,7 @@ using System.Security.Cryptography;
 using System.Diagnostics;
 using System.Security.Principal;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using Isopoh.Cryptography.Argon2;
 using Npgsql;
 
@@ -11,7 +12,8 @@ const string vendorName = "Sahulat AI Test Vendor";
 const string vendorSlug = "sahulat-ai-test-vendor";
 const string adminEmail = "admin@sahulat-ai.local";
 
-if (args.Length != 1 || args[0] != "--apply")
+var ensureCapabilities = args is ["--ensure-capabilities"];
+if (!ensureCapabilities && (args.Length != 1 || args[0] != "--apply"))
 {
     Console.WriteLine("Plan only: create six least-privilege local API logins plus private test vendor and admin accounts in sahulat_ai_dev. Use --apply to write.");
     return;
@@ -42,6 +44,51 @@ var workspace = Directory.GetCurrentDirectory();
 if (!File.Exists(Path.Combine(workspace, ".env.example")))
     throw new InvalidOperationException("Run from the Sahulat AI repository root.");
 var secretPath = Path.Combine(workspace, "backend", ".local-runtime-secrets.json");
+if (ensureCapabilities)
+{
+    if (!File.Exists(secretPath)) throw new InvalidOperationException("Bootstrap the local runtime first.");
+    var localSettings = JsonNode.Parse(await File.ReadAllTextAsync(secretPath))?.AsObject()
+        ?? throw new InvalidOperationException("Local runtime configuration is invalid.");
+    if (localSettings["databaseName"]?.GetValue<string>() != databaseName ||
+        localSettings["host"]?.GetValue<string>() != uri.Host ||
+        localSettings["port"]?.GetValue<int>() != uri.Port)
+        throw new InvalidOperationException("Local runtime database target does not match.");
+    await using var capabilityConnection = new NpgsqlConnection(adminConnection.ConnectionString);
+    await capabilityConnection.OpenAsync();
+    foreach (var path in new[] { "vendor_catalog_writer.sql", "commerce_runtime.sql", "admin_runtime.sql" })
+    {
+        await using var grant = new NpgsqlCommand(await File.ReadAllTextAsync(
+            Path.Combine(workspace, "backend/database/provisioning", path)), capabilityConnection);
+        await grant.ExecuteNonQueryAsync();
+    }
+    await using var capabilityTransaction = await capabilityConnection.BeginTransactionAsync();
+    foreach (var capability in new[] {
+        (Key: "commerce", Login: "sahulat_api_commerce", Role: "sahulat_commerce_runtime"),
+        (Key: "admin", Login: "sahulat_api_admin", Role: "sahulat_admin_runtime") })
+    {
+        if (!string.IsNullOrWhiteSpace(localSettings[capability.Key]?.GetValue<string>())) continue;
+        await using var check = new NpgsqlCommand("""
+            SELECT NOT rolsuper AND NOT rolcreatedb AND NOT rolcreaterole
+                   AND NOT rolreplication AND NOT rolbypassrls
+            FROM pg_roles WHERE rolname = @name
+            """, capabilityConnection, capabilityTransaction);
+        check.Parameters.AddWithValue("name", capability.Login);
+        var safe = await check.ExecuteScalarAsync();
+        if (safe is false) throw new InvalidOperationException("Unsafe local capability login.");
+        if (safe is null)
+            await ExecuteAsync($"CREATE ROLE {capability.Login} LOGIN", capabilityConnection, capabilityTransaction);
+        var password = NewPassword();
+        await ExecuteAsync($"ALTER ROLE {capability.Login} LOGIN PASSWORD '{password}'", capabilityConnection, capabilityTransaction);
+        await ExecuteAsync($"GRANT {capability.Role} TO {capability.Login}", capabilityConnection, capabilityTransaction);
+        localSettings[capability.Key] = password;
+    }
+    // Write only the ignored existing secret file. Existing accounts and passwords are preserved.
+    await File.WriteAllTextAsync(secretPath, localSettings.ToJsonString());
+    await capabilityTransaction.CommitAsync();
+    Console.WriteLine("Local commerce/admin capabilities configured. Existing user and reader credentials preserved.");
+    return;
+}
+
 var roles = new[]
 {
     (Login: "sahulat_api_assistant", Capability: "sahulat_assistant_reader", Password: NewPassword()),

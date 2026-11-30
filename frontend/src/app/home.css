@@ -1,11 +1,30 @@
-:root {
-  --home-cream: #f7f2e8;
-  --home-cream-deep: #efe4d2;
-  --home-ink: #0d2b25;
-  --home-coral: #e76843;
-  --home-gold: #efad45;
-  --home-display: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
+
+
+.home-trust-bar {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px 28px;
+  padding: 11px 20px;
+  border-bottom: 1px solid var(--line);
+  background: var(--cream);
+  color: var(--green-900);
+  font-size: 12px;
+  text-align: center;
 }
+.home-trust-bar span:first-child { font-weight: 700; }
+.customer-home .section-action {
+  flex-shrink: 0;
+  border: 0;
+  padding: 10px 0;
+  background: transparent;
+  color: var(--green-900);
+  font-size: 13px;
+  font-weight: 700;
+}
+.customer-home .section-action:hover { text-decoration: underline; }
+.store-skeletons { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.store-skeletons i { height: 150px; }
 
 .marketplace-nav {
   height: 82px;
@@ -142,6 +161,10 @@
 .customer-home .chips { width: min(790px, 100%); gap: 9px; margin-top: 17px; }
 .customer-home .chips > span { margin-right: 2px; font-size: 10px; letter-spacing: .18em; }
 .customer-home .chips button { min-height: 38px; padding: 8px 14px; background: rgba(255, 255, 255, .3); font-size: 11px; }
+.pilot-entry { align-self: flex-start; margin-top: 11px; padding: 0; border: 0; background: transparent; color: var(--home-coral); font-size: 11px; font-weight: 800; }
+.pilot-entry:hover { color: var(--home-ink); }
+.pilot-entry span { margin-left: 6px; font-size: 15px; }
+.search-pilot-entry { margin: -12px auto 22px; }
 
 .home-features { width: min(800px, 100%); margin-top: 40px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 15px; }
 .home-features article { min-width: 0; display: flex; align-items: center; gap: 10px; }
@@ -240,7 +263,7 @@
 .category-skeletons { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .category-skeletons i { height: 122px; background: linear-gradient(100deg, #eee9e1 30%, #f8f5ef 48%, #eee9e1 66%); background-size: 250% 100%; animation: home-skeleton 1.25s ease infinite; }
 @keyframes home-skeleton { to { background-position: -150% 0; } }
-.home-section-state { min-height: 122px; display: flex; align-items: center; justify-content: center; gap: 18px; padding: 24px; border: 1px dashed #d8d0c5; border-radius: 17px; background: #fbf8f3; text-align: center; }
+.home-section-state { min-height: 122px; display: flex; align-items: center; justify-content: center; gap: 18px; padding: 24px; border: 1px dashed #d8d0c5; border-radius: 17px; background: var(--cream); text-align: center; }
 .home-section-state p { margin: 0; color: #6d736f; font-size: 13px; }
 .home-section-state button { padding: 10px 14px; border: 1px solid #d8c4b4; border-radius: 9px; background: white; color: var(--home-coral); font-size: 12px; font-weight: 800; }
 .home-category-section + .section { padding-top: 54px; }
@@ -343,6 +366,9 @@ main.customer-home + footer .sahulat-brand-mark { color: var(--home-coral); }
 }
 
 @media (max-width: 520px) {
+  .home-trust-bar { padding-inline: 16px; font-size: 11px; }
+  .customer-home .section-title { align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+  .store-skeletons { grid-template-columns: 1fr; }
   .marketplace-nav { height: 70px; padding-inline: 16px; gap: 9px; }
   .marketplace-nav .sahulat-brand-mark { width: 41px; height: 41px; }
   .marketplace-nav .sahulat-brand-copy b { font-size: 24px; }
@@ -427,11 +453,36 @@ main.customer-home + footer .sahulat-brand-mark { color: var(--home-coral); }
 .customer-notice-actions button:not(.primary) { padding: 12px 16px; border: 1px solid #dcd4c8; border-radius: 9px; background: transparent; font-weight: 700; }
 .customer-notice-actions button:focus-visible { outline: 2px solid var(--home-coral); outline-offset: 2px; }
 
+.fashionclip-pilot { min-height: calc(100vh - 82px); }
+.fashionclip-pilot-heading { display: flex; justify-content: space-between; align-items: end; gap: 28px; margin-bottom: 28px; }
+.fashionclip-pilot-heading h1 { margin: 8px 0 12px; font: 500 clamp(38px, 5vw, 58px)/1.06 var(--home-display); letter-spacing: -.04em; }
+.fashionclip-pilot-heading p:not(.eyebrow) { margin: 0; color: var(--muted); line-height: 1.6; }
+.fashionclip-pilot-heading > button { flex: 0 0 auto; padding: 11px 15px; border: 1px solid var(--line); border-radius: 9px; background: var(--white); font-size: 12px; font-weight: 800; }
+.fashionclip-pilot > .search { max-width: 860px; }
+.fashionclip-pilot-note { display: grid; gap: 5px; max-width: 860px; margin: 22px 0 34px; padding: 17px 20px; border: 1px solid #ead4a4; border-radius: 13px; background: #fff8e9; font-size: 13px; line-height: 1.6; }
+.fashionclip-pilot-note strong { color: #76521d; }
+.fashionclip-pilot-note span { color: #705f46; }
+.fashionclip-pilot-state { padding: 26px; border: 1px solid var(--line); border-radius: 14px; background: var(--white); color: var(--muted); line-height: 1.6; }
+.fashionclip-pilot-results { margin-top: 30px; }
+.fashionclip-pilot-result-heading { display: flex; justify-content: space-between; align-items: end; flex-wrap: wrap; gap: 14px; margin-bottom: 18px; }
+.fashionclip-pilot-result-heading h2 { margin: 7px 0 0; font: 500 clamp(25px, 3vw, 36px)/1.15 var(--home-display); }
+.fashionclip-pilot-result-heading > span { color: var(--muted); font-size: 12px; }
+.fashionclip-pilot-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 16px; }
+.fashionclip-pilot-grid article { overflow: hidden; border: 1px solid var(--line); border-radius: 15px; background: var(--white); box-shadow: 0 12px 28px rgba(13, 43, 37, .06); }
+.fashionclip-pilot-grid img { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; background: #ece8df; }
+.fashionclip-pilot-grid article > div { padding: 16px; }
+.fashionclip-pilot-grid small { color: var(--home-coral); font-size: 10px; font-weight: 800; }
+.fashionclip-pilot-grid h3 { margin: 8px 0 14px; font: 500 19px/1.25 var(--home-display); }
+.fashionclip-pilot-grid p { margin: 0; color: var(--muted); font-size: 11px; }
+.fashionclip-pilot :is(button, input):focus-visible { outline: 2px solid var(--home-coral); outline-offset: 3px; }
+@media (max-width: 680px) { .fashionclip-pilot-heading { align-items: start; flex-direction: column; } .fashionclip-pilot-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } }
+@media (max-width: 420px) { .fashionclip-pilot-grid { grid-template-columns: 1fr; } }
+
 .auth-page {
-  --auth-green: #062f27;
-  --auth-green-deep: #04251f;
-  --auth-orange: #eb7048;
-  --auth-cream: #fbf8f2;
+  --auth-green: var(--green-900);
+  --auth-green-deep: var(--green-800);
+  --auth-orange: var(--orange);
+  --auth-cream: var(--cream);
   height: 100dvh;
   min-height: 0;
   display: grid;
@@ -529,8 +580,8 @@ main.customer-home + footer .sahulat-brand-mark { color: var(--home-coral); }
 .auth-check { display: flex; align-items: center; gap: 9px; cursor: pointer; }
 .auth-check input { width: 22px; height: 22px; margin: 0; accent-color: var(--auth-orange); }
 .auth-error { margin: -2px 0 15px; border: 1px solid #efc0b8; border-radius: 9px; background: #fff0ed; color: #a5412f; padding: 10px 12px; font-size: 12px; line-height: 1.45; }
-.auth-submit { width: 100%; min-height: 54px; display: flex; align-items: center; justify-content: center; gap: 13px; border: 0; border-radius: 12px; background: var(--auth-orange); color: white; box-shadow: 0 10px 20px rgba(235, 112, 72, .2); font-size: 16px; font-weight: 800; transition: transform 180ms ease, background 180ms ease, box-shadow 180ms ease; }
-.auth-submit:hover:not(:disabled) { transform: translateY(-1px); background: #d95c37; box-shadow: 0 13px 24px rgba(235, 112, 72, .28); }
+.auth-submit { width: 100%; min-height: 54px; display: flex; align-items: center; justify-content: center; gap: 13px; border: 0; border-radius: 12px; background: var(--green-900); color: white; box-shadow: 0 10px 20px rgba(235, 112, 72, .2); font-size: 16px; font-weight: 800; transition: transform 180ms ease, background 180ms ease, box-shadow 180ms ease; }
+.auth-submit:hover:not(:disabled) { transform: translateY(-1px); background: var(--green-800); box-shadow: 0 13px 24px rgba(235, 112, 72, .28); }
 .auth-submit:disabled { cursor: wait; opacity: .66; }
 .auth-submit svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .auth-divider { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 16px; margin: 19px 0 16px; color: #707875; font-size: 12px; }
@@ -592,3 +643,18 @@ main.customer-home + footer .sahulat-brand-mark { color: var(--home-coral); }
   .auth-alt-actions button { min-height: 53px; padding-inline: 8px; font-size: 11px; }
   .auth-alt-actions svg { width: 18px; height: 18px; }
 }
+.voice-recording { max-height: calc(100dvh - 40px); overflow-y: auto; text-align: left; }
+.voice-recording > p { line-height: 1.5; }
+.voice-language, .voice-transcript { display: grid; gap: 8px; margin: 18px 0; font-size: 13px; font-weight: 700; }
+.voice-language select, .voice-transcript textarea { width: 100%; padding: 11px; border: 1px solid #ccc5ba; border-radius: 9px; color: #142f27; background: #fff; font: inherit; }
+.voice-recording audio { width: 100%; margin: 12px 0; }
+.voice-actions { display: flex; flex-wrap: wrap; gap: 12px; margin: 18px 0; }
+.voice-actions button, .voice-cancel { min-height: 44px; padding: 10px 15px; border: 1px solid #ccc5ba; border-radius: 9px; background: #fff; color: #142f27; font-weight: 700; }
+.voice-actions .primary { background: var(--green-900); color: white; border-color: transparent; }
+.voice-cancel { display: block; margin: 16px 0; }
+.voice-recording small { display: block; color: var(--muted); line-height: 1.5; }
+.voice-recording :is(button, select, textarea):focus-visible { outline: 2px solid var(--orange); outline-offset: 3px; }
+
+.auth-field-error { color: #a5412f; font-size: 12px; margin: 6px 0 0; }
+.auth-success { background: #edf7ef; border: 1px solid #a8cdb3; color: #075239; padding: 12px; border-radius: 9px; margin-bottom: 16px; }
+.auth-input-shell:has([aria-invalid="true"]) { border-color: #a5412f; }

@@ -1,0 +1,40 @@
+{
+  "status": "live-preview-and-main-verified",
+  "preview": {
+    "buildId": "0q-agj-yb9PeXQBJ9LW59",
+    "directory": ".next-orders-preview",
+    "api": "http://127.0.0.1:5273",
+    "verifiedAt": "2026-11-14T08:46:58.3287999Z",
+    "passed": 19,
+    "failed": 0,
+    "cleanup": true,
+    "rollbackContainer": "sahulat-api-5273-pre-orders-20261114-004501-d0b483"
+  },
+  "main": {
+    "buildId": "LnxU-aAIChO_-unogWUmI",
+    "directory": ".next-orders-main",
+    "api": "http://localhost:5272",
+    "verifiedAt": "2026-11-14T08:49:00.0392093Z",
+    "passed": 19,
+    "failed": 0,
+    "cleanup": true,
+    "rollbackContainer": "sahulat-api-5272-pre-orders-20261114-004659-bbefb0"
+  },
+  "backendImage": "sahulat-api:orders-20261113",
+  "backendImageId": "sha256:0b227856b9b7de6f9841e6549d7f8aa918329f7f49f05cf278d241bdb296af8b",
+  "migrationApproved": true,
+  "liveAcceptance": "preview 19 passed; main 19 passed; zero failures; scoped cleanup successful in both",
+  "migrationApplied": true,
+  "grantsApplied": true,
+  "applicationDate": "2026-11-14",
+  "rolloutApproved": true,
+  "operatorRolloutScript": "scripts/rollout-orders.ps1",
+  "operatorPreflightVerifiedAt": "2026-11-14T08:34:53.8729337Z",
+  "operatorApplyExecuted": true,
+  "operatorRollbackVerified": true,
+  "previewRuntime": "OrdersPreview / Orders backend image",
+  "mainRuntime": "OrdersMain / Orders backend image",
+  "failedRunFixturesCleaned": true,
+  "previousCutoverRejection": "blocked by policy; rejected again before execution after specific user approval",
+  "postRolloutVerification": "docs/uat/phase-two-orders/post-rollout-verification.json"
+}

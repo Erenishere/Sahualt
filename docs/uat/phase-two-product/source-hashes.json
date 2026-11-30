@@ -1,0 +1,30 @@
+﻿[
+    {
+        "path":  "frontend/src/components/customer-shop.tsx",
+        "sha256":  "d02fc0fb3e3de4ce9493f951c436f8f9b765e083d3fa2f75ecdcb55d547f01a2"
+    },
+    {
+        "path":  "frontend/src/components/product-gallery.tsx",
+        "sha256":  "dc77cb0b34a6f800514f34f026c650bd8740f35c280ded48abba239228f6c788"
+    },
+    {
+        "path":  "frontend/src/components/product-information.tsx",
+        "sha256":  "15b1bb8f4f3f341f5177ad14b3b398071f798142a2d79f8fc8ade3f2567d8c9d"
+    },
+    {
+        "path":  "frontend/src/lib/product-presentation.ts",
+        "sha256":  "b834d4530e0cdad9d2ea048df06a0f7a3e291d41a265dd974ba766670c69d52b"
+    },
+    {
+        "path":  "frontend/src/lib/dialog-focus.ts",
+        "sha256":  "04505ce70e2d25d59668cbe454aafb736173f3d53172ab6b91c04a8c2a9df148"
+    },
+    {
+        "path":  "backend/src/SahulatAI.Application/Features/Marketplace/MarketplaceContracts.cs",
+        "sha256":  "ce9b98c9389ce323134a1124d0a83379484ce7e9a89287519a34f84d48d6af47"
+    },
+    {
+        "path":  "backend/src/SahulatAI.Infrastructure/Persistence/PostgresPublicCatalogReader.cs",
+        "sha256":  "143a98c455cacdebfd6980849ad27335c0c765b6fed2a65199129a74c2e9e3e4"
+    }
+]

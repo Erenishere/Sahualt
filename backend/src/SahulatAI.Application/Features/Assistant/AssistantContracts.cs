@@ -36,7 +36,10 @@ public sealed record ListingFact(
     string? Currency,
     string Availability,
     int? OnHandQuantity,
-    int ReservedQuantity);
+    int ReservedQuantity,
+    string? VariantCode = null,
+    string? Color = null,
+    string? Size = null);
 
 public sealed record ListingPage(int Total, IReadOnlyList<ListingFact> Items);
 
@@ -64,7 +67,8 @@ public sealed record PublicationFacts(
     bool HasCategory,
     bool HasActiveImage,
     bool HasActiveDefaultVariant,
-    bool HasCompleteListing);
+    bool HasCompleteListing,
+    bool HasRequiredAttributes = true);
 
 public sealed record VendorCatalogPage(IReadOnlyList<PublicationFacts> Items, Guid? NextAfter);
 
@@ -74,7 +78,7 @@ public interface IVendorCatalogReader
         Guid userId, Guid vendorId, Guid? after, int limit, CancellationToken cancellationToken);
 
     Task<VendorProductDetails?> GetProductDetailsAsync(
-        Guid userId, Guid vendorId, Guid productId, CancellationToken cancellationToken);
+        Guid userId, Guid vendorId, Guid productId, CancellationToken cancellationToken, Guid? listingsAfter = null);
 
     Task<IReadOnlyList<CatalogCategory>> GetActiveCategoriesAsync(
         Guid userId, Guid vendorId, CancellationToken cancellationToken);

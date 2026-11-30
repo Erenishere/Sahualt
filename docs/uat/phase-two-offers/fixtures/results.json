@@ -1,0 +1,69 @@
+{
+  "mode": "built-artifact-api-fixtures",
+  "visibleBrowser": true,
+  "liveDatabaseWrites": false,
+  "passed": 15,
+  "failed": 0,
+  "results": [
+    {
+      "name": "canonical-list-server-filters-rounds-and-no-fake-images",
+      "status": "PASS"
+    },
+    {
+      "name": "list-error-is-not-empty-and-retry-recovers",
+      "status": "PASS"
+    },
+    {
+      "name": "detail-real-history-and-responsive-layout",
+      "status": "PASS"
+    },
+    {
+      "name": "buyer-counter-validation-cas-reset-and-history",
+      "status": "PASS"
+    },
+    {
+      "name": "accepted-server-state-survives-cart-failure",
+      "status": "PASS"
+    },
+    {
+      "name": "accepted-offer-checkout-controls-complete-confirmed-order",
+      "status": "PASS"
+    },
+    {
+      "name": "round-limit-keeps-accept-and-withdraw-without-counter",
+      "status": "PASS"
+    },
+    {
+      "name": "expired-offers-have-no-accept-action",
+      "status": "PASS"
+    },
+    {
+      "name": "snapshot-history-does-not-invent-missing-rounds",
+      "status": "PASS"
+    },
+    {
+      "name": "pagination-reaches-all-older-offers",
+      "status": "PASS"
+    },
+    {
+      "name": "guest-deep-link-never-loads-private-offer",
+      "status": "PASS"
+    },
+    {
+      "name": "vendor-rule-validation-and-new-version",
+      "status": "PASS"
+    },
+    {
+      "name": "vendor-refetches-authority-after-rejected-decision",
+      "status": "PASS"
+    },
+    {
+      "name": "vendor-actions-disable-when-deadline-passes",
+      "status": "PASS"
+    },
+    {
+      "name": "vendor-rules-reload-failure-hides-stale-settings",
+      "status": "PASS"
+    }
+  ]
+}

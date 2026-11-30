@@ -1,0 +1,76 @@
+{
+  "method": "Actual isolated production frontend and installed Chrome; browser-only fixtures, no live database writes or OS push permissions.",
+  "passed": 17,
+  "failed": 0,
+  "runtimeErrors": [],
+  "results": [
+    {
+      "name": "login-validation-repeat-dismiss",
+      "status": "PASS"
+    },
+    {
+      "name": "signup-error-summary-and-navigation",
+      "status": "PASS"
+    },
+    {
+      "name": "server-login-error",
+      "status": "PASS"
+    },
+    {
+      "name": "account-profile-and-address",
+      "status": "PASS"
+    },
+    {
+      "name": "late-login-error-after-navigation",
+      "status": "PASS"
+    },
+    {
+      "name": "checkout-address",
+      "status": "PASS"
+    },
+    {
+      "name": "purchase-review",
+      "status": "PASS"
+    },
+    {
+      "name": "buyer-counter",
+      "status": "PASS"
+    },
+    {
+      "name": "search-price-validation",
+      "status": "PASS"
+    },
+    {
+      "name": "promotion-rejection",
+      "status": "PASS"
+    },
+    {
+      "name": "vendor-tracking",
+      "status": "PASS"
+    },
+    {
+      "name": "vendor-counter-and-rules",
+      "status": "PASS"
+    },
+    {
+      "name": "native-registration",
+      "status": "PASS"
+    },
+    {
+      "name": "native-offer-dialog-top-layer",
+      "status": "PASS"
+    },
+    {
+      "name": "notification-inbox-layout-preserved",
+      "status": "PASS"
+    },
+    {
+      "name": "vendor-stock-and-image-validation",
+      "status": "PASS"
+    },
+    {
+      "name": "vendor-registration-rejection",
+      "status": "PASS"
+    }
+  ]
+}

@@ -42,7 +42,8 @@ public sealed class PostgresVendorCatalogReader(NpgsqlDataSource dataSource) : I
                        WHERE v.product_id = p.id AND v.is_default AND v.status = 'active'
                          AND l.status IN ('draft', 'active')
                          AND l.price IS NOT NULL AND l.currency IS NOT NULL
-                         AND l.availability <> 'unknown')
+                         AND l.availability <> 'unknown'),
+               catalog.product_has_required_attributes(p.id)
         FROM catalog.products p
         """;
 
@@ -71,7 +72,7 @@ public sealed class PostgresVendorCatalogReader(NpgsqlDataSource dataSource) : I
     }
 
     public async Task<VendorProductDetails?> GetProductDetailsAsync(
-        Guid userId, Guid vendorId, Guid productId, CancellationToken cancellationToken)
+        Guid userId, Guid vendorId, Guid productId, CancellationToken cancellationToken, Guid? listingsAfter = null)
     {
         await using var connection = await dataSource.OpenConnectionAsync(cancellationToken);
         await using var transaction = await connection.BeginTransactionAsync(IsolationLevel.RepeatableRead, cancellationToken);
@@ -102,15 +103,17 @@ public sealed class PostgresVendorCatalogReader(NpgsqlDataSource dataSource) : I
 
         var listingSql = $"""
             SELECT p.id, p.name, l.id, l.status, l.price, l.currency,
-                   l.availability, i.on_hand_quantity, COALESCE(i.reserved_quantity, 0)
+                   l.availability, i.on_hand_quantity, COALESCE(i.reserved_quantity, 0),
+                   v.variant_code, v.color, v.size
             {ListingFrom} AND {ActiveMembership}
-              AND p.id = @product_id AND l.status <> 'archived'
+              AND p.id = @product_id AND l.status <> 'archived' AND l.id > @listings_after
             ORDER BY l.id LIMIT @limit
             """;
         await using var listingCommand = new NpgsqlCommand(listingSql, connection, transaction);
         listingCommand.Parameters.AddWithValue("user_id", userId);
         listingCommand.Parameters.AddWithValue("vendor_id", vendorId);
         listingCommand.Parameters.AddWithValue("product_id", productId);
+        listingCommand.Parameters.AddWithValue("listings_after", listingsAfter ?? Guid.Empty);
         listingCommand.Parameters.AddWithValue("limit", ProductListingLimit + 1);
         var listings = new List<ListingFact>();
         await using (var reader = await listingCommand.ExecuteReaderAsync(cancellationToken))
@@ -121,7 +124,10 @@ public sealed class PostgresVendorCatalogReader(NpgsqlDataSource dataSource) : I
                     reader.GetGuid(0), reader.GetString(1), reader.GetGuid(2), reader.GetString(3),
                     reader.IsDBNull(4) ? null : reader.GetDecimal(4),
                     reader.IsDBNull(5) ? null : reader.GetString(5), reader.GetString(6),
-                    reader.IsDBNull(7) ? null : reader.GetInt32(7), reader.GetInt32(8)));
+                    reader.IsDBNull(7) ? null : reader.GetInt32(7), reader.GetInt32(8),
+                    reader.IsDBNull(9) ? null : reader.GetString(9),
+                    reader.IsDBNull(10) ? null : reader.GetString(10),
+                    reader.IsDBNull(11) ? null : reader.GetString(11)));
             }
         }
 
@@ -233,7 +239,8 @@ public sealed class PostgresVendorCatalogReader(NpgsqlDataSource dataSource) : I
 
         var pageSql = $"""
             SELECT p.id, p.name, l.id, l.status, l.price, l.currency,
-                   l.availability, i.on_hand_quantity, COALESCE(i.reserved_quantity, 0)
+                   l.availability, i.on_hand_quantity, COALESCE(i.reserved_quantity, 0),
+                   v.variant_code, v.color, v.size
             {ListingFrom} AND {ActiveMembership} {condition}
             ORDER BY p.name, l.id
             LIMIT @limit
@@ -251,7 +258,10 @@ public sealed class PostgresVendorCatalogReader(NpgsqlDataSource dataSource) : I
                     reader.GetGuid(0), reader.GetString(1), reader.GetGuid(2), reader.GetString(3),
                     reader.IsDBNull(4) ? null : reader.GetDecimal(4),
                     reader.IsDBNull(5) ? null : reader.GetString(5), reader.GetString(6),
-                    reader.IsDBNull(7) ? null : reader.GetInt32(7), reader.GetInt32(8)));
+                    reader.IsDBNull(7) ? null : reader.GetInt32(7), reader.GetInt32(8),
+                    reader.IsDBNull(9) ? null : reader.GetString(9),
+                    reader.IsDBNull(10) ? null : reader.GetString(10),
+                    reader.IsDBNull(11) ? null : reader.GetString(11)));
             }
         }
 
@@ -278,7 +288,8 @@ public sealed class PostgresVendorCatalogReader(NpgsqlDataSource dataSource) : I
 
     private static PublicationFacts ReadPublicationFacts(NpgsqlDataReader reader) =>
         new(reader.GetGuid(0), reader.GetString(1), reader.GetString(2),
-            reader.GetBoolean(3), reader.GetBoolean(4), reader.GetBoolean(5), reader.GetBoolean(6));
+            reader.GetBoolean(3), reader.GetBoolean(4), reader.GetBoolean(5),
+            reader.GetBoolean(6), reader.GetBoolean(7));
 
     private static void AddParameters(NpgsqlCommand command, Guid userId, Guid vendorId, Guid? productId, int threshold)
     {

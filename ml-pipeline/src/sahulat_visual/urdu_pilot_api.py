@@ -4,22 +4,25 @@ from pathlib import Path
 from typing import Any
 
 from .dataset import resolve_image
-from .errors import VisualError
+from .errors import InvalidImageError, VisualError
 from .urdu_retrieval_pilot_v1 import (
     PILOT_VERSION,
     create_encoder,
     load_authority,
     load_index,
     repository_root,
+    search_image_with_loaded_encoder,
+    search_text_with_loaded_encoder,
     search_with_loaded_encoder,
 )
 
 
 def create_app(root: Path | None = None, model_name: str = "fashionclip") -> Any:
     try:
-        from fastapi import FastAPI, HTTPException
+        from fastapi import FastAPI, HTTPException, Request
         from fastapi.responses import FileResponse, HTMLResponse
         from pydantic import BaseModel, ConfigDict, Field
+        from starlette.concurrency import run_in_threadpool
     except ImportError as exc:
         raise RuntimeError("Install the optional API dependencies to run the local demo") from exc
 
@@ -30,6 +33,9 @@ def create_app(root: Path | None = None, model_name: str = "fashionclip") -> Any
     if encoder.identity != index.identity:
         raise RuntimeError("Local checkpoint/tokenizer identity differs from the pilot index")
     image_by_id = {row["image_id"]: row for row in authority.visual_retained}
+    product_by_id = {
+        row["ID"]: row for row in authority.rows if row["ID"] in authority.valid_product_ids
+    }
     app = FastAPI(
         title="Sahulat Urdu Fashion Retrieval Pilot",
         version="1.0.0",
@@ -41,6 +47,20 @@ def create_app(root: Path | None = None, model_name: str = "fashionclip") -> Any
         model_config = ConfigDict(extra="forbid")
         urdu_query: str = Field(min_length=1, max_length=500)
         english_query: str | None = Field(default=None, max_length=500)
+
+    class TextSearchRequest(BaseModel):
+        model_config = ConfigDict(extra="forbid")
+        query: str = Field(min_length=1, max_length=500)
+
+    def with_image_urls(payload: dict[str, Any]) -> dict[str, Any]:
+        for result in payload["top_5"]:
+            result.pop("image_path", None)
+            result["image_url"] = f"/api/images/{result['matched_image_id']}"
+            product = product_by_id.get(result["product_id"])
+            result["product_name"] = (
+                str(product["Product Name"]).strip() if product else result["product_id"]
+            )
+        return payload
 
     @app.get("/", response_class=HTMLResponse)
     def home() -> str:
@@ -65,9 +85,42 @@ def create_app(root: Path | None = None, model_name: str = "fashionclip") -> Any
             )
         except (VisualError, RuntimeError, ValueError) as exc:
             raise HTTPException(status_code=503, detail=str(exc)) from exc
-        for result in payload["top_5"]:
-            result["image_url"] = f"/api/images/{result['matched_image_id']}"
-        return payload
+        return with_image_urls(payload)
+
+    @app.post("/api/search/text")
+    def api_search_text(request: TextSearchRequest) -> dict[str, Any]:
+        try:
+            payload = search_text_with_loaded_encoder(
+                model_name, encoder, index, request.query
+            )
+        except (VisualError, RuntimeError, ValueError) as exc:
+            raise HTTPException(status_code=503, detail="Pilot search is unavailable") from exc
+        return with_image_urls(payload)
+
+    @app.post("/api/search/image")
+    async def api_search_image(request: Request) -> dict[str, Any]:
+        if request.headers.get("content-type") not in ("image/jpeg", "image/png", "image/webp"):
+            raise HTTPException(status_code=415, detail="Use JPEG, PNG, or WebP")
+        max_bytes = 20 * 1024 * 1024
+        declared = request.headers.get("content-length")
+        if declared is not None and (not declared.isdecimal() or int(declared) > max_bytes):
+            raise HTTPException(status_code=413, detail="Image exceeds the 20 MB limit")
+        content = bytearray()
+        async for chunk in request.stream():
+            content.extend(chunk)
+            if len(content) > max_bytes:
+                raise HTTPException(status_code=413, detail="Image exceeds the 20 MB limit")
+        if not content:
+            raise HTTPException(status_code=400, detail="Choose an image")
+        try:
+            payload = await run_in_threadpool(
+                search_image_with_loaded_encoder, model_name, encoder, index, bytes(content)
+            )
+        except InvalidImageError as exc:
+            raise HTTPException(status_code=400, detail="Invalid image") from exc
+        except (VisualError, RuntimeError, ValueError) as exc:
+            raise HTTPException(status_code=503, detail="Pilot search is unavailable") from exc
+        return with_image_urls(payload)
 
     @app.get("/api/images/{image_id:path}")
     def api_image(image_id: str) -> Any:

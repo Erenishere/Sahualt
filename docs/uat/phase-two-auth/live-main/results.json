@@ -1,0 +1,112 @@
+{
+  "web": "http://localhost:3000",
+  "api": "http://localhost:5272",
+  "passwordResetTokenSource": "Scoped QA token issued through the real database function; external email delivery is not exercised",
+  "externalEmailSent": false,
+  "visibleBrowser": true,
+  "directHttp": true,
+  "mockedSuccessResponses": false,
+  "oneOrderResponseIntentionallyDropped": true,
+  "dataset": "Two temporary labelled catalog fixtures in the local development database; no existing inventory modified",
+  "cleanup": true,
+  "passed": 24,
+  "failed": 0,
+  "results": [
+    {
+      "name": "fresh-preview-health-catalog-and-cart-contract",
+      "status": "PASS"
+    },
+    {
+      "name": "temporary-customers-and-two-scoped-vendors-ready",
+      "status": "PASS"
+    },
+    {
+      "name": "guest-pdp-add-then-signin-merges-without-doubling",
+      "status": "PASS"
+    },
+    {
+      "name": "two-vendors-live-quantity-and-invalid-promo-field-error",
+      "status": "PASS"
+    },
+    {
+      "name": "save-for-later-direct-link-reload-and-variant-return",
+      "status": "PASS"
+    },
+    {
+      "name": "cart-survives-visible-signout-and-signin",
+      "status": "PASS"
+    },
+    {
+      "name": "another-customer-cannot-read-or-remove-owned-lines",
+      "status": "PASS"
+    },
+    {
+      "name": "paused-store-line-retained-and-cannot-checkout",
+      "status": "PASS"
+    },
+    {
+      "name": "real-order-lost-response-retry-replays-identical-key",
+      "status": "PASS"
+    },
+    {
+      "name": "successful-store-consumed-and-failed-store-remains",
+      "status": "PASS"
+    },
+    {
+      "name": "stale-quote-rejected-with-no-additional-order",
+      "status": "PASS"
+    },
+    {
+      "name": "second-vendor-order-uses-server-total-and-empty-cart",
+      "status": "PASS"
+    },
+    {
+      "name": "direct-mobile-cart-and-checkout-routes-have-no-runtime-errors",
+      "status": "PASS"
+    },
+    {
+      "name": "real-private-profile-save-reload-and-canonical-account",
+      "status": "PASS"
+    },
+    {
+      "name": "real-address-validation-create-and-owned-versioned-edit",
+      "status": "PASS"
+    },
+    {
+      "name": "real-default-address-removal-preserves-order-snapshots",
+      "status": "PASS"
+    },
+    {
+      "name": "real-private-store-bookmark-persists-and-unfollows",
+      "status": "PASS"
+    },
+    {
+      "name": "real-recovery-capability-controls-account-action",
+      "status": "PASS"
+    },
+    {
+      "name": "real-outbox-worker-delivery-deduplication-and-ownership",
+      "status": "PASS"
+    },
+    {
+      "name": "real-inbox-mark-read-unread-and-supported-preferences",
+      "status": "PASS"
+    },
+    {
+      "name": "real-preference-suppression-does-not-hide-other-recipient",
+      "status": "PASS"
+    },
+    {
+      "name": "real-login-errors-visibility-and-safe-return",
+      "status": "PASS"
+    },
+    {
+      "name": "real-reset-link-single-use-and-prior-session-revocation",
+      "status": "PASS"
+    },
+    {
+      "name": "real-signin-with-new-password-and-recovery-capability",
+      "status": "PASS"
+    }
+  ]
+}

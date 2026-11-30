@@ -47,10 +47,19 @@
             "type": "string"
           },
           "language": {
+            "enum": [
+              "en",
+              "ur",
+              "sd"
+            ],
             "title": "Language",
             "type": "string"
           },
           "model": {
+            "enum": [
+              "whisper-large-v3",
+              "canopy-m"
+            ],
             "title": "Model",
             "type": "string"
           },
@@ -97,7 +106,8 @@
             "schema": {
               "enum": [
                 "en",
-                "ur"
+                "ur",
+                "sd"
               ],
               "type": "string"
             }

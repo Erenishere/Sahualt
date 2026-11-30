@@ -43,6 +43,7 @@ public sealed class PostgresProductPublisher(CatalogWriterDataSource writer) : I
                         AND l.price IS NOT NULL AND l.currency IS NOT NULL
                         AND l.availability <> 'unknown'
                   )
+                  AND catalog.product_has_required_attributes(p.id)
                 RETURNING p.id
             ), activated AS (
                 UPDATE catalog.listings l

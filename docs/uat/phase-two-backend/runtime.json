@@ -1,0 +1,40 @@
+﻿{
+    "verifiedAtUtc":  "2026-11-13T14:04:24.8679864Z",
+    "container":  "sahulat-api-5272",
+    "containerId":  "f36dddef5a545cc44baa2dd74962f593dce38c361ba99b2157d48ad4b2eda68f",
+    "imageId":  "sha256:a9aa3855eace9a56d63e0fdd09ceb451a520cd059362be37e203a7ef1e89807d",
+    "state":  "running",
+    "nonRootUser":  "1654",
+    "readOnlyRoot":  true,
+    "restartPolicy":  "unless-stopped",
+    "bindings":  [
+                     {
+                         "HostIp":  "127.0.0.1",
+                         "HostPort":  "5272"
+                     },
+                     {
+                         "HostIp":  "::1",
+                         "HostPort":  "5272"
+                     }
+                 ],
+    "liveness":  "live",
+    "readiness":  "ready",
+    "totalCount":  7,
+    "appliedSort":  "price_asc",
+    "apiErrorLogLines":  0,
+    "optionalKerberosStartupWarnings":  1,
+    "gssDisableAppliedToMain":  false,
+    "gssDisableVerifiedOnPreview":  true,
+    "windowsPolicyChanged":  false,
+    "sourceDatabaseMigrationsApplied":  false,
+    "temporaryBrowserAccountsRemaining":  0,
+    "configuredRuntimeRoles":  6,
+    "runtimeRoleAttributesRestricted":  true,
+    "backendPreviewRemoved":  true,
+    "unusedCandidateRemoved":  true,
+    "mainFrontendFeatureFlags":  {
+                                     "experimentalPashto":  false,
+                                     "liveFashionClip":  false
+                                 },
+    "blockedMaintenance":  "Automatic approval review rejected both combined and reversible follow-up runtime restart commands: blocked by policy. Verified main remains running with the original optional Kerberos startup warning."
+}

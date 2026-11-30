@@ -1,3 +1,10 @@
+export type CatalogCategory = {
+  categoryId: string;
+  parentId: string | null;
+  name: string;
+  slug: string;
+};
+
 export type PublicProductSummary = {
   productId: string;
   name: string;
@@ -11,11 +18,31 @@ export type PublicProductSummary = {
   availableStock: number | null;
   allowsOffers: boolean;
   primaryImageId: string | null;
+  matchedListingId?: string | null;
+  matchedVariantId?: string | null;
+  matchedColor?: string | null;
+  matchedSize?: string | null;
 };
 
+export type CatalogSort = "relevance" | "price_asc" | "price_desc" | "newest";
+
 export type PublicProductPage = {
+  searchId?: string | null;
   items: PublicProductSummary[];
   nextAfter: string | null;
+  totalCount?: number | null;
+  appliedSort?: CatalogSort | null;
+};
+
+export type FashionClipCatalogPage = {
+  searchId?: string | null;
+  transcript?: string | null;
+  modalities?: string[];
+  language?: string;
+  model: "fashionclip";
+  embeddingVersion: string;
+  query: string | null;
+  results: { product: PublicProductSummary; matchedImageId: string; similarity: number }[];
 };
 
 export type PublicListing = {
@@ -43,12 +70,21 @@ export type PublicProductDetails = {
   category: string | null;
   primaryImageId: string | null;
   listings: PublicListing[];
+  images?: { imageId: string }[] | null;
+  specifications?: PublicProductSpecification[] | null;
+};
+
+export type PublicProductSpecification = {
+  key: string;
+  name: string;
+  value: string;
+  variantId: string | null;
 };
 
 export type AuthSession = {
   userId: string;
   roles: string[];
-  vendors: { vendorId: string; role: string }[];
+  vendors: { vendorId: string; displayName?: string; role: string }[];
 };
 
 export type AccountProfile = {
@@ -57,6 +93,7 @@ export type AccountProfile = {
   displayName: string;
   phone: string | null;
   addresses: CustomerAddress[];
+  emailVerifiedAt?: string | null;
 };
 
 export type CustomerAddress = {
@@ -70,7 +107,11 @@ export type CustomerAddress = {
   province: string | null;
   postalCode: string | null;
   isDefault: boolean;
+  updatedAt?: string | null;
 };
+
+export type OfferEvent = { eventId: string; actor: "buyer" | "vendor" | "system"; action: string; previousStatus: string | null; status: string; amount: number; roundNo: number; occurredAt: string; source: "live" | "snapshot" };
+export type VendorOfferRules = { ruleId: string | null; version: number; floorPrice: number | null; autoAcceptPrice: number | null; currency: string; validFrom: string | null; maxRounds: number };
 
 export type OfferRecord = {
   offerId: string;
@@ -89,6 +130,11 @@ export type OfferRecord = {
   expiresAt: string;
   createdAt: string;
   updatedAt: string;
+  roundNo?: number;
+  maxRounds?: number;
+  ruleId?: string | null;
+  ruleVersion?: number | null;
+  events?: OfferEvent[];
 };
 
 export type OrderItemRecord = {
@@ -134,6 +180,10 @@ export type OrderRecord = {
   placedAt: string;
   updatedAt: string;
   items: OrderItemRecord[];
+  events?: { eventId: string; status: string; occurredAt: string; source: "live" | "audit" | "snapshot" }[] | null;
+  shipment?: { courier: string; trackingNumber: string; updatedAt: string } | null;
+  reviews?: { reviewId: string; productId: string; rating: number; body: string; createdAt: string }[] | null;
+  codCollectedAt?: string | null;
 };
 
 export type CheckoutDraft = {
@@ -146,4 +196,13 @@ export type CheckoutDraft = {
   quantity: number;
   imageUrl?: string;
   acceptedOfferId?: string;
+  variantId?: string;
+  variantLabel?: string;
+  maxStock?: number;
 };
+
+export type FollowedStore = { vendorId: string; displayName: string; slug: string; available: boolean; followedAt: string };
+export type AccountNotification = { notificationId: string; type: string; title: string; body: string; targetPath: string; occurredAt: string; readAt: string | null };
+export type NotificationPage = { items: AccountNotification[]; nextCursor: string | null; unreadCount: number };
+export type NotificationPreference = { eventType: string; channel: "in_app"; enabled: boolean };
+export type NotificationPreferences = { preferences: NotificationPreference[]; channels: string[] };

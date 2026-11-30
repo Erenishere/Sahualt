@@ -7,175 +7,9 @@ using SahulatAI.Application.Features.Marketplace;
 
 namespace SahulatAI.Infrastructure.Persistence;
 
-public sealed class PostgresCommerceStore(CommerceDataSource commerce) : ICommerceStore
+public sealed partial class PostgresCommerceStore(CommerceDataSource commerce) : ICommerceStore
 {
-    private const string OfferProjection = """
-        o.id, o.public_offer_number, o.listing_id, p.id, p.name, v.id, v.display_name,
-        o.listed_price, o.offered_price, o.counter_price, o.currency, o.status,
-        o.customer_message, o.expires_at, o.created_at, o.updated_at
-        """;
-
-    public Task<IReadOnlyList<OfferRecord>> GetCustomerOffersAsync(Guid userId, string? status,
-        int limit, CancellationToken cancellationToken) => ReadOffersAsync(
-            """
-            WHERE o.customer_user_id = @user_id
-              AND EXISTS (SELECT 1 FROM iam.users u WHERE u.id = @user_id AND u.status = 'active')
-              AND (CAST(@status AS text) IS NULL OR o.status = @status)
-            """, userId, null, status, limit, cancellationToken);
-
-    public async Task<OfferRecord?> GetCustomerOfferAsync(Guid userId, Guid offerId,
-        CancellationToken cancellationToken)
-    {
-        var offers = await ReadOffersAsync(
-            """
-            WHERE o.customer_user_id = @user_id AND o.id = @offer_id
-              AND EXISTS (SELECT 1 FROM iam.users u WHERE u.id = @user_id AND u.status = 'active')
-            """, userId, null, null, 1, cancellationToken, offerId);
-        return offers.SingleOrDefault();
-    }
-
-    public async Task<OfferRecord?> CreateOfferAsync(Guid userId, CreateOffer request,
-        CancellationToken cancellationToken)
-    {
-        await ExpireOffersAsync(userId, null, request.ListingId, cancellationToken);
-        const string sql = """
-            INSERT INTO commerce.offers (
-                customer_user_id, vendor_id, listing_id, currency, listed_price,
-                offered_price, customer_message, expires_at
-            )
-            SELECT @user_id, p.vendor_id, l.id, l.currency, l.price,
-                   @offered_price, @message, now() + interval '7 days'
-            FROM catalog.listings l
-            JOIN catalog.product_variants pv ON pv.id = l.variant_id
-            JOIN catalog.products p ON p.id = pv.product_id
-            JOIN catalog.vendors v ON v.id = p.vendor_id
-            JOIN inventory.inventory_balances b ON b.listing_id = l.id
-            WHERE l.id = @listing_id AND l.status = 'active' AND l.availability = 'in_stock'
-              AND l.price IS NOT NULL AND @offered_price > 0 AND @offered_price < l.price
-              AND l.allow_customer_offers AND v.allow_customer_offers
-              AND pv.status = 'active' AND p.status = 'published' AND v.status = 'active'
-              AND b.on_hand_quantity IS NOT NULL AND b.on_hand_quantity > b.reserved_quantity
-              AND EXISTS (
-                  SELECT 1 FROM iam.users u JOIN iam.user_roles r ON r.user_id = u.id
-                  WHERE u.id = @user_id AND u.status = 'active'
-                    AND r.role = 'customer' AND r.status = 'active'
-              )
-            RETURNING id
-            """;
-        await using var command = commerce.DataSource.CreateCommand(sql);
-        command.Parameters.AddWithValue("user_id", userId);
-        command.Parameters.AddWithValue("listing_id", request.ListingId);
-        command.Parameters.AddWithValue("offered_price", request.OfferedPrice);
-        command.Parameters.Add("message", NpgsqlDbType.Text).Value = (object?)request.Message ?? DBNull.Value;
-        Guid? offerId;
-        try { offerId = await command.ExecuteScalarAsync(cancellationToken) as Guid?; }
-        catch (PostgresException error) when (error.SqlState == PostgresErrorCodes.UniqueViolation)
-        {
-            return null;
-        }
-        return offerId is Guid id ? await GetCustomerOfferAsync(userId, id, cancellationToken) : null;
-    }
-
-    public async Task<CommerceWriteResult> WithdrawOfferAsync(Guid userId, Guid offerId,
-        CancellationToken cancellationToken)
-    {
-        await ExpireOffersAsync(userId, null, null, cancellationToken);
-        const string sql = """
-            UPDATE commerce.offers o SET status = 'withdrawn', updated_at = now()
-            WHERE o.id = @offer_id AND o.customer_user_id = @user_id
-              AND o.status IN ('pending', 'countered')
-              AND EXISTS (SELECT 1 FROM iam.users u WHERE u.id = @user_id AND u.status = 'active')
-            RETURNING o.id
-            """;
-        await using var command = commerce.DataSource.CreateCommand(sql);
-        command.Parameters.AddWithValue("user_id", userId);
-        command.Parameters.AddWithValue("offer_id", offerId);
-        if (await command.ExecuteScalarAsync(cancellationToken) is Guid) return CommerceWriteResult.Updated;
-        return await CustomerOfferExistsAsync(userId, offerId, cancellationToken)
-            ? CommerceWriteResult.InvalidTransition : CommerceWriteResult.NotFound;
-    }
-
-    public async Task<CommerceWriteResult> AcceptCounterOfferAsync(Guid userId, Guid offerId,
-        CancellationToken cancellationToken)
-    {
-        await ExpireOffersAsync(userId, null, null, cancellationToken);
-        const string sql = """
-            UPDATE commerce.offers o SET status = 'accepted', accepted_at = now(), updated_at = now()
-            WHERE o.id = @offer_id AND o.customer_user_id = @user_id
-              AND o.status = 'countered' AND o.counter_price IS NOT NULL AND o.expires_at > now()
-              AND EXISTS (SELECT 1 FROM iam.users u JOIN iam.user_roles r ON r.user_id = u.id
-                          WHERE u.id = @user_id AND u.status = 'active'
-                            AND r.role = 'customer' AND r.status = 'active')
-            RETURNING o.id
-            """;
-        await using var command = commerce.DataSource.CreateCommand(sql);
-        command.Parameters.AddWithValue("user_id", userId);
-        command.Parameters.AddWithValue("offer_id", offerId);
-        if (await command.ExecuteScalarAsync(cancellationToken) is Guid) return CommerceWriteResult.Updated;
-        return await CustomerOfferExistsAsync(userId, offerId, cancellationToken)
-            ? CommerceWriteResult.InvalidTransition : CommerceWriteResult.NotFound;
-    }
-
-    public Task<IReadOnlyList<OfferRecord>> GetVendorOffersAsync(Guid userId, Guid vendorId,
-        string? status, int limit, CancellationToken cancellationToken) => ReadOffersAsync(
-            """
-            WHERE o.vendor_id = @vendor_id
-              AND EXISTS (
-                  SELECT 1 FROM iam.users u
-                  JOIN iam.vendor_memberships m ON m.user_id = u.id
-                  JOIN catalog.vendors av ON av.id = m.vendor_id
-                  WHERE u.id = @user_id AND u.status = 'active' AND m.vendor_id = @vendor_id
-                    AND m.status = 'active' AND av.status = 'active'
-              )
-              AND (CAST(@status AS text) IS NULL OR o.status = @status)
-            """, userId, vendorId, status, limit, cancellationToken);
-
-    public async Task<CommerceWriteResult> DecideOfferAsync(Guid userId, Guid vendorId,
-        Guid offerId, VendorOfferDecision decision, CancellationToken cancellationToken)
-    {
-        await ExpireOffersAsync(null, vendorId, null, cancellationToken);
-        var (status, setCounter, accepted) = decision.Action switch
-        {
-            "accept" => ("accepted", false, true),
-            "counter" => ("countered", true, false),
-            "reject" => ("rejected", false, false),
-            _ => ("", false, false)
-        };
-        if (status.Length == 0) return CommerceWriteResult.InvalidTransition;
-        const string sql = """
-            UPDATE commerce.offers o SET
-                status = @status,
-                counter_price = CASE WHEN @set_counter THEN @counter_price ELSE counter_price END,
-                accepted_at = CASE WHEN @accepted THEN now() ELSE accepted_at END,
-                updated_at = now()
-            WHERE o.id = @offer_id AND o.vendor_id = @vendor_id
-              AND ((@status IN ('accepted', 'countered') AND o.status = 'pending')
-                   OR (@status = 'rejected' AND o.status IN ('pending', 'countered')))
-              AND o.expires_at > now()
-              AND (NOT @set_counter OR (@counter_price > o.offered_price AND @counter_price <= o.listed_price))
-              AND EXISTS (
-                  SELECT 1 FROM iam.users u
-                  JOIN iam.vendor_memberships m ON m.user_id = u.id
-                  JOIN catalog.vendors v ON v.id = m.vendor_id
-                  WHERE u.id = @user_id AND u.status = 'active' AND m.vendor_id = @vendor_id
-                    AND m.status = 'active' AND m.role IN ('owner', 'manager', 'staff')
-                    AND v.status = 'active'
-              )
-            RETURNING o.id
-            """;
-        await using var command = commerce.DataSource.CreateCommand(sql);
-        command.Parameters.AddWithValue("user_id", userId);
-        command.Parameters.AddWithValue("vendor_id", vendorId);
-        command.Parameters.AddWithValue("offer_id", offerId);
-        command.Parameters.AddWithValue("status", status);
-        command.Parameters.AddWithValue("set_counter", setCounter);
-        command.Parameters.AddWithValue("accepted", accepted);
-        command.Parameters.Add("counter_price", NpgsqlDbType.Numeric).Value =
-            (object?)decision.CounterPrice ?? DBNull.Value;
-        if (await command.ExecuteScalarAsync(cancellationToken) is Guid) return CommerceWriteResult.Updated;
-        return CommerceWriteResult.InvalidTransition;
-    }
-
+    private NpgsqlDataSource OrderDataSource => commerce.DataSource;
     public async Task<OrderRecord?> PlaceOrderAsync(Guid userId, PlaceOrder request,
         CancellationToken cancellationToken)
     {
@@ -236,7 +70,7 @@ public sealed class PostgresCommerceStore(CommerceDataSource commerce) : ICommer
                     AND r.role = 'customer' AND r.status = 'active'
               )
             ORDER BY l.id
-            FOR UPDATE OF l, b
+            FOR UPDATE OF b
             """;
         await using var listingsCommand = new NpgsqlCommand(listingsSql, connection, transaction);
         listingsCommand.Parameters.AddWithValue("listing_ids", listingIds);
@@ -274,6 +108,7 @@ public sealed class PostgresCommerceStore(CommerceDataSource commerce) : ICommer
             await using var reader = await offer.ExecuteReaderAsync(cancellationToken);
             if (!await reader.ReadAsync(cancellationToken) || !quantities.ContainsKey(reader.GetGuid(0)))
             {
+                await reader.DisposeAsync();
                 await transaction.RollbackAsync(cancellationToken);
                 return null;
             }
@@ -287,6 +122,36 @@ public sealed class PostgresCommerceStore(CommerceDataSource commerce) : ICommer
         var subtotal = lines.Sum(x => x.Price * x.Quantity);
         var vendorId = lines[0].VendorId;
         var currency = lines[0].Currency;
+        var agreedDiscount = discount;
+        decimal deliveryTotal = 0;
+        await using (var ready = new NpgsqlCommand("SELECT to_regclass('commerce.vendor_delivery_policies') IS NOT NULL", connection, transaction))
+        {
+            if (await ready.ExecuteScalarAsync(cancellationToken) is true)
+            {
+                var pricing = await PostgresCheckoutPricing.ComputeAsync(connection, transaction, userId, vendorId, currency,
+                    lines.Select(line => new PricingLine(line.ListingId, line.Price, line.Quantity)).ToArray(),
+                    request.AcceptedOfferId, agreedDiscount, request.PromotionCode, cancellationToken);
+                if (request.ExpectedQuote is not null && !CryptographicOperations.FixedTimeEquals(
+                        System.Text.Encoding.UTF8.GetBytes(pricing.Fingerprint), System.Text.Encoding.UTF8.GetBytes(request.ExpectedQuote)))
+                    throw new QuoteChangedException();
+                discount = pricing.DiscountTotal;
+                deliveryTotal = pricing.DeliveryTotal;
+            }
+            else if (request.ExpectedQuote is not null || request.PromotionCode is not null) throw new CommerceUnavailableException();
+        }
+        var discounts = new Dictionary<Guid, decimal>();
+        var remainingPromotion = discount - agreedDiscount;
+        var remainingBase = subtotal - agreedDiscount;
+        foreach (var line in lines)
+        {
+            var negotiated = line.ListingId == discountedListingId ? agreedDiscount : 0;
+            var lineBase = line.Price * line.Quantity - negotiated;
+            var allocated = remainingBase == 0 ? 0 : remainingBase == lineBase ? remainingPromotion
+                : Math.Min(lineBase, CartRules.Money(remainingPromotion * lineBase / remainingBase));
+            discounts[line.ListingId] = negotiated + allocated;
+            remainingPromotion -= allocated;
+            remainingBase -= lineBase;
+        }
         const string orderSql = """
             INSERT INTO commerce.orders (
                 customer_user_id, vendor_id, accepted_offer_id, idempotency_key, idempotency_fingerprint, status,
@@ -296,7 +161,7 @@ public sealed class PostgresCommerceStore(CommerceDataSource commerce) : ICommer
             ) VALUES (
                 @user_id, @vendor_id, @offer_id, @idempotency_key, @idempotency_fingerprint, 'placed',
                 'cash_on_delivery', 'cod_due', @currency, @subtotal, @discount,
-                0, @total, @name, @phone, @line1, @line2, @city, @province, @postal_code
+                @delivery_total, @total, @name, @phone, @line1, @line2, @city, @province, @postal_code
             ) RETURNING id
             """;
         await using var order = new NpgsqlCommand(orderSql, connection, transaction);
@@ -308,14 +173,15 @@ public sealed class PostgresCommerceStore(CommerceDataSource commerce) : ICommer
         order.Parameters.AddWithValue("currency", currency);
         order.Parameters.AddWithValue("subtotal", subtotal);
         order.Parameters.AddWithValue("discount", discount);
-        order.Parameters.AddWithValue("total", subtotal - discount);
+        order.Parameters.AddWithValue("delivery_total", deliveryTotal);
+        order.Parameters.AddWithValue("total", subtotal - discount + deliveryTotal);
         AddDelivery(order, request.Delivery);
         var orderId = (Guid)(await order.ExecuteScalarAsync(cancellationToken)
             ?? throw new InvalidOperationException("Order insert did not return an identifier."));
 
         foreach (var line in lines)
         {
-            var lineDiscount = line.ListingId == discountedListingId ? discount : 0;
+            var lineDiscount = discounts[line.ListingId];
 
             const string itemSql = """
                 INSERT INTO commerce.order_items (
@@ -372,16 +238,17 @@ public sealed class PostgresCommerceStore(CommerceDataSource commerce) : ICommer
     }
 
     public async Task<IReadOnlyList<OrderRecord>> GetCustomerOrdersAsync(Guid userId, string? status,
-        int limit, CancellationToken cancellationToken)
+        int limit, CancellationToken cancellationToken, Guid? before = null)
     {
         return await ReadOrderListAsync(
             """
             o.customer_user_id = @user_id AND (CAST(@status AS text) IS NULL OR o.status = @status)
+            AND (@before IS NULL OR (o.placed_at,o.id)<(SELECT b.placed_at,b.id FROM commerce.orders b WHERE b.id=@before AND b.customer_user_id=@user_id))
             AND EXISTS (SELECT 1 FROM iam.users u JOIN iam.user_roles r ON r.user_id = u.id
                         WHERE u.id = @user_id AND u.status = 'active'
                           AND r.role = 'customer' AND r.status = 'active')
             """,
-            userId, null, status, limit, cancellationToken);
+            userId, null, status, limit, cancellationToken, before);
     }
 
     public Task<OrderRecord?> GetCustomerOrderAsync(Guid userId, Guid orderId,
@@ -548,67 +415,8 @@ public sealed class PostgresCommerceStore(CommerceDataSource commerce) : ICommer
             offersReceived, offersAccepted, offersConverted, products);
     }
 
-    private async Task<IReadOnlyList<OfferRecord>> ReadOffersAsync(string where, Guid userId,
-        Guid? vendorId, string? status, int limit, CancellationToken cancellationToken, Guid? offerId = null)
-    {
-        await ExpireOffersAsync(vendorId is null ? userId : null, vendorId, null, cancellationToken);
-        var sql = $"""
-            SELECT {OfferProjection}
-            FROM commerce.offers o
-            JOIN catalog.listings l ON l.id = o.listing_id
-            JOIN catalog.product_variants pv ON pv.id = l.variant_id
-            JOIN catalog.products p ON p.id = pv.product_id
-            JOIN catalog.vendors v ON v.id = o.vendor_id
-            {where}
-            ORDER BY o.created_at DESC, o.id DESC LIMIT @limit
-            """;
-        await using var command = commerce.DataSource.CreateCommand(sql);
-        command.Parameters.AddWithValue("user_id", userId);
-        if (vendorId is Guid vendor) command.Parameters.AddWithValue("vendor_id", vendor);
-        if (offerId is Guid offer) command.Parameters.AddWithValue("offer_id", offer);
-        command.Parameters.Add("status", NpgsqlDbType.Text).Value = (object?)status ?? DBNull.Value;
-        command.Parameters.AddWithValue("limit", limit);
-        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
-        var result = new List<OfferRecord>();
-        while (await reader.ReadAsync(cancellationToken)) result.Add(ReadOffer(reader));
-        return result;
-    }
-
-    private static OfferRecord ReadOffer(NpgsqlDataReader r) => new(
-        r.GetGuid(0), r.GetString(1), r.GetGuid(2), r.GetGuid(3), r.GetString(4),
-        r.GetGuid(5), r.GetString(6), r.GetDecimal(7), r.GetDecimal(8),
-        r.IsDBNull(9) ? null : r.GetDecimal(9), r.GetString(10), r.GetString(11),
-        r.IsDBNull(12) ? null : r.GetString(12), r.GetFieldValue<DateTimeOffset>(13),
-        r.GetFieldValue<DateTimeOffset>(14), r.GetFieldValue<DateTimeOffset>(15));
-
-    private async Task<bool> CustomerOfferExistsAsync(Guid userId, Guid offerId, CancellationToken cancellationToken)
-    {
-        const string sql = "SELECT EXISTS (SELECT 1 FROM commerce.offers WHERE id=@offer_id AND customer_user_id=@user_id)";
-        await using var command = commerce.DataSource.CreateCommand(sql);
-        command.Parameters.AddWithValue("user_id", userId);
-        command.Parameters.AddWithValue("offer_id", offerId);
-        return await command.ExecuteScalarAsync(cancellationToken) is true;
-    }
-
-    private async Task ExpireOffersAsync(Guid? customerId, Guid? vendorId, Guid? listingId,
-        CancellationToken cancellationToken)
-    {
-        const string sql = """
-            UPDATE commerce.offers SET status = 'expired', updated_at = now()
-            WHERE status IN ('pending', 'countered') AND expires_at <= now()
-              AND (CAST(@customer_id AS uuid) IS NULL OR customer_user_id = @customer_id)
-              AND (CAST(@vendor_id AS uuid) IS NULL OR vendor_id = @vendor_id)
-              AND (CAST(@listing_id AS uuid) IS NULL OR listing_id = @listing_id)
-            """;
-        await using var command = commerce.DataSource.CreateCommand(sql);
-        command.Parameters.Add("customer_id", NpgsqlDbType.Uuid).Value = (object?)customerId ?? DBNull.Value;
-        command.Parameters.Add("vendor_id", NpgsqlDbType.Uuid).Value = (object?)vendorId ?? DBNull.Value;
-        command.Parameters.Add("listing_id", NpgsqlDbType.Uuid).Value = (object?)listingId ?? DBNull.Value;
-        await command.ExecuteNonQueryAsync(cancellationToken);
-    }
-
     private async Task<IReadOnlyList<OrderRecord>> ReadOrderListAsync(string where, Guid userId,
-        Guid? vendorId, string? status, int limit, CancellationToken cancellationToken)
+        Guid? vendorId, string? status, int limit, CancellationToken cancellationToken, Guid? before = null)
     {
         var sql = $"SELECT o.id FROM commerce.orders o WHERE {where} ORDER BY o.placed_at DESC, o.id DESC LIMIT @limit";
         await using var connection = await commerce.DataSource.OpenConnectionAsync(cancellationToken);
@@ -616,6 +424,7 @@ public sealed class PostgresCommerceStore(CommerceDataSource commerce) : ICommer
         await using (var command = new NpgsqlCommand(sql, connection))
         {
             command.Parameters.AddWithValue("user_id", userId);
+            command.Parameters.Add("before", NpgsqlDbType.Uuid).Value = (object?)before ?? DBNull.Value;
             if (vendorId is Guid vendor) command.Parameters.AddWithValue("vendor_id", vendor);
             command.Parameters.Add("status", NpgsqlDbType.Text).Value = (object?)status ?? DBNull.Value;
             command.Parameters.AddWithValue("limit", limit);
@@ -625,8 +434,8 @@ public sealed class PostgresCommerceStore(CommerceDataSource commerce) : ICommer
         var orders = new List<OrderRecord>();
         foreach (var id in ids)
         {
-            var order = await ReadOrderAsync(connection, null, "o.id = @order_id", userId, vendorId,
-                id, null, cancellationToken);
+            var order = await ReadOrderAsync(connection, null, $"({where}) AND o.id = @order_id", userId, vendorId,
+                id, null, cancellationToken, status, vendorId is not null, before);
             if (order is not null) orders.Add(order);
         }
         return orders;
@@ -641,19 +450,30 @@ public sealed class PostgresCommerceStore(CommerceDataSource commerce) : ICommer
 
     private static async Task<OrderRecord?> ReadOrderAsync(NpgsqlConnection connection,
         NpgsqlTransaction? transaction, string where, Guid userId, Guid? vendorId, Guid? orderId,
-        Guid? idempotencyKey, CancellationToken cancellationToken)
+        Guid? idempotencyKey, CancellationToken cancellationToken, string? status = null, bool includeExperience = true, Guid? before = null)
     {
         var sql = $"""
             SELECT o.id, o.public_order_number, o.customer_user_id, o.vendor_id, v.display_name,
                    o.status, o.payment_method, o.payment_status, o.currency, o.subtotal,
-                   o.discount_total, o.delivery_total, o.total, o.delivery_name, o.delivery_phone,
-                   o.delivery_address_line1, o.delivery_address_line2, o.delivery_city,
-                   o.delivery_province, o.delivery_postal_code, o.placed_at, o.updated_at
+                   o.discount_total, o.delivery_total, o.total, o.delivery_name,
+                   CASE WHEN privacy.masked THEN '********' ELSE o.delivery_phone END,
+                   CASE WHEN privacy.masked THEN '' ELSE o.delivery_address_line1 END,
+                   CASE WHEN privacy.masked THEN NULL ELSE o.delivery_address_line2 END,
+                   o.delivery_city,
+                   CASE WHEN privacy.masked THEN NULL ELSE o.delivery_province END,
+                   CASE WHEN privacy.masked THEN NULL ELSE o.delivery_postal_code END,
+                   o.placed_at, o.updated_at
             FROM commerce.orders o JOIN catalog.vendors v ON v.id = o.vendor_id
+            CROSS JOIN LATERAL (
+                SELECT @vendor_view AND o.status NOT IN ('confirmed', 'processing', 'shipped', 'completed') AS masked
+            ) privacy
             WHERE {where}
             """;
         await using var command = new NpgsqlCommand(sql, connection, transaction);
         command.Parameters.AddWithValue("user_id", userId);
+        command.Parameters.AddWithValue("vendor_view", vendorId is not null);
+        command.Parameters.Add("before", NpgsqlDbType.Uuid).Value = (object?)before ?? DBNull.Value;
+        command.Parameters.Add("status", NpgsqlDbType.Text).Value = (object?)status ?? DBNull.Value;
         if (vendorId is Guid vendor) command.Parameters.AddWithValue("vendor_id", vendor);
         if (orderId is Guid id) command.Parameters.AddWithValue("order_id", id);
         if (idempotencyKey is Guid key) command.Parameters.AddWithValue("idempotency_key", key);
@@ -687,12 +507,14 @@ public sealed class PostgresCommerceStore(CommerceDataSource commerce) : ICommer
                 itemsReader.IsDBNull(6) ? null : itemsReader.GetString(6), itemsReader.GetDecimal(7),
                 itemsReader.GetString(8), itemsReader.GetInt32(9), itemsReader.GetDecimal(10),
                 itemsReader.GetDecimal(11)));
+        await itemsReader.DisposeAsync();
+        var experience = includeExperience ? await ReadOrderExperienceAsync(connection, transaction, header.OrderId, cancellationToken) : null;
         return new OrderRecord(header.OrderId, header.Number, header.CustomerId, header.VendorId,
             header.VendorName, header.Status, header.PaymentMethod, header.PaymentStatus, header.Currency,
             header.Subtotal, header.Discount, header.DeliveryTotal, header.Total,
             new DeliveryDetails(header.DeliveryName, header.DeliveryPhone, header.Line1, header.Line2,
                 header.City, header.Province, header.PostalCode),
-            header.PlacedAt, header.UpdatedAt, items);
+            header.PlacedAt, header.UpdatedAt, items, experience?.Events, experience?.Shipment, experience?.Reviews, experience?.CollectedAt);
     }
 
     private async Task<CommerceWriteResult> ChangeOrderStatusAsync(Guid userId, Guid? vendorId,
@@ -766,9 +588,7 @@ public sealed class PostgresCommerceStore(CommerceDataSource commerce) : ICommer
         const string updateSql = """
             UPDATE commerce.orders SET status = @status, updated_at = now(),
               cancelled_at = CASE WHEN @status = 'cancelled' THEN now() ELSE cancelled_at END,
-              completed_at = CASE WHEN @status = 'completed' THEN now() ELSE completed_at END,
-              payment_status = CASE WHEN @status = 'completed' AND payment_method = 'cash_on_delivery'
-                                    THEN 'paid' ELSE payment_status END
+              completed_at = CASE WHEN @status = 'completed' THEN now() ELSE completed_at END
             WHERE id = @order_id
             """;
         await using var update = new NpgsqlCommand(updateSql, connection, transaction);
@@ -828,6 +648,9 @@ public sealed class PostgresCommerceStore(CommerceDataSource commerce) : ICommer
             request.PaymentMethod,
             request.Delivery
         });
+        // Preserve fingerprints for existing clients when the new optional pricing fields are absent.
+        if (request.PromotionCode is not null || request.ExpectedQuote is not null)
+            canonical = JsonSerializer.SerializeToUtf8Bytes(new { checkout = Convert.ToHexString(canonical), request.PromotionCode, request.ExpectedQuote });
         return Convert.ToHexString(SHA256.HashData(canonical)).ToLowerInvariant();
     }
 
@@ -843,16 +666,23 @@ public sealed class PostgresCommerceStore(CommerceDataSource commerce) : ICommer
 
 public sealed class UnavailableCommerceStore : ICommerceStore
 {
+    public Task<Guid?> FindReviewableOrderAsync(Guid userId, Guid productId, CancellationToken token) => Throw<Guid?>();
+    public Task<CommerceWriteResult> CounterOfferAsync(Guid a,Guid b,BuyerCounterOffer c,CancellationToken d)=>Throw<CommerceWriteResult>();
+    public Task<VendorOfferRules?> GetOfferRulesAsync(Guid a,Guid b,CancellationToken c)=>Throw<VendorOfferRules?>();
+    public Task<CommerceWriteResult> SaveOfferRulesAsync(Guid a,Guid b,SaveOfferRules c,CancellationToken d)=>Throw<CommerceWriteResult>();
+    public Task<CommerceWriteResult> SaveShipmentAsync(Guid a,Guid b,Guid c,SaveOrderShipment d,CancellationToken e)=>Throw<CommerceWriteResult>();
+    public Task<CommerceWriteResult> RecordCodCollectionAsync(Guid a,Guid b,Guid c,RecordCodCollection d,CancellationToken e)=>Throw<CommerceWriteResult>();
+    public Task<CommerceWriteResult> SubmitReviewAsync(Guid a,Guid b,Guid c,SubmitOrderReview d,CancellationToken e)=>Throw<CommerceWriteResult>();
     private static Task<T> Throw<T>() => Task.FromException<T>(new CommerceUnavailableException());
-    public Task<IReadOnlyList<OfferRecord>> GetCustomerOffersAsync(Guid a,string? b,int c,CancellationToken d)=>Throw<IReadOnlyList<OfferRecord>>();
+    public Task<IReadOnlyList<OfferRecord>> GetCustomerOffersAsync(Guid a,string? b,int c,CancellationToken d,Guid? e=null)=>Throw<IReadOnlyList<OfferRecord>>();
     public Task<OfferRecord?> GetCustomerOfferAsync(Guid a,Guid b,CancellationToken c)=>Throw<OfferRecord?>();
     public Task<OfferRecord?> CreateOfferAsync(Guid a,CreateOffer b,CancellationToken c)=>Throw<OfferRecord?>();
     public Task<CommerceWriteResult> WithdrawOfferAsync(Guid a,Guid b,CancellationToken c)=>Throw<CommerceWriteResult>();
-    public Task<CommerceWriteResult> AcceptCounterOfferAsync(Guid a,Guid b,CancellationToken c)=>Throw<CommerceWriteResult>();
-    public Task<IReadOnlyList<OfferRecord>> GetVendorOffersAsync(Guid a,Guid b,string? c,int d,CancellationToken e)=>Throw<IReadOnlyList<OfferRecord>>();
+    public Task<CommerceWriteResult> AcceptCounterOfferAsync(Guid a,Guid b,CancellationToken c,DateTimeOffset? d=null)=>Throw<CommerceWriteResult>();
+    public Task<IReadOnlyList<OfferRecord>> GetVendorOffersAsync(Guid a,Guid b,string? c,int d,CancellationToken e,Guid? f=null)=>Throw<IReadOnlyList<OfferRecord>>();
     public Task<CommerceWriteResult> DecideOfferAsync(Guid a,Guid b,Guid c,VendorOfferDecision d,CancellationToken e)=>Throw<CommerceWriteResult>();
     public Task<OrderRecord?> PlaceOrderAsync(Guid a,PlaceOrder b,CancellationToken c)=>Throw<OrderRecord?>();
-    public Task<IReadOnlyList<OrderRecord>> GetCustomerOrdersAsync(Guid a,string? b,int c,CancellationToken d)=>Throw<IReadOnlyList<OrderRecord>>();
+    public Task<IReadOnlyList<OrderRecord>> GetCustomerOrdersAsync(Guid a,string? b,int c,CancellationToken d,Guid? e=null)=>Throw<IReadOnlyList<OrderRecord>>();
     public Task<OrderRecord?> GetCustomerOrderAsync(Guid a,Guid b,CancellationToken c)=>Throw<OrderRecord?>();
     public Task<CommerceWriteResult> CancelCustomerOrderAsync(Guid a,Guid b,CancellationToken c)=>Throw<CommerceWriteResult>();
     public Task<IReadOnlyList<OrderRecord>> GetVendorOrdersAsync(Guid a,Guid b,string? c,int d,CancellationToken e)=>Throw<IReadOnlyList<OrderRecord>>();

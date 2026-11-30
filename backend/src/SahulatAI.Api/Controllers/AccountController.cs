@@ -23,6 +23,7 @@ public sealed class AccountController(IAccountStore accounts) : ControllerBase
             return profile is null ? NotFound() : Ok(profile);
         }
         catch (CommerceUnavailableException) { return Unavailable(); }
+        catch (PostgresException error) when (error.SqlState is PostgresErrorCodes.UndefinedTable or PostgresErrorCodes.InsufficientPrivilege) { return Unavailable(); }
     }
 
     [HttpPut("profile")]
@@ -42,6 +43,7 @@ public sealed class AccountController(IAccountStore accounts) : ControllerBase
             return result == CommerceWriteResult.Updated ? NoContent() : NotFound();
         }
         catch (CommerceUnavailableException) { return Unavailable(); }
+        catch (PostgresException error) when (error.SqlState is PostgresErrorCodes.UndefinedTable or PostgresErrorCodes.InsufficientPrivilege) { return Unavailable(); }
     }
 
     [HttpPost("addresses")]
@@ -78,10 +80,44 @@ public sealed class AccountController(IAccountStore accounts) : ControllerBase
                 ? Created($"/api/v1/account/addresses/{saved.AddressId:D}", saved) : Ok(saved);
         }
         catch (CommerceUnavailableException) { return Unavailable(); }
+        catch (PostgresException error) when (error.SqlState is PostgresErrorCodes.UndefinedTable or PostgresErrorCodes.InsufficientPrivilege) { return Unavailable(); }
+        catch (AccountConflictException error) { return Conflict(new ProblemDetails { Title=error.Message, Status=409 }); }
         catch (PostgresException error) when (error.SqlState == PostgresErrorCodes.UniqueViolation)
         {
             return Conflict(new ProblemDetails { Title = "The address changed concurrently. Refresh and retry.", Status = 409 });
         }
+    }
+
+    [HttpDelete("addresses/{addressId:guid}")]
+    [EnableRateLimiting("commerce-write")]
+    public Task<IActionResult> ArchiveAddress(Guid addressId,[FromQuery] DateTimeOffset? expectedUpdatedAt,CancellationToken token) => Invoke(async user=>
+    {
+        var result=await accounts.ArchiveAddressAsync(user,addressId,expectedUpdatedAt,token);
+        return result switch {CommerceWriteResult.Updated=>NoContent(),CommerceWriteResult.NotFound=>NotFound(),_=>Conflict(new ProblemDetails{Title="This address changed. Reload it before removing.",Status=409})};
+    });
+
+    [HttpGet("followed-stores")]
+    public Task<IActionResult> FollowedStores(CancellationToken token)=>Invoke(async user=>
+    {var result=await accounts.GetFollowedStoresAsync(user,token);return result is null?NotFound():Ok(result);});
+
+    [HttpPut("followed-stores/{vendorId:guid}")]
+    [EnableRateLimiting("commerce-write")]
+    public Task<IActionResult> Follow(Guid vendorId,CancellationToken token)=>Invoke(async user=>
+        await accounts.FollowStoreAsync(user,vendorId,true,token)==CommerceWriteResult.Updated?NoContent():NotFound());
+
+    [HttpDelete("followed-stores/{vendorId:guid}")]
+    [EnableRateLimiting("commerce-write")]
+    public Task<IActionResult> Unfollow(Guid vendorId,CancellationToken token)=>Invoke(async user=>
+        await accounts.FollowStoreAsync(user,vendorId,false,token)==CommerceWriteResult.Updated?NoContent():NotFound());
+
+    private async Task<IActionResult> Invoke(Func<Guid,Task<IActionResult>> action)
+    {
+        Response.Headers.CacheControl="no-store";
+        if(!TryUserId(out var user))return Forbid();
+        try{return await action(user);}
+        catch(CommerceUnavailableException){return Unavailable();}
+        catch(AccountConflictException error){return Conflict(new ProblemDetails{Title=error.Message,Status=409});}
+        catch(PostgresException error) when(error.SqlState is PostgresErrorCodes.UndefinedTable or PostgresErrorCodes.InsufficientPrivilege){return Unavailable();}
     }
 
     private bool TryUserId(out Guid userId) => Guid.TryParse(User.FindFirst(ClaimTypes.NameIdentifier)?.Value, out userId);
