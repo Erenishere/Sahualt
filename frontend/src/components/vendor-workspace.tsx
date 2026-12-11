@@ -4,6 +4,7 @@ import { VendorOfferManager } from "@/components/vendor-offer-manager";
 import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { VendorHeader } from "@/components/vendor-header";
+import { Icon } from "@/components/icon";
 import { VendorOrderControls } from "@/components/vendor-order-controls";
 import { useVendorGate } from "@/hooks/use-vendor-gate";
 import { useSession } from "@/context/session-context";
@@ -60,7 +61,6 @@ export function VendorDashboard() {
   const gate = useVendorGate();
   const vendorId = gate.kind === "ready" ? gate.vendorId : null;
   const canFulfill = gate.kind === "ready" && gate.role !== "viewer";
-  const canReport = gate.kind === "ready" && (gate.role === "owner" || gate.role === "manager");
   const [summary, setSummary] = useState<Awaited<ReturnType<typeof vendorSummary>> | null>(null);
   const [recentOrders, setRecentOrders] = useState<Awaited<ReturnType<typeof vendorOrders>>>([]);
   const [pendingOffersList, setPendingOffersList] = useState<Awaited<ReturnType<typeof vendorOffers>>>([]);
@@ -101,16 +101,13 @@ export function VendorDashboard() {
       <VendorHeader />
       <main className={styles.main}>
         <div className={styles.headerRow}>
-          <div>
-            <p className={styles.eyebrow}>Vendor workspace</p>
-            <h1>{storeProfile?.displayName || "Vendor overview"}</h1>
-            <p className={styles.lead}>Monitor incoming price negotiations, cash-on-delivery orders, and catalog stock readiness in one place.</p>
+          <h1>{storeProfile?.displayName || "Vendor overview"}</h1>
+          <div className={styles.headerActions}>
+            {storeProfile?.slug && <Link className={styles.storefrontLink} href={`/shop/${storeProfile.slug}`}>
+              View storefront <Icon name="arrow" size={16} />
+            </Link>}
+            {canFulfill && <Link className={`${styles.storefrontLink} ${styles.primaryAction}`} href="/vendor/products/new">Add a product</Link>}
           </div>
-          {storeProfile?.slug && (
-            <Link className={styles.storefrontLink} href={`/shop/${storeProfile.slug}`}>
-              View live storefront (/shop/{storeProfile.slug}) →
-            </Link>
-          )}
         </div>
 
         {loading && <p className={styles.card} role="status">Loading overview…</p>}
@@ -132,44 +129,15 @@ export function VendorDashboard() {
             <article className={styles.metric}>
               <small>Low stock</small>
               <b>{summary.lowStockListings}</b>
-              <Link href="/vendor/catalog">Check inventory →</Link>
+              <Link href="/vendor/inventory">Check inventory →</Link>
             </article>
             <article className={styles.metric}>
               <small>Unknown stock</small>
               <b>{summary.unknownStockListings}</b>
-              <Link href="/vendor/assistant">Ask assistant →</Link>
+              <Link href="/vendor/inventory">Review stock →</Link>
             </article>
           </div>
         )}
-
-        {sectionErrors.setup && <p className={styles.error} role="alert">Store readiness unavailable: {sectionErrors.setup}</p>}
-        {setup && <section className={styles.card} aria-label="Store setup checklist">
-          <h2>Your store checklist</h2>
-          <p>Complete each step with real store information and actual inventory.</p>
-          <ul className={styles.checklist}>
-            <li className={setup.hasProfile ? styles.checkDone : styles.checkTodo}>
-              <span className={styles.checkBadge}>{setup.hasProfile ? "Complete" : "Needed"}:</span>
-              <span><Link href="/vendor/settings">Store name and description</Link></span>
-            </li>
-            <li className={setup.products > 0 ? styles.checkDone : styles.checkTodo}>
-              <span className={styles.checkBadge}>{setup.products > 0 ? "Complete" : "Needed"}:</span>
-              <span><Link href="/vendor/catalog">Create your first product</Link> ({setup.products} products)</span>
-            </li>
-            <li className={setup.publishedProducts > 0 ? styles.checkDone : styles.checkTodo}>
-              <span className={styles.checkBadge}>{setup.publishedProducts > 0 ? "Complete" : "Needed"}:</span>
-              <span><Link href="/vendor/catalog">Publish a complete product</Link> ({setup.publishedProducts} published)</span>
-            </li>
-            <li className={setup.eligibleListings > 0 ? styles.checkDone : styles.checkTodo}>
-              <span className={styles.checkBadge}>{setup.eligibleListings > 0 ? "Complete" : "Needed"}:</span>
-              <span><Link href="/vendor/catalog">Confirm availability and positive stock</Link> ({setup.eligibleListings} eligible listings)</span>
-            </li>
-            <li className={setup.indexedImages > 0 ? styles.checkDone : styles.checkTodo}>
-              <span className={styles.checkBadge}>{setup.indexedImages > 0 ? "Indexed images available" : "Needed"}:</span>
-              <span><Link href="/vendor/catalog">Review product image indexing</Link> ({setup.indexedImages} indexed; {setup.failedImages} failed)</span>
-            </li>
-          </ul>
-          <small className={styles.checklistNote}>Index counts show stored status. Visual search also requires eligible stock, the current embedding version and an available model service.</small>
-        </section>}
 
         {canFulfill && <div className={styles.splitGrid}>
           <section className={styles.card}>
@@ -223,17 +191,35 @@ export function VendorDashboard() {
           </section>
         </div>}
 
-        <section className={styles.card}>
-          <h2>Workspace tools</h2>
-          <div className={styles.quickLinks}>
-            <Link href="/vendor/catalog">Manage catalog & stock <span aria-hidden="true">→</span></Link>
-            {canFulfill && <Link href="/vendor/offers">Customer offers <span aria-hidden="true">→</span></Link>}
-            {canFulfill && <Link href="/vendor/orders">Order fulfillment <span aria-hidden="true">→</span></Link>}
-            {canReport && <Link href="/vendor/analytics">Sales analytics <span aria-hidden="true">→</span></Link>}
-            <Link href="/vendor/assistant">Business assistant <span aria-hidden="true">→</span></Link>
-            <Link href="/vendor/settings">Store settings <span aria-hidden="true">→</span></Link>
-          </div>
-        </section>
+        {sectionErrors.setup && <p className={styles.error} role="alert">Store readiness unavailable: {sectionErrors.setup}</p>}
+        {setup && <section className={styles.card} aria-label="Store setup checklist">
+          <h2>Your store checklist</h2>
+          <p>Complete each step with real store information and actual inventory.</p>
+          <ul className={styles.checklist}>
+            <li className={setup.hasProfile ? styles.checkDone : styles.checkTodo}>
+              <span className={styles.checkBadge}>{setup.hasProfile ? "Complete" : "Needed"}:</span>
+              <span><Link href="/vendor/settings">Store name and description</Link></span>
+            </li>
+            <li className={setup.products > 0 ? styles.checkDone : styles.checkTodo}>
+              <span className={styles.checkBadge}>{setup.products > 0 ? "Complete" : "Needed"}:</span>
+              <span><Link href={canFulfill ? "/vendor/products/new" : "/vendor/catalog"}>Create your first product</Link> ({setup.products} products)</span>
+            </li>
+            <li className={setup.publishedProducts > 0 ? styles.checkDone : styles.checkTodo}>
+              <span className={styles.checkBadge}>{setup.publishedProducts > 0 ? "Complete" : "Needed"}:</span>
+              <span><Link href="/vendor/catalog">Publish a complete product</Link> ({setup.publishedProducts} published)</span>
+            </li>
+            <li className={setup.eligibleListings > 0 ? styles.checkDone : styles.checkTodo}>
+              <span className={styles.checkBadge}>{setup.eligibleListings > 0 ? "Complete" : "Needed"}:</span>
+              <span><Link href="/vendor/inventory">Confirm availability and positive stock</Link> ({setup.eligibleListings} eligible listings)</span>
+            </li>
+            <li className={setup.indexedImages > 0 ? styles.checkDone : styles.checkTodo}>
+              <span className={styles.checkBadge}>{setup.indexedImages > 0 ? "Indexed images available" : "Needed"}:</span>
+              <span><Link href="/vendor/catalog">Review product image indexing</Link> ({setup.indexedImages} indexed; {setup.failedImages} failed)</span>
+            </li>
+          </ul>
+          <small className={styles.checklistNote}>Index counts show stored status. Visual search also requires eligible stock, the current embedding version and an available model service.</small>
+        </section>}
+
       </main>
     </VendorShell>
   );
@@ -330,7 +316,6 @@ export function VendorOrdersPage() {
       <main className={styles.main}>
         <div className={styles.headerRow}>
           <div>
-            <p className={styles.eyebrow}>Vendor workspace</p>
             <h1>Orders</h1>
             <p className={styles.lead}>Track customer orders, inspect delivery recipients, and advance cash-on-delivery fulfillment.</p>
           </div>
@@ -445,7 +430,6 @@ export function VendorAnalyticsPage() {
       <main className={styles.main}>
         <div className={styles.headerRow}>
           <div>
-            <p className={styles.eyebrow}>Vendor workspace</p>
             <h1>Analytics</h1>
             <p className={styles.lead}>Recorded order, revenue, and offer activity over the last {periodDays} days.</p>
           </div>
@@ -604,7 +588,6 @@ export function VendorSettingsPage({ targetVendorId }: { targetVendorId?: string
       <main className={styles.main}>
         <div className={styles.headerRow}>
           <div>
-            <p className={styles.eyebrow}>Vendor workspace</p>
             <h1>Store settings</h1>
             <p className={styles.lead}>Update the details customers see on your storefront.</p>
           </div>

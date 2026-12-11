@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { recordingToWav, MAX_RECORDING_SECONDS } from "@/lib/recording-audio";
 import { transcribeRecording } from "@/services/marketplace-api";
+import { useLocale } from "@/context/locale-context";
 
 export type VoiceLanguage = "en" | "ur" | "sd" | "ps";
 type Phase = "idle" | "requesting" | "recording" | "processing" | "ready" | "transcribing" | "review";
@@ -13,9 +14,11 @@ export function VoiceSearchDialog({ onClose, onUseTranscript, contextQuery = "" 
   onUseTranscript: (text: string, language: VoiceLanguage, recording: File | null) => void;
   contextQuery?: string;
 }) {
+  const { locale, t } = useLocale();
   const [phase, setPhase] = useState<Phase>("idle");
-  const [language, setLanguage] = useState<VoiceLanguage>("ur");
+  const [language, setLanguage] = useState<VoiceLanguage>(locale === "ps" && process.env.NEXT_PUBLIC_EXPERIMENTAL_PASHTO !== "1" ? "en" : locale);
   const [seconds, setSeconds] = useState(0);
+  const [transcriptionSeconds, setTranscriptionSeconds] = useState(0);
   const [error, setError] = useState("");
   const [recording, setRecording] = useState<File | null>(null);
   const [preview, setPreview] = useState("");
@@ -66,6 +69,12 @@ export function VoiceSearchDialog({ onClose, onUseTranscript, contextQuery = "" 
     }, 200);
     return () => clearInterval(timer);
   }, [phase]);
+  useEffect(() => {
+    if (phase !== "transcribing") return;
+    const started = Date.now();
+    const timer = window.setInterval(() => setTranscriptionSeconds(Math.floor((Date.now() - started) / 1000)), 1000);
+    return () => window.clearInterval(timer);
+  }, [phase]);
 
   async function start() {
     if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === "undefined") {
@@ -73,7 +82,7 @@ export function VoiceSearchDialog({ onClose, onUseTranscript, contextQuery = "" 
       return;
     }
     const epoch = ++attempt.current;
-    setError(""); setSeconds(0); setTranscript(""); setRecording(null); setPhase("requesting");
+    setError(""); setSeconds(0); setTranscriptionSeconds(0); setTranscript(""); setRecording(null); setPhase("requesting");
     try {
       const activeStream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true } });
       if (!mounted.current || epoch !== attempt.current) { activeStream.getTracks().forEach(track => track.stop()); return; }
@@ -97,7 +106,7 @@ export function VoiceSearchDialog({ onClose, onUseTranscript, contextQuery = "" 
         try {
           const wav = await recordingToWav(new Blob(chunks, { type: activeRecorder.mimeType }));
           if (mounted.current && epoch === attempt.current) {
-            setRecording(wav); setPhase("transcribing");
+            setRecording(wav); setTranscriptionSeconds(0); setPhase("transcribing");
             try {
               const result = await transcribeRecording(wav, language);
               if (mounted.current && epoch === attempt.current) { setTranscript(result.text); setError(""); setPhase("review"); }
@@ -124,7 +133,7 @@ export function VoiceSearchDialog({ onClose, onUseTranscript, contextQuery = "" 
   async function transcribe() {
     if (!recording || phase === "transcribing") return;
     const epoch = attempt.current;
-    setPhase("transcribing"); setError("");
+    setPhase("transcribing"); setTranscriptionSeconds(0); setError("");
     try {
       const result = await transcribeRecording(recording, language);
       if (mounted.current && epoch === attempt.current) { setTranscript(result.text); setPhase("review"); }
@@ -147,10 +156,10 @@ export function VoiceSearchDialog({ onClose, onUseTranscript, contextQuery = "" 
           else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus(); }
         }
       }}>
-      <button className="x" type="button" onClick={onClose} aria-label="Close voice search">×</button>
-      <p className="eyebrow">VOICE SEARCH</p><h2 id="voice-dialog-title">Speak your search</h2>
-      <p>Speak your product request. After you stop recording, review and edit the transcript before searching.</p>
-      <label className="voice-language">Spoken language<select aria-label="Spoken language" ref={firstControl} value={language} disabled={phase === "requesting" || phase === "processing" || phase === "transcribing"} onChange={event => {
+      <button className="x" type="button" onClick={onClose} aria-label={t("closeVoice")}>×</button>
+      <p className="eyebrow">{t("voiceSearch")}</p><h2 id="voice-dialog-title">{t("speakSearch")}</h2>
+      <p>{t("voiceIntro")}</p>
+      <label className="voice-language">{t("spokenLanguage")}<select aria-label={t("spokenLanguage")} ref={firstControl} value={language} disabled={phase === "requesting" || phase === "processing" || phase === "transcribing"} onChange={event => {
         if (phase === "recording") {
           attempt.current++; recorder.current?.stop(); stream.current?.getTracks().forEach(track => track.stop());
           setPhase("idle"); setError("Language changed. Start recording again.");
@@ -158,21 +167,22 @@ export function VoiceSearchDialog({ onClose, onUseTranscript, contextQuery = "" 
         setLanguage(event.target.value as VoiceLanguage); setTranscript("");
       }}><option value="ur">Urdu</option><option value="sd">Sindhi</option><option value="en">English</option><option value="ps" disabled={process.env.NEXT_PUBLIC_EXPERIMENTAL_PASHTO !== "1"}>Pashto — experimental</option></select></label>
       {language === "ps" && <p>Experimental Pashto transcription may take longer and has not been validated for production. Your recording is transcribed after you stop.</p>}
-      <p role="status" aria-live="polite">{phase === "recording" ? `Recording: ${seconds}s / ${MAX_RECORDING_SECONDS}s`
-        : phase === "requesting" ? "Waiting for microphone permission…" : phase === "processing" ? "Preparing your recording…"
-          : phase === "transcribing" ? "Transcribing your recording…" : recording ? "Recording ready. Listen or transcribe it." : "Your microphone is off."}</p>
+      <p role="status" aria-live="polite">{phase === "recording" ? `${t("recording")}: ${seconds}s / ${MAX_RECORDING_SECONDS}s`
+        : phase === "requesting" ? t("waitingMicrophone") : phase === "processing" ? t("preparing")
+          : phase === "transcribing" ? (transcriptionSeconds ? t("transcribingTime", { seconds: transcriptionSeconds }) : t("transcribing")) : recording ? t("recordingReady") : t("microphoneOff")}</p>
+      {phase === "transcribing" && <div className="voice-processing-indicator" role="progressbar" aria-label={t("transcribing")} />}
       {preview && <audio controls src={preview} aria-label="Recording preview" />}
       <div className="voice-actions">
-        {phase === "recording" ? <button className="primary" type="button" onClick={() => recorder.current?.stop()}>Stop recording</button>
-          : <button className="primary" type="button" disabled={locked} onClick={() => void start()}>{recording ? "Record again" : "Start recording"}</button>}
-        {recording && <button type="button" disabled={locked} onClick={() => void transcribe()}>Transcribe recording</button>}
+        {phase === "recording" ? <button className="primary" type="button" onClick={() => recorder.current?.stop()}>{t("stopRecording")}</button>
+          : <button className="primary" type="button" disabled={locked} onClick={() => void start()}>{recording ? t("recordAgain") : t("startRecording")}</button>}
+        {recording && <button type="button" disabled={locked} onClick={() => void transcribe()}>{t("transcribeRecording")}</button>}
       </div>
-      <label className="voice-transcript">Review transcript<textarea aria-label="Review transcript" dir="auto" value={transcript} readOnly={locked} maxLength={200} rows={3} placeholder="Your transcript will appear here" onChange={event => setTranscript(event.target.value)} /></label>
+      <label className="voice-transcript">{t("reviewTranscript")}<textarea aria-label={t("reviewTranscript")} dir="auto" value={transcript} readOnly={locked} maxLength={200} rows={3} placeholder={t("transcriptPlaceholder")} onChange={event => setTranscript(event.target.value)} /></label>
       {combinedLength > 200 && <p role="alert" className="error-state">Your typed text and transcript exceed 200 characters. Shorten the transcript before continuing.</p>}
-      {(phase === "review" || error) && <button className="primary wide" type="button" disabled={!transcript.trim() || combinedLength > 200 || locked} onClick={() => onUseTranscript(transcript.trim(), language, recording)}>Use transcript</button>}
+      {(phase === "review" || error) && <button className="primary wide" type="button" disabled={!transcript.trim() || combinedLength > 200 || locked} onClick={() => onUseTranscript(transcript.trim(), language, recording)}>{t("useTranscript")}</button>}
       {error && <p className="error-state" role="alert">{error}</p>}
-      <button className="voice-cancel" type="button" onClick={onClose}>Cancel and type instead</button>
-      <small>Up to 30 seconds. The complete recording is sent after you stop and is not saved in your account.</small>
+      <button className="voice-cancel" type="button" onClick={onClose}>{t("cancelVoice")}</button>
+      <small>{t("voicePrivacy")}</small>
     </section>
   </div>, document.body);
 }

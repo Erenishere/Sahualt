@@ -1,4 +1,5 @@
 using System.Globalization;
+using Microsoft.AspNetCore.DataProtection;
 using Npgsql;
 using NpgsqlTypes;
 using SahulatAI.Application.Features.Marketplace;
@@ -8,15 +9,28 @@ namespace SahulatAI.Infrastructure.Persistence;
 
 public sealed class PostgresFashionClipCatalogSearchService(
     NpgsqlDataSource reader,
-    IFashionClipEmbeddingClient embeddings) : IFashionClipCatalogSearchService
+    IFashionClipEmbeddingClient embeddings,
+    IDataProtectionProvider dataProtection) : IFashionClipCatalogSearchService
 {
+    private readonly FashionClipSearchCursorProtector cursors = new(dataProtection);
+
+    public async Task<FashionClipCatalogSearchPage> ContinueAsync(string cursor, CancellationToken cancellationToken)
+    {
+        var (page, expiresAt) = cursors.Unprotect(cursor);
+        var identity = await embeddings.GetIdentityAsync(cancellationToken);
+        if (identity.EmbeddingVersion != page.Embedding.EmbeddingVersion || identity.Model != page.Embedding.Model ||
+            identity.Dimension != page.Embedding.Values.Length)
+            throw new FashionClipCursorException();
+        return await SearchAsync(page.Embedding, null, page.Scope, page, expiresAt, cancellationToken);
+    }
+
     public async Task<FashionClipCatalogSearchPage> SearchMultimodalAsync(
-        string? query, byte[]? image, string? mediaType, byte[]? audio, string language,
+        string? query, byte[]? image, string? mediaType, bool reviewedVoice, string language,
         string? category, string? vendorSlug, int limit,
         PublicCatalogSearchFilters filters, CancellationToken cancellationToken)
     {
         if ((string.IsNullOrWhiteSpace(query) && image is null) ||
-            (audio is not null && string.IsNullOrWhiteSpace(query)))
+            (reviewedVoice && string.IsNullOrWhiteSpace(query)))
             throw new ArgumentException("Voice input requires reviewed query text.");
         var imageTask = image is null ? Task.FromResult<FashionClipEmbedding?>(null)
             : EmbedImageAsync();
@@ -24,19 +38,17 @@ public sealed class PostgresFashionClipCatalogSearchService(
         await Task.WhenAll(imageTask, textTask);
         var (textEmbedding, combined) = await textTask;
         var fused = FashionClipFusion.Fuse(textEmbedding, await imageTask);
-        var page = await SearchAsync(fused, combined, category, vendorSlug, limit, filters, cancellationToken);
         var modalities = new List<string>();
         if (!string.IsNullOrWhiteSpace(query)) modalities.Add("text");
         if (image is not null) modalities.Add("image");
-        if (audio is not null) modalities.Add("voice");
-        return page with { Transcript = null, Modalities = modalities, Language = language };
+        if (reviewedVoice) modalities.Add("voice");
+        return await FirstPageAsync(fused, combined, new(category, vendorSlug, limit, filters, [..modalities], language), cancellationToken);
 
         async Task<FashionClipEmbedding?> EmbedImageAsync() =>
             await embeddings.EmbedImageAsync(image!, mediaType!, cancellationToken);
 
         async Task<(FashionClipEmbedding?, string?)> EmbedTextAsync()
         {
-            // Audio records modality provenance only. Transcription belongs to the review step.
             var combined = FashionClipFusion.CombineText(query, null);
             return (combined is null ? null : await embeddings.EmbedTextAsync(combined, cancellationToken),
                 combined);
@@ -48,7 +60,7 @@ public sealed class PostgresFashionClipCatalogSearchService(
         PublicCatalogSearchFilters filters, CancellationToken cancellationToken)
     {
         var embedding = await embeddings.EmbedTextAsync(query, cancellationToken);
-        return await SearchAsync(embedding, query, category, vendorSlug, limit, filters, cancellationToken);
+        return await FirstPageAsync(embedding, query, new(category, vendorSlug, limit, filters, ["text"]), cancellationToken);
     }
 
     public async Task<FashionClipCatalogSearchPage> SearchImageAsync(
@@ -56,15 +68,20 @@ public sealed class PostgresFashionClipCatalogSearchService(
         PublicCatalogSearchFilters filters, CancellationToken cancellationToken)
     {
         var embedding = await embeddings.EmbedImageAsync(image, mediaType, cancellationToken);
-        return await SearchAsync(embedding, null, category, vendorSlug, limit, filters, cancellationToken);
+        return await FirstPageAsync(embedding, null, new(category, vendorSlug, limit, filters, ["image"]), cancellationToken);
     }
 
+    private Task<FashionClipCatalogSearchPage> FirstPageAsync(FashionClipEmbedding embedding, string? query,
+        FashionClipSearchScope scope, CancellationToken cancellationToken) =>
+        SearchAsync(embedding, query, scope, null, DateTimeOffset.UtcNow + FashionClipSearchCursorProtector.Lifetime, cancellationToken);
+
     private async Task<FashionClipCatalogSearchPage> SearchAsync(
-        FashionClipEmbedding embedding, string? query, string? category, string? vendorSlug,
-        int limit, PublicCatalogSearchFilters filters, CancellationToken cancellationToken)
+        FashionClipEmbedding embedding, string? query, FashionClipSearchScope scope,
+        FashionClipSearchCursor? after, DateTimeOffset expiresAt, CancellationToken cancellationToken)
     {
+        var limit = scope.Limit;
         if (limit is < 1 or > 50) throw new ArgumentOutOfRangeException(nameof(limit));
-        filters = filters with { InStock = true };
+        var filters = scope.Filters;
         const string sql = """
             WITH eligible_listings AS (
                 SELECT p.id AS product_id, p.name, v.id AS vendor_id, v.display_name AS vendor_name,
@@ -154,29 +171,41 @@ public sealed class PostgresFashionClipCatalogSearchService(
                        (array_agg(image_id ORDER BY distance, image_id))[1] AS matched_image_id
                 FROM image_scores
                 GROUP BY product_id
+            ), ranking AS (
+                SELECT count(*)::int AS total_count,
+                       encode(sha256(convert_to(coalesce(string_agg(product_id::text || matched_image_id::text ||
+                           encode(float8send(similarity), 'hex'), '' ORDER BY product_id), ''), 'UTF8')), 'hex') AS revision
+                FROM product_scores
+            ), page_scores AS (
+                SELECT product_id, similarity, matched_image_id FROM product_scores
+                WHERE @after_product::uuid IS NULL OR similarity < @after_similarity::double precision
+                   OR (similarity = @after_similarity::double precision AND product_id > @after_product::uuid)
+                ORDER BY similarity DESC, product_id
+                LIMIT @fetch_limit
             ), selected_listing AS (
-                SELECT DISTINCT ON (product_id) *
-                FROM eligible_listings
-                ORDER BY product_id, price, listing_id
+                SELECT DISTINCT ON (l.product_id) l.*
+                FROM eligible_listings l JOIN page_scores scores ON scores.product_id = l.product_id
+                ORDER BY l.product_id, l.price, l.listing_id
             )
             SELECT listing.product_id, listing.name, listing.vendor_id, listing.vendor_name,
                    listing.vendor_slug, listing.category_name, listing.price, listing.currency,
                    listing.availability,
                    listing.on_hand_quantity - listing.reserved_quantity AS available_stock,
                    listing.allows_offers, scores.matched_image_id, listing.listing_id,
-                   listing.variant_id, listing.color, listing.size, scores.similarity
-            FROM product_scores scores
-            JOIN selected_listing listing ON listing.product_id = scores.product_id
+                   listing.variant_id, listing.color, listing.size, scores.similarity,
+                   ranking.total_count, ranking.revision
+            FROM ranking
+            LEFT JOIN page_scores scores ON true
+            LEFT JOIN selected_listing listing ON listing.product_id = scores.product_id
             ORDER BY scores.similarity DESC, listing.product_id
-            LIMIT @limit
             """;
         await using var command = reader.CreateCommand(sql);
         command.Parameters.AddWithValue("embedding", FormatVector(embedding.Values));
         command.Parameters.AddWithValue("embedding_version", embedding.EmbeddingVersion);
-        command.Parameters.Add("category", NpgsqlDbType.Text).Value = (object?)NullIfBlank(category) ?? DBNull.Value;
+        command.Parameters.Add("category", NpgsqlDbType.Text).Value = (object?)NullIfBlank(scope.Category) ?? DBNull.Value;
         command.Parameters.Add("category_id", NpgsqlDbType.Uuid).Value =
             (object?)filters.CategoryId ?? DBNull.Value;
-        command.Parameters.Add("vendor_slug", NpgsqlDbType.Text).Value = (object?)NullIfBlank(vendorSlug) ?? DBNull.Value;
+        command.Parameters.Add("vendor_slug", NpgsqlDbType.Text).Value = (object?)NullIfBlank(scope.VendorSlug) ?? DBNull.Value;
         command.Parameters.Add("minimum_price", NpgsqlDbType.Numeric).Value =
             (object?)filters.MinimumPrice ?? DBNull.Value;
         command.Parameters.Add("maximum_price", NpgsqlDbType.Numeric).Value =
@@ -186,12 +215,20 @@ public sealed class PostgresFashionClipCatalogSearchService(
             (filters.Attributes ?? []).Select(item => item.AttributeKey).ToArray();
         command.Parameters.Add("attribute_values", NpgsqlDbType.Array | NpgsqlDbType.Text).Value =
             (filters.Attributes ?? []).Select(item => item.OptionKey).ToArray();
-        command.Parameters.AddWithValue("limit", limit);
+        command.Parameters.Add("after_product", NpgsqlDbType.Uuid).Value = (object?)after?.ProductId ?? DBNull.Value;
+        command.Parameters.Add("after_similarity", NpgsqlDbType.Double).Value = (object?)after?.Similarity ?? DBNull.Value;
+        command.Parameters.AddWithValue("fetch_limit", limit + 1);
 
         var results = new List<FashionClipProductResult>();
+        var totalCount = 0;
+        var revision = "";
         await using var rows = await command.ExecuteReaderAsync(cancellationToken);
         while (await rows.ReadAsync(cancellationToken))
         {
+            totalCount = rows.GetInt32(17);
+            revision = rows.GetString(18);
+            if (after is not null && revision != after.Revision) throw new FashionClipCursorException();
+            if (rows.IsDBNull(0)) break;
             var product = new PublicProductSummary(
                 rows.GetGuid(0), rows.GetString(1), rows.GetGuid(2), rows.GetString(3),
                 rows.GetString(4), rows.IsDBNull(5) ? null : rows.GetString(5),
@@ -205,8 +242,16 @@ public sealed class PostgresFashionClipCatalogSearchService(
                 throw new MlInferenceException("FashionCLIP search returned an invalid similarity.");
             results.Add(new FashionClipProductResult(product, product.PrimaryImageId!.Value, similarity));
         }
+        string? nextCursor = null;
+        if (results.Count > limit)
+        {
+            results.RemoveAt(limit);
+            var last = results[^1];
+            nextCursor = cursors.Protect(new(embedding, scope, revision, last.Similarity, last.Product.ProductId), expiresAt);
+        }
         return new FashionClipCatalogSearchPage(
-            embedding.Model, embedding.EmbeddingVersion, query, results);
+            embedding.Model, embedding.EmbeddingVersion, query, results, Modalities: scope.Modalities,
+            Language: scope.Language, NextCursor: nextCursor, TotalCount: totalCount);
     }
 
     private static string FormatVector(float[] values) =>

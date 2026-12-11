@@ -46,21 +46,21 @@ test("availability alone does not replace semantic retrieval with keyword search
   assert.equal(request.searchParams.get("mode"), "semantic");
 });
 
-test("reviewed query is sent once; raw recording remains separate provenance", async t => {
+test("reviewed query is sent once with voice provenance and without the recording", async t => {
   let request;
   t.mock.method(globalThis, "fetch", async (url, init) => {
     request = { url, ...init };
     return Response.json({ query: "cotton blue kurta", results: [], modalities: ["text", "voice"] });
   });
   const result = await searchFashionClipCatalogMultimodal({
-    query: "cotton blue kurta", language: "ur",
-    recordingProvenance: new File(["wrong raw red dress"], "recording.wav", { type: "audio/wav" }),
+    query: "cotton blue kurta", language: "ur", reviewedVoice: true,
   });
   assert.ok(request.url.endsWith("/experimental/fashionclip/multimodal"));
   assert.equal(request.credentials, "include");
   assert.deepEqual(request.body.getAll("query"), ["cotton blue kurta"]);
   assert.equal(request.body.has("transcript"), false);
-  assert.equal(await request.body.get("audio").text(), "wrong raw red dress");
+  assert.equal(request.body.get("reviewedVoice"), "true");
+  assert.equal(request.body.has("audio"), false);
   assert.equal(result.query, "cotton blue kurta");
 });
 

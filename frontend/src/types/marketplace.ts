@@ -36,6 +36,8 @@ export type PublicProductPage = {
 
 export type FashionClipCatalogPage = {
   searchId?: string | null;
+  nextCursor?: string | null;
+  totalCount?: number | null;
   transcript?: string | null;
   modalities?: string[];
   language?: string;

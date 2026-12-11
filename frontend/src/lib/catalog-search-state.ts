@@ -48,3 +48,10 @@ export function writeCatalogSearchState(current: URLSearchParams, state: Catalog
   }
   return params;
 }
+
+export function catalogSearchParams(mode: string, query: string, category: string, vendor: string, state: CatalogSearchState): URLSearchParams {
+  const params = new URLSearchParams({ mode });
+  if (query) params.set("q", query);
+  if (vendor) params.set("vendor", vendor);
+  return writeCatalogSearchState(params, state, category);
+}

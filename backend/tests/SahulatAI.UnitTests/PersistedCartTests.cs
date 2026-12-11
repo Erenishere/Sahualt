@@ -175,6 +175,49 @@ public sealed class PersistedCartTests
 
     [PostgresIntegrationFact]
     [Trait("Category", "PostgresIntegration")]
+    public async Task ConcurrentCheckoutReservesTheLastUnitForOnlyOneBuyer()
+    {
+        await using var first = await PhaseOneCommerceRegressionTests.Fixture.CreateAsync();
+        await using var second = await PhaseOneCommerceRegressionTests.Fixture.CreateAsync();
+        await using var database = NpgsqlDataSource.Create(Environment.GetEnvironmentVariable("SAHULAT_PHASE1_TEST_CART_CONNECTION")!);
+        var store = new PostgresCartStore(new(database), new PostgresPublicCatalogReader(database, null));
+        var commerce = new PostgresCommerceStore(new(database));
+        var delivery = new DeliveryDetails("Fixture buyer", "03001234567", "Isolated address", null, "Lahore", null, null);
+        try
+        {
+            await first.ExecuteAsync("UPDATE inventory.inventory_balances SET on_hand_quantity = 1 WHERE listing_id = @listing");
+
+            async Task<PlaceOrder> PrepareAsync(Guid buyer, Guid key)
+            {
+                Assert.Equal(CartWriteStatus.Updated, (await store.MergeAsync(buyer, new([new(first.Listing, 1)]), default)).Status);
+                var cart = (await store.GetAsync(buyer, default))!;
+                var pricing = Assert.Single(cart.Groups).Pricing!;
+                return (await store.PrepareCheckoutAsync(buyer, new(first.Vendor, key, pricing.Fingerprint, delivery), default))!;
+            }
+
+            var attempts = new[]
+            {
+                (Buyer: first.Buyer, Order: await PrepareAsync(first.Buyer, Guid.NewGuid())),
+                (Buyer: second.Buyer, Order: await PrepareAsync(second.Buyer, Guid.NewGuid())),
+            };
+            var outcomes = await Task.WhenAll(attempts.Select(item => commerce.PlaceOrderAsync(item.Buyer, item.Order, default)));
+            var winner = Assert.Single(outcomes.OfType<OrderRecord>());
+            var accepted = Assert.Single(attempts, item => item.Buyer == winner.CustomerUserId);
+            var rejected = Assert.Single(attempts, item => item.Buyer != winner.CustomerUserId);
+
+            await store.CompleteCheckoutAsync(accepted.Buyer, accepted.Order.IdempotencyKey, winner.OrderId, default);
+            Assert.Equal(winner.OrderId, (await commerce.PlaceOrderAsync(accepted.Buyer, accepted.Order, default))!.OrderId);
+            Assert.Empty((await store.GetAsync(accepted.Buyer, default))!.Groups);
+            var blockedGroup = Assert.Single((await store.GetAsync(rejected.Buyer, default))!.Groups);
+            Assert.NotNull(Assert.Single(blockedGroup.Lines).BlockedReason);
+            Assert.DoesNotContain(await commerce.GetCustomerOrdersAsync(rejected.Buyer, null, 50, default),
+                order => order.Items.Any(item => item.ListingId == first.Listing));
+        }
+        finally { await CleanupAsync(first); await CleanupAsync(second); }
+    }
+
+    [PostgresIntegrationFact]
+    [Trait("Category", "PostgresIntegration")]
     public async Task CompletionPreservesNewLineInstancesAndRetriesCannotConsumeThem()
     {
         await using var fixture = await PhaseOneCommerceRegressionTests.Fixture.CreateAsync();

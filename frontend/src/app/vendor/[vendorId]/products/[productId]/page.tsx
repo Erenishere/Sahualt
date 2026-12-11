@@ -2,11 +2,12 @@
 import { useFormErrorState } from "@/context/notification-context";
 
 import Link from "next/link";
-import { useParams, useRouter } from "next/navigation";
-import { useEffect, useState, type FormEvent } from "react";
-import { backendAssetUrl, backendGet, backendPost, backendPostForm, backendPut, BackendRequestError } from "@/services/backend-client";
+import { useParams, useRouter, useSearchParams } from "next/navigation";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import { backendAssetUrl, backendDelete, backendGet, backendPost, backendPostForm, backendPut, BackendRequestError } from "@/services/backend-client";
 import { VendorProductReadiness } from "@/components/vendor-product-readiness";
 import { VendorHeader } from "@/components/vendor-header";
+import { readVendorProductStep, VendorProductSteps, type VendorProductStep } from "@/components/vendor-product-steps";
 import { loginUrlFor } from "@/lib/route-policy";
 import styles from "./product-detail.module.css";
 
@@ -14,6 +15,8 @@ type Listing = {
   listingId: string;
   listingStatus: string;
   variantCode: string | null;
+  variantId: string | null;
+  sku: string | null;
   color: string | null;
   size: string | null;
   price: number | null;
@@ -21,6 +24,7 @@ type Listing = {
   availability: string;
   onHandQuantity: number | null;
   reservedQuantity: number;
+  allowCustomerOffers: boolean;
 };
 
 type Product = {
@@ -31,7 +35,7 @@ type Product = {
   listings: Listing[];
   hasMoreListings: boolean;
   categoryId: string | null;
-  images: { imageId: string; mimeType: string; width: number | null; height: number | null; isPrimary: boolean }[] | null;
+  images: { imageId: string; mimeType: string; width: number | null; height: number | null; isPrimary: boolean; variantId?: string | null }[] | null;
 };
 type Session = { vendors: { vendorId: string; role: string }[] };
 type Category = { categoryId: string; name: string; parentId: string | null };
@@ -41,7 +45,16 @@ type Publication = {
   hasActiveDefaultVariant: boolean;
   hasCompleteListing: boolean;
   hasRequiredAttributes: boolean;
+  hasValidDescription?: boolean;
 };
+
+function unfinishedStep(publication: Publication | null): VendorProductStep {
+  if (!publication?.hasCategory || publication.hasValidDescription === false) return "basics";
+  if (!publication.hasActiveDefaultVariant || !publication.hasCompleteListing) return "price-stock";
+  if (!publication.hasActiveImage) return "images";
+  if (!publication.hasRequiredAttributes) return "attributes";
+  return "review";
+}
 type AttributeDefinition = {
   key: string;
   displayName: string;
@@ -148,6 +161,42 @@ function availableStock(listing: Listing): string {
     : String(listing.onHandQuantity - listing.reservedQuantity);
 }
 
+function ListingPriceEditor({ vendorId, productId, listing, onSaved }: {
+  vendorId: string; productId: string; listing: Listing; onSaved: () => Promise<void>;
+}) {
+  const [price, setPrice] = useState(listing.price?.toString() ?? "");
+  const [currency, setCurrency] = useState(listing.currency ?? "PKR");
+  const [allowCustomerOffers, setAllowCustomerOffers] = useState(listing.allowCustomerOffers);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useFormErrorState();
+
+  async function save(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (saving) return;
+    setError("");
+    setSaving(true);
+    try {
+      await backendPut(`/api/v1/vendors/${encodeURIComponent(vendorId)}/catalog/products/${encodeURIComponent(productId)}/listings/${encodeURIComponent(listing.listingId)}/commercial`, {
+        price: Number(price), currency, availability: "unavailable", allowCustomerOffers, preserveAvailability: true,
+      });
+      await onSaved();
+    } catch (reason) { setError(errorMessage(reason)); }
+    finally { setSaving(false); }
+  }
+
+  return <form className={styles.stockForm} onSubmit={save}>
+    <label>Listing price
+      <input type="number" min="0.01" max="9999999999.99" step="0.01" value={price} onChange={event => setPrice(event.target.value)} required />
+    </label>
+    <label>Listing currency
+      <input type="text" value={currency} onChange={event => setCurrency(event.target.value.toUpperCase())} maxLength={3} pattern="[A-Z]{3}" required />
+    </label>
+    <label className={styles.check}><input type="checkbox" checked={allowCustomerOffers} onChange={event => setAllowCustomerOffers(event.target.checked)} />Allow customer offers</label>
+    <button type="submit" disabled={saving}>{saving ? "Saving price…" : "Save listing price"}</button>
+    {error && <span className="sr-only">{error}</span>}
+  </form>;
+}
+
 function StockEditor({ vendorId, productId, listing, onSaved }: {
   vendorId: string;
   productId: string;
@@ -223,6 +272,7 @@ function StockEditor({ vendorId, productId, listing, onSaved }: {
 export default function VendorProductPage() {
   const params = useParams<{ vendorId: string; productId: string }>();
   const router = useRouter();
+  const searchParams = useSearchParams();
   const vendorId = params.vendorId;
   const productId = params.productId;
   const [product, setProduct] = useState<Product | null>(null);
@@ -235,6 +285,8 @@ export default function VendorProductPage() {
   const [publishing, setPublishing] = useState(false);
   const [categories, setCategories] = useState<Category[]>([]);
   const [categoryId, setCategoryId] = useState("");
+  const [name, setName] = useState("");
+  const [description, setDescription] = useState("");
   const [savingCategory, setSavingCategory] = useState(false);
   const [categoryError, setCategoryError] = useState("");
   const [attributeState, setAttributeState] = useState<AttributeState | null>(null);
@@ -244,19 +296,46 @@ export default function VendorProductPage() {
   const [savingAttributes, setSavingAttributes] = useState(false);
   const [attributeError, setAttributeError] = useState("");
   const [variantCode, setVariantCode] = useState("");
+  const [sku, setSku] = useState("");
   const [variantColor, setVariantColor] = useState("");
   const [variantSize, setVariantSize] = useState("");
   const [price, setPrice] = useState("");
   const [currency, setCurrency] = useState("PKR");
   const [availability, setAvailability] = useState("in_stock");
   const [stockQuantity, setStockQuantity] = useState("");
+  const [allowCustomerOffers, setAllowCustomerOffers] = useState(false);
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useFormErrorState();
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [imagePreviewUrl, setImagePreviewUrl] = useState<string | null>(null);
+  const imageInput = useRef<HTMLInputElement>(null);
   const [uploadingImage, setUploadingImage] = useState(false);
+  const [imageToRemove, setImageToRemove] = useState<string | null>(null);
+  const [updatingImages, setUpdatingImages] = useState(false);
+  const [galleryError, setGalleryError] = useState("");
   const [imageError, setImageError] = useFormErrorState();
+  const stepHeading = useRef<HTMLHeadingElement>(null);
+  const currentStep = readVendorProductStep(searchParams.get("step")) ?? unfinishedStep(publication);
+  const guided = canEdit && product?.productStatus === "draft";
+  const writing = savingCategory || savingAttributes || saving || uploadingImage || updatingImages || publishing;
   const categorySaved = Boolean(product?.categoryId && product.categoryId === categoryId);
+  const gallery = product?.images?.filter(image => !image.variantId) ?? [];
+  const stepHref = (step: VendorProductStep) => `/vendor/${encodeURIComponent(vendorId)}/products/${encodeURIComponent(productId)}?step=${step}`;
+
+  function continueTo(step: VendorProductStep) {
+    router.replace(stepHref(step), { scroll: false });
+  }
+
+  useEffect(() => {
+    if (guided) stepHeading.current?.focus({ preventScroll: true });
+  }, [currentStep, guided]);
+
+  useEffect(() => {
+    if (!imageFile) { setImagePreviewUrl(null); return; }
+    const url = URL.createObjectURL(imageFile);
+    setImagePreviewUrl(url);
+    return () => URL.revokeObjectURL(url);
+  }, [imageFile]);
 
   useEffect(() => {
     let active = true;
@@ -275,6 +354,8 @@ export default function VendorProductPage() {
         if (!active) return;
         setProduct(result);
         setCategoryId(result.categoryId ?? "");
+        setName(result.productName);
+        setDescription(result.description);
       })
       .catch((reason: unknown) => {
         if (!active) return;
@@ -335,15 +416,6 @@ export default function VendorProductPage() {
     ])));
   }
 
-  async function refreshAttributes(): Promise<AttributeState> {
-    const result = await backendGet<AttributeState>(
-      "/api/v1/vendors/" + encodeURIComponent(vendorId) + "/catalog/products/" +
-      encodeURIComponent(productId) + "/attributes",
-    );
-    applyAttributeState(result);
-    return result;
-  }
-
   async function refreshProduct() {
     const base = `/api/v1/vendors/${encodeURIComponent(vendorId)}/catalog/products/${encodeURIComponent(productId)}`;
     const [updated, facts] = await Promise.all([
@@ -395,6 +467,7 @@ export default function VendorProductPage() {
         { productValues: buildAttributeInput(productAttributeValues, "product"), variantValues: variants },
       );
       await refreshProduct();
+      continueTo("review");
     } catch (reason) {
       setAttributeError(errorMessage(reason));
     } finally {
@@ -402,17 +475,18 @@ export default function VendorProductPage() {
     }
   }
 
-  async function saveCategory(event: FormEvent<HTMLFormElement>) {
+  async function saveBasics(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!categoryId || savingCategory) return;
+    if (!categoryId || !name.trim() || !description.trim() || savingCategory) return;
     setSavingCategory(true);
     setCategoryError("");
     try {
       await backendPut(
         `/api/v1/vendors/${encodeURIComponent(vendorId)}/catalog/products/${encodeURIComponent(productId)}/category`,
-        { categoryId },
+        { categoryId, name: name.trim(), description: description.trim() },
       );
       await refreshProduct();
+      continueTo("price-stock");
     } catch (reason) {
       setCategoryError(errorMessage(reason));
     } finally {
@@ -435,43 +509,20 @@ export default function VendorProductPage() {
     setSaving(true);
     setSaveError("");
     try {
-      const created = await backendPost<{ variantId: string; listingId: string }>(
+      await backendPost<{ variantId: string; listingId: string }>(
         `/api/v1/vendors/${encodeURIComponent(vendorId)}/catalog/products/${encodeURIComponent(productId)}/variants`,
         {
           variantCode: variantCode.trim(), price: amount, currency, availability,
+          sku: sku.trim() || null, allowCustomerOffers,
           color: variantColor || null, size: variantSize || null,
           onHandQuantity: stockQuantity === "" ? null : Number(stockQuantity),
         },
       );
-      const current = await refreshAttributes();
-      const definitions = new Map(current.definitions.map((definition) => [definition.key, definition]));
-      const productValues = buildAttributeInput(productAttributeValues, "product");
-      const variantSelections = {
-        ...variantAttributeValues,
-        [created.variantId]: {
-          ...(variantAttributeValues[created.variantId] ?? {}),
-          ...(variantColor ? { color: variantColor } : {}),
-          ...(variantSize ? { size: variantSize } : {}),
-        },
-      };
-      const variantValues = Object.entries(variantSelections).map(([variantId, values]) => ({
-        variantId,
-        values: Object.entries(values).flatMap(([key, selected]) => {
-          const definition = definitions.get(key);
-          if (!definition || definition.valueScope === "product") return [];
-          const value = valueInput(key, selected, definition);
-          return value ? [value] : [];
-        }),
-      }));
-      await backendPut(
-        "/api/v1/vendors/" + encodeURIComponent(vendorId) + "/catalog/products/" +
-        encodeURIComponent(productId) + "/attributes",
-        { productValues, variantValues },
-      );
-      await refreshProduct();
       setVariantCode("");
+      setSku("");
       setPrice("");
       setStockQuantity("");
+      await refreshProduct();
     } catch (reason) {
       setSaveError(errorMessage(reason));
     } finally {
@@ -495,17 +546,44 @@ export default function VendorProductPage() {
         `/api/v1/vendors/${encodeURIComponent(vendorId)}/catalog/products/${encodeURIComponent(productId)}/images`,
         form,
       );
-      await refreshProduct();
       setImageFile(null);
-      setImagePreviewUrl((current) => {
-        if (current) URL.revokeObjectURL(current);
-        return null;
-      });
+      if (imageInput.current) imageInput.current.value = "";
+      await refreshProduct();
     } catch (reason) {
       setImageError(errorMessage(reason));
     } finally {
       setUploadingImage(false);
     }
+  }
+
+  async function removeImage() {
+    if (!imageToRemove || writing) return;
+    setUpdatingImages(true);
+    setGalleryError("");
+    try {
+      await backendDelete(`/api/v1/vendors/${encodeURIComponent(vendorId)}/catalog/products/${encodeURIComponent(productId)}/images/${encodeURIComponent(imageToRemove)}`);
+      setImageToRemove(null);
+      await refreshProduct();
+    } catch (reason) { setGalleryError(errorMessage(reason)); }
+    finally { setUpdatingImages(false); }
+  }
+
+  async function moveImage(imageId: string, offset: -1 | 1) {
+    const index = gallery.findIndex(image => image.imageId === imageId);
+    const destination = index + offset;
+    if (writing || index < 0 || destination < 0 || destination >= gallery.length) return;
+    const imageIds = gallery.map(image => image.imageId);
+    imageIds.splice(index, 1);
+    imageIds.splice(destination, 0, imageId);
+    setUpdatingImages(true);
+    setGalleryError("");
+    try {
+      await backendPut(`/api/v1/vendors/${encodeURIComponent(vendorId)}/catalog/products/${encodeURIComponent(productId)}/images/order`, { imageIds });
+      await refreshProduct();
+    } catch (reason) {
+      setGalleryError(errorMessage(reason));
+      if (reason instanceof BackendRequestError && reason.status === 409) await refreshProduct().catch(() => {});
+    } finally { setUpdatingImages(false); }
   }
 
   async function publishProduct() {
@@ -537,12 +615,22 @@ export default function VendorProductPage() {
         <p className={styles.eyebrow}>Authorized vendor catalog</p>
         <h1>{product.productName}</h1>
         <p className={styles.status}>Product status: <strong>{product.productStatus}</strong></p>
-        <p>{product.description}</p>
-        <VendorProductReadiness vendorId={vendorId} productId={productId} canPublish={canPublish}
-          onStatusChange={status => setProduct(current => current ? { ...current, productStatus: status } : current)} />
-        {canEdit && product.productStatus === "draft" && <form className={styles.editForm} onSubmit={saveCategory}>
-          <h2>Category</h2>
-          <p>Select an active category for this product.</p>
+        {!guided && <p>{product.description}</p>}
+        {guided && <VendorProductSteps current={currentStep} href={stepHref} disabled={writing} />}
+        {(!guided || currentStep === "review") && <VendorProductReadiness vendorId={vendorId} productId={productId} canPublish={canPublish}
+          key={`${productId}:${product.productStatus}`}
+          onStatusChange={status => setProduct(current => current ? { ...current, productStatus: status } : current)} />}
+        {guided && currentStep === "basics" && <form className={styles.editForm} onSubmit={saveBasics}>
+          <h2 ref={stepHeading} tabIndex={-1}>Basics</h2>
+          <label>Product name
+            <input type="text" value={name} onChange={event => setName(event.target.value)} maxLength={200} required />
+          </label>
+          <div className={styles.field}>
+            <label htmlFor="draft-product-description">Description</label>
+            <textarea id="draft-product-description" value={description} onChange={event => setDescription(event.target.value)} aria-describedby="description-hint"
+              maxLength={5000} rows={4} required />
+          </div>
+          <p id="description-hint">Publication requires 120–500 characters. Current length: {[...description.trim()].length}.</p>
           {categories.length === 0 ? <p>No active categories are available.</p> : <>
             <label>Product category
               <select value={categoryId} onChange={(event) => setCategoryId(event.target.value)} required>
@@ -552,17 +640,19 @@ export default function VendorProductPage() {
                 </option>)}
               </select>
             </label>
-            <button type="submit" disabled={savingCategory || !categoryId}>
-              {savingCategory ? "Saving…" : "Save category"}
+            {product.categoryId && !categorySaved && <p>Changing category clears the saved category and variant attributes.</p>}
+            <button type="submit" disabled={savingCategory || !categoryId || !name.trim() || !description.trim()}>
+              {savingCategory ? "Saving…" : "Save basics and continue"}
             </button>
           </>}
           {categoryError && <p className={styles.error} role="alert">{categoryError}</p>}
         </form>}
-        {canEdit && product.productStatus === "draft" && categoryId && attributeState && <form className={styles.editForm} onSubmit={saveAttributes}>
-          <h2>Category-specific details</h2>
-          <p>Choose the details that describe this product. Controlled values keep customer filters consistent.</p>
-          {!categorySaved && <p role="status">Save the selected category above to enable attribute saving.</p>}
-          {attributeState.definitions.filter((definition) => definition.valueScope !== "variant").map((definition) => {
+        {guided && currentStep === "attributes" && <form className={styles.editForm} onSubmit={saveAttributes}>
+          <h2 ref={stepHeading} tabIndex={-1}>Category attributes</h2>
+          <p>These details help shoppers filter the catalog. An asterisk marks a required publication field.</p>
+          {!categorySaved && <p role="status"><Link href={stepHref("basics")}>Save a category in Basics</Link> to load its attributes.</p>}
+          {categorySaved && !attributeState && !attributeError && <p role="status">Loading attributes…</p>}
+          {attributeState?.definitions.filter((definition) => definition.valueScope !== "variant").map((definition) => {
             const selected = productAttributeValues[definition.key] ?? "";
             return <label key={definition.key}>{definition.displayName}{definition.requiredForPublication ? " *" : ""}
               <AttributeControl definition={definition} value={selected}
@@ -572,9 +662,9 @@ export default function VendorProductPage() {
             </label>;
           })}
           <h3>Variant attributes</h3>
-          {attributeState.variantValues.length === 0 && <p>Add variants below, then set their size and color here.</p>}
-          {attributeState.variantValues.map((variant, index) => <fieldset key={variant.variantId}>
-            <legend>Variant {index + 1}</legend>
+          {attributeState?.variantValues.length === 0 && <p><Link href={stepHref("price-stock")}>Add a variant in Price and stock</Link> to set its attributes.</p>}
+          {attributeState?.variantValues.map((variant, index) => <fieldset key={variant.variantId}>
+            <legend>{product.listings.find(listing => listing.variantId === variant.variantId)?.variantCode ?? `Variant ${index + 1}`}</legend>
             {attributeState.definitions.filter((definition) => definition.valueScope !== "product").map((definition) => {
               const selected = variantAttributeValues[variant.variantId]?.[definition.key] ?? "";
               return <label key={definition.key}>{definition.displayName}{definition.requiredForPublication ? " *" : ""}
@@ -586,12 +676,12 @@ export default function VendorProductPage() {
             })}
           </fieldset>)}
           <button type="submit" disabled={savingAttributes || !categorySaved || !attributeValuesLoaded}>
-            {savingAttributes ? "Saving details…" : "Save product details"}
+            {savingAttributes ? "Saving attributes…" : "Save attributes and continue"}
           </button>
           {attributeError && <p className={styles.error} role="alert">{attributeError}</p>}
         </form>}
-        {attributeState && <section className={styles.publication} aria-label="Customer preview">
-          <h2>Customer preview</h2>
+        {(!guided || currentStep === "review") && <section className={styles.publication} aria-label="Customer preview">
+          <h2 ref={currentStep === "review" ? stepHeading : undefined} tabIndex={-1}>Customer preview</h2>
           {(product.images?.length ?? 0) > 0 && <div className={styles.images}>
             {product.images?.map((image) => <img
               key={image.imageId}
@@ -602,12 +692,12 @@ export default function VendorProductPage() {
           <h3>{product.productName}</h3>
           <p>{product.description}</p>
           <ul>
-            {attributeState.definitions.filter((definition) => definition.valueScope !== "variant")
+            {attributeState?.definitions.filter((definition) => definition.valueScope !== "variant")
               .filter((definition) => productAttributeValues[definition.key])
               .map((definition) => <li key={definition.key}>
                 {definition.displayName}: {attributeLabel(definition, productAttributeValues[definition.key])}
               </li>)}
-            {attributeState.variantValues.map((variant, index) => {
+            {attributeState?.variantValues.map((variant, index) => {
               const values = variantAttributeValues[variant.variantId] ?? {};
               const labels = attributeState.definitions.filter((definition) =>
                 definition.valueScope !== "product" && values[definition.key],
@@ -617,14 +707,17 @@ export default function VendorProductPage() {
                 : null;
             })}
           </ul>
-          <p>Listing prices and stock are shown below.</p>
         </section>}
-        {canEdit && product.productStatus === "draft" && <form className={styles.editForm} onSubmit={createVariant}>
-          <h2>Add a variant and draft listing</h2>
-          <p>Set the sellable option and its proposed price. The listing stays a draft until publication is available.</p>
+        {guided && currentStep === "price-stock" && <form className={styles.editForm} onSubmit={createVariant}>
+          <h2 ref={stepHeading} tabIndex={-1}>Price and stock</h2>
+          <p>Add a sellable variant and its price. Each variant can have its own stock.</p>
+          {!categorySaved && <p><Link href={stepHref("basics")}>Save a category in Basics</Link> before adding variants.</p>}
           <div className={styles.formGrid}>
             <label>Variant code
-              <input value={variantCode} onChange={(event) => setVariantCode(event.target.value)} maxLength={80} required placeholder="e.g. black-medium" />
+              <input type="text" value={variantCode} onChange={(event) => setVariantCode(event.target.value)} maxLength={80} required placeholder="e.g. black-medium" />
+            </label>
+            <label>SKU (optional)
+              <input type="text" value={sku} onChange={event => setSku(event.target.value)} maxLength={200} />
             </label>
             {attributeState?.definitions.find((definition) => definition.key === "color") && <label>Color
               <select value={variantColor} required onChange={(event) => setVariantColor(event.target.value)}>
@@ -648,7 +741,7 @@ export default function VendorProductPage() {
                 onChange={(event) => setStockQuantity(event.target.value)} />
             </label>
             <label>Currency
-              <input value={currency} onChange={(event) => setCurrency(event.target.value.toUpperCase())} maxLength={3} pattern="[A-Z]{3}" required />
+              <input type="text" value={currency} onChange={(event) => setCurrency(event.target.value.toUpperCase())} maxLength={3} pattern="[A-Z]{3}" required />
             </label>
             <label>Availability
               <select value={availability} onChange={(event) => setAvailability(event.target.value)}>
@@ -659,61 +752,78 @@ export default function VendorProductPage() {
               </select>
             </label>
           </div>
+          <label className={styles.check}><input type="checkbox" checked={allowCustomerOffers} onChange={event => setAllowCustomerOffers(event.target.checked)} />Allow customer offers for this listing</label>
           <button type="submit" disabled={saving || !categorySaved || !attributeValuesLoaded || !variantCode.trim() || !price}>{saving ? "Saving…" : "Add draft listing"}</button>
           {saveError && <span className="sr-only">{saveError}</span>}
         </form>}
-        {canEdit && product.productStatus === "draft" && <form className={styles.editForm} onSubmit={uploadImage}>
-          <h2>Product image</h2>
-          <p>Upload a JPEG or PNG image up to 5 MB. Images are stored in private catalog storage.</p>
+        {guided && currentStep === "images" && <form className={styles.editForm} onSubmit={uploadImage}>
+          <h2 ref={stepHeading} tabIndex={-1}>Images</h2>
+          <p>Upload up to five JPEG or PNG images, up to 5 MB each. The first gallery image is the cover.</p>
           <label>Choose image
-            <input type="file" accept="image/jpeg,image/png" onChange={(event) => {
+            <input ref={imageInput} type="file" accept="image/jpeg,image/png" onChange={(event) => {
               const file = event.target.files?.[0] ?? null;
               setImageFile(file);
               setImageError("");
-              setImagePreviewUrl((current) => {
-                if (current) URL.revokeObjectURL(current);
-                return file ? URL.createObjectURL(file) : null;
-              });
-            }} required />
+            }} required={!imageFile} />
           </label>
           {imagePreviewUrl && <div className={styles.images}>
             <img src={imagePreviewUrl} alt="Selected product image" />
           </div>}
-          <button type="submit" disabled={uploadingImage || !imageFile}>
+          <button type="submit" disabled={writing || !imageFile || (product.images?.length ?? 0) >= 5}>
             {uploadingImage ? "Uploading…" : "Upload image"}
           </button>
           {imageError && <span className="sr-only">{imageError}</span>}
         </form>}
-        {(product.images?.length ?? 0) > 0 && <section className={styles.images} aria-label="Product images">
-          {product.images?.map((image) => <img
-            key={image.imageId}
-            src={vendorProductImageUrl(vendorId, productId, image.imageId)}
-            alt={product.productName}
-          />)}
+        {(!guided || currentStep === "images") && (product.images?.length ?? 0) > 0 && <section className={styles.images} aria-label="Product images">
+          {product.images?.map((image, index) => <div key={image.imageId} className={styles.imageItem}>
+            <img src={vendorProductImageUrl(vendorId, productId, image.imageId)} alt={`${product.productName} ${index + 1}`} />
+            {guided && !image.variantId && <div className={styles.imageActions}>
+              <span>{index === 0 ? "Cover photo" : `Image ${index + 1}`}</span>
+              {gallery.length > 1 && <>
+                <button type="button" aria-label={`Move image ${index + 1} earlier`} aria-disabled={writing || index === 0}
+                  onClick={() => void moveImage(image.imageId, -1)}>Move earlier</button>
+                <button type="button" aria-label={`Move image ${index + 1} later`} aria-disabled={writing || index >= gallery.length - 1}
+                  onClick={() => void moveImage(image.imageId, 1)}>Move later</button>
+              </>}
+            </div>}
+            {guided && (imageToRemove === image.imageId ? <div role="group" aria-label={`Confirm removal of image ${index + 1}`}>
+              <button type="button" onClick={() => void removeImage()} disabled={writing}>Confirm removal</button>
+              <button type="button" onClick={() => setImageToRemove(null)} disabled={writing}>Cancel</button>
+            </div> : <button type="button" onClick={() => setImageToRemove(image.imageId)} disabled={writing}>Remove image {index + 1}</button>)}
+          </div>)}
+          {galleryError && <p className={styles.error} role="alert">{galleryError}</p>}
         </section>}
-        <section className={styles.publication} aria-label="Publication requirements">
+        {guided && currentStep === "images" && (product.images?.length ?? 0) > 0 &&
+          <Link className={styles.continue} href={stepHref("attributes")} scroll={false}>Continue to category attributes</Link>}
+        {(!guided || currentStep === "review") && <section className={styles.publication} aria-label="Publication requirements">
           <h2>Publication checklist</h2>
           {publication ? <ul>
-            <li>{publication.hasCategory ? "✓" : "○"} Active category</li>
-            <li>{publication.hasActiveImage ? "✓" : "○"} Product image</li>
-            <li>{publication.hasActiveDefaultVariant ? "✓" : "○"} Active default variant</li>
-            <li>{publication.hasCompleteListing ? "✓" : "○"} Listing with price, currency, and availability</li>
-            <li>{publication.hasRequiredAttributes ? "✓" : "○"} Required category attributes</li>
+            <li>{publication.hasCategory ? "✓" : "○"} {guided && !publication.hasCategory ? <Link href={stepHref("basics")}>Select an active category</Link> : "Active category"}</li>
+            <li>{publication.hasActiveImage ? "✓" : "○"} {guided && !publication.hasActiveImage ? <Link href={stepHref("images")}>Add a product image</Link> : "Product image"}</li>
+            <li>{publication.hasActiveDefaultVariant ? "✓" : "○"} {guided && !publication.hasActiveDefaultVariant ? <Link href={stepHref("price-stock")}>Add a variant</Link> : "Active default variant"}</li>
+            <li>{publication.hasCompleteListing ? "✓" : "○"} {guided && !publication.hasCompleteListing ? <Link href={stepHref("price-stock")}>Confirm price, currency, and stock</Link> : "Listing with price, currency, and confirmed stock"}</li>
+            <li>{publication.hasRequiredAttributes ? "✓" : "○"} {guided && !publication.hasRequiredAttributes ? <Link href={stepHref("attributes")}>Complete the required category attributes</Link> : "Required category attributes"}</li>
+            {publication.hasValidDescription !== undefined && (
+              <li>{publication.hasValidDescription ? "✓" : "○"} {guided && !publication.hasValidDescription ? <Link href={stepHref("basics")}>Write a description of 120–500 characters</Link> : "Description between 120 and 500 characters"}</li>
+            )}
           </ul> : <p>Checking publication requirements…</p>}
           {canPublish && product.productStatus === "draft" && <button
             type="button"
             disabled={publishing || !publication || !publication.hasCategory || !publication.hasActiveImage ||
-              !publication.hasActiveDefaultVariant || !publication.hasCompleteListing || !publication.hasRequiredAttributes}
+              !publication.hasActiveDefaultVariant || !publication.hasCompleteListing || !publication.hasRequiredAttributes ||
+              publication.hasValidDescription === false}
             onClick={publishProduct}
           >{publishing ? "Publishing…" : "Publish product"}</button>}
+          {guided && !canPublish && <p>A store owner or manager can publish this draft.</p>}
           {publicationError && <p className={styles.error} role="alert">{publicationError}</p>}
-        </section>
+        </section>}
+        {(!guided || currentStep === "price-stock" || currentStep === "review") && <>
         <h2>Listings</h2>
         {product.listings.length === 0 ? <p>No current listings for this product.</p> : <>
           <div className={styles.tableWrap}><table>
             <thead><tr><th>Variant</th><th>Listing</th><th>Status</th><th>Price</th><th>Availability</th><th>Available stock</th></tr></thead>
             <tbody>{product.listings.map((listing) => <tr key={listing.listingId}>
-              <td>{[listing.color, listing.size, listing.variantCode].filter(Boolean).join(" · ") || "Variant"}</td>
+              <td>{[listing.color, listing.size, listing.variantCode].filter(Boolean).join(" · ") || "Variant"}{listing.sku && <small className={styles.sku}>SKU {listing.sku}</small>}</td>
               <td><code>{listing.listingId}</code></td>
               <td>{listing.listingStatus}</td>
               <td>{listing.price === null || listing.currency === null ? "Unknown" : `${listing.currency} ${listing.price.toLocaleString()}`}</td>
@@ -722,13 +832,21 @@ export default function VendorProductPage() {
             </tr>)}</tbody>
           </table></div>
           {product.hasMoreListings && <p>Showing the first 50 listings.</p>}
-          {canEdit && <section className={styles.stockEditors} aria-label="Update listing stock">
+          {canEdit && (!guided || currentStep === "price-stock") && <section className={styles.stockEditors} aria-label="Update listing stock">
             <h2>Update stock and availability</h2>
-            {product.listings.map((listing) => <StockEditor key={listing.listingId}
+            {product.listings.map((listing) => guided ? <details key={listing.listingId} className={styles.listingEditor}>
+              <summary>Manage {listing.variantCode ?? "listing"}</summary>
+              <ListingPriceEditor key={`${listing.listingId}:${listing.price}:${listing.currency}:${listing.allowCustomerOffers}`}
+                vendorId={vendorId} productId={productId} listing={listing} onSaved={refreshProduct} />
+              <StockEditor vendorId={vendorId} productId={productId} listing={listing} onSaved={refreshProduct} />
+            </details> : <StockEditor key={listing.listingId}
               vendorId={vendorId} productId={productId} listing={listing} onSaved={refreshProduct} />)}
           </section>}
         </>}
         <p className={styles.note}>Stock marked unknown has not been reported; it is not zero.</p>
+        {guided && currentStep === "price-stock" && product.listings.length > 0 &&
+          <Link className={styles.continue} href={stepHref("images")} scroll={false}>Continue to images</Link>}
+        </>}
       </> : null}
     </section>
   </main>;

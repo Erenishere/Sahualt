@@ -17,7 +17,7 @@ public sealed class PhaseOneCommerceRegressionTests
     public async Task VendorReadOfUnacceptedOrderReturnsNoFullContactInPayload()
     {
         await using var fixture = await Fixture.CreateAsync();
-        var controller = new VendorCommerceController(fixture.Store)
+        var controller = new VendorCommerceController(fixture.Store, new PostgresVendorAccessReader(fixture.RuntimeDataSource))
         {
             ControllerContext = new ControllerContext
             {
@@ -49,6 +49,11 @@ public sealed class PhaseOneCommerceRegressionTests
         var accepted = Assert.Single(await fixture.Store.GetVendorOrdersAsync(fixture.Owner, fixture.Vendor, null, 50, default));
         Assert.Equal(Fixture.Phone, accepted.Delivery.Phone);
         Assert.Equal(Fixture.Address, accepted.Delivery.AddressLine1);
+
+        controller.HttpContext.User = new ClaimsPrincipal(new ClaimsIdentity(
+            [new Claim(ClaimTypes.NameIdentifier, fixture.Buyer.ToString())], "test"));
+        Assert.IsType<NotFoundResult>(await controller.GetOrders(fixture.Vendor, null));
+        Assert.IsType<NotFoundResult>(await controller.GetOffers(fixture.Vendor, null));
     }
 
     [PostgresIntegrationFact]

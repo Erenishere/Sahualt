@@ -56,7 +56,9 @@ public sealed class VendorAssistantService(IVendorCatalogReader catalogReader, T
             if (!facts.HasCategory) blockers.Add("an active category is missing");
             if (!facts.HasActiveImage) blockers.Add("an active image is missing");
             if (!facts.HasActiveDefaultVariant) blockers.Add("an active default variant is missing");
-            if (!facts.HasCompleteListing) blockers.Add("a listing with price, currency, and known availability is missing");
+            if (!facts.HasCompleteListing) blockers.Add("a listing with price, currency, and confirmed stock is missing");
+            if (!facts.HasRequiredAttributes) blockers.Add("required category attributes are missing");
+            if (!facts.HasValidDescription) blockers.Add("the description must be 120–500 characters");
 
             var answer = blockers.Count == 0
                 ? $"{facts.ProductName} meets the catalog requirements checked here. Publishing still requires the normal backend workflow."

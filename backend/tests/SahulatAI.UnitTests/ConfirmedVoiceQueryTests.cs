@@ -1,4 +1,4 @@
-using System.Text;
+using Microsoft.AspNetCore.DataProtection;
 using SahulatAI.Application.Features.Marketplace;
 using SahulatAI.Infrastructure.ML;
 using SahulatAI.Infrastructure.Persistence;
@@ -11,10 +11,10 @@ public sealed class ConfirmedVoiceQueryTests
     public async Task CorrectedQueryContainsNoTraceOfRawTranscript()
     {
         var probe = new EmbeddingProbe();
-        var search = new PostgresFashionClipCatalogSearchService(null!, probe);
+        var search = new PostgresFashionClipCatalogSearchService(null!, probe, new EphemeralDataProtectionProvider());
         // Stop at the inference boundary so no database or real model is needed.
         await Assert.ThrowsAsync<ProbeComplete>(() => search.SearchMultimodalAsync(
-            "cotton blue kurta", null, null, Encoding.UTF8.GetBytes("wrong raw red dress"),
+            "cotton blue kurta", null, null, true,
             "ur", null, null, 24, Filters, default));
         Assert.Equal("cotton blue kurta", probe.Query);
         Assert.DoesNotContain("red dress", probe.Query);
@@ -24,9 +24,9 @@ public sealed class ConfirmedVoiceQueryTests
     public async Task RecordingWithoutReviewedTextNeverRunsRetrieval()
     {
         var probe = new EmbeddingProbe();
-        var search = new PostgresFashionClipCatalogSearchService(null!, probe);
+        var search = new PostgresFashionClipCatalogSearchService(null!, probe, new EphemeralDataProtectionProvider());
         await Assert.ThrowsAsync<ArgumentException>(() => search.SearchMultimodalAsync(
-            " ", null, null, [1], "ps", null, null, 24, Filters, default));
+            " ", [1], "image/png", true, "ps", null, null, 24, Filters, default));
         Assert.Null(probe.Query);
     }
 

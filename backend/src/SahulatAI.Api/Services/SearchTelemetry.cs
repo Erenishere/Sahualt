@@ -70,10 +70,11 @@ public sealed class SearchTelemetryFilter(SearchTelemetry telemetry) : IAsyncAct
                 { "semantic" => "semantic", "hybrid" => "hybrid", "image" => "image", _ => "keyword" },
                 page.Items.Select(x => x.ProductId).ToArray(), !string.IsNullOrWhiteSpace(page.Query),
                 page.Mode == "image", HasFlag(context, "voice")),
-            FashionClipCatalogSearchPage page => (context.ActionDescriptor.RouteValues["action"] switch
-                { "Text" => "fashionclip_text", "Image" => "fashionclip_image", _ => "fashionclip_multimodal" },
-                page.Results.Select(x => x.Product.ProductId).ToArray(), !string.IsNullOrWhiteSpace(page.Query),
-                HasFile(context, "image"), HasFile(context, "audio")),
+            FashionClipCatalogSearchPage page => (
+                page.Language is not null ? "fashionclip_multimodal" :
+                page.Modalities?.Contains("image") == true ? "fashionclip_image" : "fashionclip_text",
+                page.Results.Select(x => x.Product.ProductId).ToArray(), page.Modalities?.Contains("text") == true,
+                page.Modalities?.Contains("image") == true, page.Modalities?.Contains("voice") == true),
             _ => ("", Array.Empty<Guid>(), false, false, false)
         };
         if (mode.Length == 0) return;
@@ -91,9 +92,6 @@ public sealed class SearchTelemetryFilter(SearchTelemetry telemetry) : IAsyncAct
 
     private static bool HasText(ActionExecutingContext context, string key) =>
         context.ActionArguments.TryGetValue(key, out var value) && value is string text && !string.IsNullOrWhiteSpace(text);
-
-    private static bool HasFile(ActionExecutingContext context, string key) =>
-        context.ActionArguments.TryGetValue(key, out var value) && value is IFormFile;
 
     private static bool HasFlag(ActionExecutingContext context, string key) =>
         context.ActionArguments.TryGetValue(key, out var value) && value is true;

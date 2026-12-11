@@ -380,3 +380,19 @@
 .actions button, .form button, .counterRow button { border-radius: 8px; box-shadow: none; }
 .contactCard { min-width: 0; padding: 16px; border: 1px solid #ebe5df; border-radius: 8px; background: #f8f5ed; }
 .contactMasked { display: inline-flex; padding: 6px 10px; border: 1px solid #f2d596; border-radius: 4px; background: #fef3c7; color: #80530b !important; font-size: 12px !important; font-weight: 700; }
+
+.metrics { gap: 1px; overflow: hidden; padding: 1px; border-radius: 12px; background: var(--line); }
+.metrics .metric { min-height: 122px; padding: 18px; border: 0; border-radius: 0; background: var(--white); }
+.metrics .metric::before { content: none; }
+.metrics .metric:hover { transform: none; box-shadow: none; }
+.metrics .metric b { margin-block: 6px; font-family: var(--font-sans); font-weight: 650; color: var(--ink); }
+.metrics .metric small { font-size: 13px; font-weight: 500; letter-spacing: normal; text-transform: none; color: var(--muted); }
+.metrics .metric a { color: var(--green-900); font-size: 12px; text-underline-offset: 3px; }
+.headerActions { display: flex; flex-wrap: wrap; gap: 8px; }
+.headerActions .storefrontLink { display: inline-flex; align-items: center; gap: 8px; border-radius: var(--radius-control); box-shadow: none; }
+.headerActions .primaryAction { border-color: var(--brand); background: var(--brand); color: var(--white); }
+.headerActions .primaryAction:hover { border-color: var(--brand-hover); background: var(--brand-hover); color: var(--white); }
+@media (max-width: 650px) {
+  .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .metrics .metric { padding: 14px; }
+}

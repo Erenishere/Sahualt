@@ -33,12 +33,13 @@ public sealed class PostgresCatalogSearchService(
             {
                 var items = await FilterSummariesAsync(ids, category, vendorSlug, limit, cancellationToken);
                 if (items.Count > 0)
-                    return new CatalogSearchPage(mode, normalized, items, null);
+                    return new CatalogSearchPage("keyword-fallback", normalized, items, null);
             }
         }
 
         var page = await catalog.SearchAsync(normalized, category, vendorSlug, after, limit, null, cancellationToken);
-        return new CatalogSearchPage(mode == "semantic" ? "keyword-fallback" : mode, normalized, page.Items, page.NextAfter);
+        return new CatalogSearchPage(mode is "semantic" or "hybrid" ? "keyword-fallback" : mode,
+            normalized, page.Items, page.NextAfter);
     }
 
     public async Task<CatalogSearchPage> SearchByImageAsync(
@@ -48,13 +49,15 @@ public sealed class PostgresCatalogSearchService(
         CancellationToken cancellationToken)
     {
         if (limit is < 1 or > 50) limit = 24;
-        var visual = await ml.SearchImageAsync(image, mediaType, Math.Min(limit, 50), cancellationToken);
+        // Eligibility is checked after ranking, so request additional candidates to fill
+        // the page when leading matches are unpublished or out of stock.
+        var visual = await ml.SearchImageAsync(image, mediaType, Math.Min(limit * 2, 100), cancellationToken);
         var source = mlOptions.Value.VisualSourceSystem
             ?? throw new MlInferenceException("Visual source system is not configured.");
         var ids = await ResolveExternalProductIdsAsync(
             source, visual.Matches.Select(m => m.ExternalProductId).ToArray(), cancellationToken);
-        var items = await catalog.ListSummariesByProductIdsAsync(ids.Take(limit).ToArray(), cancellationToken);
-        return new CatalogSearchPage("image", null, items, null);
+        var items = await catalog.ListSummariesByProductIdsAsync(ids, cancellationToken);
+        return new CatalogSearchPage("image", null, items.Take(limit).ToArray(), null);
     }
 
     private async Task<List<Guid>> SemanticProductIdsAsync(string query, int limit, CancellationToken cancellationToken)
@@ -128,22 +131,30 @@ public sealed class PostgresCatalogSearchService(
         const string directSql = """
             SELECT p.id FROM catalog.products p
             JOIN catalog.vendors v ON v.id = p.vendor_id
-            WHERE p.id = @id AND p.status = 'published' AND p.archived_at IS NULL AND v.status = 'active'
+            WHERE p.id = ANY(@ids) AND p.status = 'published' AND p.archived_at IS NULL AND v.status = 'active'
             """;
+        var directIds = externalIds.Where(id => !map.ContainsKey(id))
+            .Select(id => Guid.TryParse(id, out var parsed) ? parsed : Guid.Empty)
+            .Where(id => id != Guid.Empty).Distinct().ToArray();
+        var directMatches = new HashSet<Guid>();
+        if (directIds.Length > 0)
+        {
+            await using var direct = reader.CreateCommand(directSql);
+            direct.Parameters.AddWithValue("ids", directIds);
+            await using var result = await direct.ExecuteReaderAsync(cancellationToken);
+            while (await result.ReadAsync(cancellationToken)) directMatches.Add(result.GetGuid(0));
+        }
         var ordered = new List<Guid>();
+        var seen = new HashSet<Guid>();
         foreach (var external in externalIds)
         {
             if (map.TryGetValue(external, out var mapped))
             {
-                ordered.Add(mapped);
+                if (seen.Add(mapped)) ordered.Add(mapped);
                 continue;
             }
-            if (!Guid.TryParse(external, out var productId)) continue;
-            await using var direct = reader.CreateCommand(directSql);
-            direct.Parameters.AddWithValue("id", productId);
-            var scalar = await direct.ExecuteScalarAsync(cancellationToken);
-            if (scalar is Guid resolved)
-                ordered.Add(resolved);
+            if (Guid.TryParse(external, out var productId) &&
+                directMatches.Contains(productId) && seen.Add(productId)) ordered.Add(productId);
         }
         return ordered;
     }

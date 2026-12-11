@@ -33,7 +33,7 @@ type SahulatBrandProps = {
 
 export function SahulatBrand({
   className,
-  descriptor = "AI COMMERCE",
+  descriptor,
   href,
   onClick,
   inverse = false,
@@ -46,7 +46,7 @@ export function SahulatBrand({
       <SahulatMark className="sahulat-brand-mark" />
       <span className="sahulat-brand-copy">
         <b>Sahulat</b>
-        <small>{descriptor}</small>
+        {descriptor && <small>{descriptor}</small>}
       </span>
     </>
   );

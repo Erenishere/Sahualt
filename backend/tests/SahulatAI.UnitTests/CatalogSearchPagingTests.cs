@@ -188,6 +188,10 @@ public sealed class CatalogSearchPagingTests
                 Assert.NotNull(fallbackSecond);
                 Assert.Equal("keyword-fallback", fallbackSecond.Mode);
                 Assert.NotEqual(Assert.Single(fallbackFirst.Items).ProductId, Assert.Single(fallbackSecond.Items).ProductId);
+                var hybridFallback = await client.GetFromJsonAsync<CatalogSearchPage>(
+                    $"/api/v1/catalog/search?vendor={vendorSlug}&mode=hybrid&limit=1");
+                Assert.NotNull(hybridFallback);
+                Assert.Equal("keyword-fallback", hybridFallback.Mode);
                 using var invalid = await client.GetAsync($"/api/v1/catalog/products?vendor={vendorSlug}&sort=rating");
                 Assert.Equal(HttpStatusCode.BadRequest, invalid.StatusCode);
             }

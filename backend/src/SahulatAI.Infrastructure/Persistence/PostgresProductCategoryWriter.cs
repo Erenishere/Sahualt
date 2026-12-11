@@ -1,13 +1,15 @@
 using Npgsql;
+using NpgsqlTypes;
 using SahulatAI.Application.Features.Catalog;
 
 namespace SahulatAI.Infrastructure.Persistence;
 
 public sealed class PostgresProductCategoryWriter(CatalogWriterDataSource writer) : IProductCategoryWriter
 {
-    public async Task<bool> SetAsync(Guid userId, Guid vendorId, Guid productId, Guid categoryId,
+    public async Task<bool> SetAsync(Guid userId, Guid vendorId, Guid productId, SetProductCategory request,
         CancellationToken cancellationToken)
     {
+        var categoryId = request.CategoryId;
         await using var connection = await writer.DataSource.OpenConnectionAsync(cancellationToken);
         await using var transaction = await connection.BeginTransactionAsync(cancellationToken);
 
@@ -66,7 +68,8 @@ public sealed class PostgresProductCategoryWriter(CatalogWriterDataSource writer
 
         const string updateSql = """
             UPDATE catalog.products p
-            SET category_id = @category_id, updated_by_user_id = @user_id, updated_at = now()
+            SET category_id = @category_id, name = COALESCE(@name, p.name),
+                description = COALESCE(@description, p.description), updated_by_user_id = @user_id, updated_at = now()
             WHERE p.id = @product_id AND p.vendor_id = @vendor_id AND p.status = 'draft'
               AND p.archived_at IS NULL
               AND EXISTS (
@@ -84,6 +87,8 @@ public sealed class PostgresProductCategoryWriter(CatalogWriterDataSource writer
             """;
         await using var update = new NpgsqlCommand(updateSql, connection, transaction);
         AddScope(update, userId, vendorId, productId, categoryId);
+        update.Parameters.Add("name", NpgsqlDbType.Text).Value = (object?)request.Name ?? DBNull.Value;
+        update.Parameters.Add("description", NpgsqlDbType.Text).Value = (object?)request.Description ?? DBNull.Value;
         if (await update.ExecuteNonQueryAsync(cancellationToken) != 1) return false;
 
         await transaction.CommitAsync(cancellationToken);
@@ -102,6 +107,6 @@ public sealed class PostgresProductCategoryWriter(CatalogWriterDataSource writer
 
 public sealed class UnavailableProductCategoryWriter : IProductCategoryWriter
 {
-    public Task<bool> SetAsync(Guid userId, Guid vendorId, Guid productId, Guid categoryId,
+    public Task<bool> SetAsync(Guid userId, Guid vendorId, Guid productId, SetProductCategory request,
         CancellationToken cancellationToken) => throw new CatalogWriteUnavailableException();
 }

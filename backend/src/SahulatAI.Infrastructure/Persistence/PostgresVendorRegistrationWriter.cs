@@ -13,9 +13,11 @@ public sealed class PostgresVendorRegistrationWriter(RegistrationDataSource data
         await using var connection = await dataSource.DataSource.OpenConnectionAsync(cancellationToken);
         await using var transaction = await connection.BeginTransactionAsync(cancellationToken);
 
+        // This Development-only writer follows local customer registration. The
+        // pending status still prevents sign-in until an admin activates the vendor.
         const string userSql = """
-            INSERT INTO iam.users (email, email_normalized, password_hash, display_name, status)
-            VALUES (@email, @normalized_email, @password_hash, @contact_name, 'pending')
+            INSERT INTO iam.users (email, email_normalized, password_hash, display_name, status, email_verified_at)
+            VALUES (@email, @normalized_email, @password_hash, @contact_name, 'pending', now())
             ON CONFLICT (email_normalized) DO NOTHING
             RETURNING id
             """;

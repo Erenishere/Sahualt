@@ -191,28 +191,8 @@ export async function searchFashionClipCatalogText(params: {
   );
 }
 
-export async function searchFashionClipCatalogImage(file: File, params: {
-  category?: string;
-  vendor?: string;
-  minPrice?: number;
-  maxPrice?: number;
-  attributes?: { key: string; value: string }[];
-  limit?: number;
-} = {}): Promise<FashionClipCatalogPage> {
-  const form = new FormData();
-  form.append("image", file);
-  if (params.category) form.append("category", params.category);
-  if (params.vendor) form.append("vendor", params.vendor);
-  if (params.minPrice !== undefined) form.append("minimumPrice", String(params.minPrice));
-  if (params.maxPrice !== undefined) form.append("maximumPrice", String(params.maxPrice));
-  form.append("currency", "PKR");
-  form.append("limit", String(params.limit ?? 24));
-  for (const attribute of params.attributes ?? []) {
-    form.append("attribute", `${attribute.key}:${attribute.value}`);
-  }
-  return backendPostForm<FashionClipCatalogPage>(
-    "/api/v1/catalog/search/experimental/fashionclip/image", form,
-  );
+export function continueFashionClipCatalogSearch(cursor: string): Promise<FashionClipCatalogPage> {
+  return backendPost<FashionClipCatalogPage>("/api/v1/catalog/search/experimental/fashionclip/page", { cursor });
 }
 
 export type MultimodalSearchOptions = {
@@ -227,14 +207,13 @@ export type MultimodalSearchOptions = {
 export async function searchFashionClipCatalogMultimodal(params: MultimodalSearchOptions & {
   query?: string;
   image?: File;
-  recordingProvenance?: File;
+  reviewedVoice?: boolean;
   language: "en" | "ur" | "sd" | "ps";
-}): Promise<FashionClipCatalogPage> {
+}, signal?: AbortSignal): Promise<FashionClipCatalogPage> {
   const form = new FormData();
   if (params.query) form.append("query", params.query);
   if (params.image) form.append("image", params.image);
-  // The API keeps the legacy audio field for provenance; query is already reviewed text.
-  if (params.recordingProvenance) form.append("audio", params.recordingProvenance);
+  if (params.reviewedVoice) form.append("reviewedVoice", "true");
   form.append("language", params.language);
   if (params.category) form.append("category", params.category);
   if (params.vendor) form.append("vendor", params.vendor);
@@ -244,7 +223,7 @@ export async function searchFashionClipCatalogMultimodal(params: MultimodalSearc
   form.append("limit", String(params.limit ?? 24));
   for (const attribute of params.attributes ?? []) form.append("attribute", `${attribute.key}:${attribute.value}`);
   return backendPostForm<FashionClipCatalogPage>(
-    "/api/v1/catalog/search/experimental/fashionclip/multimodal", form,
+    "/api/v1/catalog/search/experimental/fashionclip/multimodal", form, signal,
   );
 }
 

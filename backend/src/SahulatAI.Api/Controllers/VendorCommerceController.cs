@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 using Npgsql;
+using SahulatAI.Application.Features.Assistant;
 using SahulatAI.Application.Features.Marketplace;
 
 namespace SahulatAI.Api.Controllers;
@@ -10,7 +11,7 @@ namespace SahulatAI.Api.Controllers;
 [ApiController]
 [Authorize]
 [Route("api/v1/vendors/{vendorId:guid}/commerce")]
-public sealed class VendorCommerceController(ICommerceStore commerce) : ControllerBase
+public sealed class VendorCommerceController(ICommerceStore commerce, IVendorAccessReader access) : ControllerBase
 {
     private static readonly HashSet<string> OfferStatuses =
         ["pending", "countered", "accepted", "rejected", "withdrawn", "expired", "converted"];
@@ -43,8 +44,11 @@ public sealed class VendorCommerceController(ICommerceStore commerce) : Controll
         [FromQuery] int limit = 50, CancellationToken cancellationToken = default, [FromQuery] Guid? before = null)
     {
         if (!ValidFilter(status, OfferStatuses) || limit is < 1 or > 100 || before == Guid.Empty) return InvalidFilter();
-        return await Invoke(async userId => Ok(await commerce.GetVendorOffersAsync(
-            userId, vendorId, Normalize(status), limit, cancellationToken, before)));
+        return await Invoke(async userId =>
+        {
+            if (!await access.HasActiveMembershipAsync(userId, vendorId, cancellationToken)) return NotFound();
+            return Ok(await commerce.GetVendorOffersAsync(userId, vendorId, Normalize(status), limit, cancellationToken, before));
+        });
     }
 
     public sealed record OfferDecisionRequest(string? Action, decimal? CounterPrice, DateTimeOffset? ExpectedUpdatedAt = null);
@@ -90,8 +94,11 @@ public sealed class VendorCommerceController(ICommerceStore commerce) : Controll
         [FromQuery] int limit = 50, CancellationToken cancellationToken = default)
     {
         if (!ValidFilter(status, OrderStatuses) || limit is < 1 or > 100) return InvalidFilter();
-        return await Invoke(async userId => Ok(await commerce.GetVendorOrdersAsync(
-            userId, vendorId, Normalize(status), limit, cancellationToken)));
+        return await Invoke(async userId =>
+        {
+            if (!await access.HasActiveMembershipAsync(userId, vendorId, cancellationToken)) return NotFound();
+            return Ok(await commerce.GetVendorOrdersAsync(userId, vendorId, Normalize(status), limit, cancellationToken));
+        });
     }
 
     public sealed record OrderStatusRequest(string? Status);

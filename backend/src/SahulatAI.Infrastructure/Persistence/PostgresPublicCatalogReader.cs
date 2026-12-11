@@ -117,7 +117,7 @@ public sealed class PostgresPublicCatalogReader(
             LEFT JOIN LATERAL (
                 SELECT pi.id FROM catalog.product_images pi
                 WHERE pi.product_id = p.id AND pi.status = 'active' AND pi.archived_at IS NULL
-                ORDER BY pi.is_primary DESC, pi.sort_order, pi.id LIMIT 1
+                ORDER BY (pi.variant_id IS NULL) DESC, pi.is_primary DESC, pi.sort_order, pi.id LIMIT 1
             ) image ON true
             WHERE p.status = 'published' AND p.archived_at IS NULL AND v.status = 'active'
               AND priced.currency = @price_currency
@@ -225,7 +225,7 @@ public sealed class PostgresPublicCatalogReader(
             LEFT JOIN LATERAL (
                 SELECT pi.id FROM catalog.product_images pi
                 WHERE pi.product_id = p.id AND pi.status = 'active' AND pi.archived_at IS NULL
-                ORDER BY pi.is_primary DESC, pi.sort_order, pi.id LIMIT 1
+                ORDER BY (pi.variant_id IS NULL) DESC, pi.is_primary DESC, pi.sort_order, pi.id LIMIT 1
             ) image ON true
             WHERE p.id = ANY(@product_ids)
               AND p.status = 'published' AND p.archived_at IS NULL AND v.status = 'active'
@@ -257,7 +257,7 @@ public sealed class PostgresPublicCatalogReader(
             LEFT JOIN LATERAL (
                 SELECT pi.id FROM catalog.product_images pi
                 WHERE pi.product_id = p.id AND pi.status = 'active' AND pi.archived_at IS NULL
-                ORDER BY pi.is_primary DESC, pi.sort_order, pi.id LIMIT 1
+                ORDER BY (pi.variant_id IS NULL) DESC, pi.is_primary DESC, pi.sort_order, pi.id LIMIT 1
             ) image ON true
             WHERE p.id = @product_id AND p.status = 'published' AND p.archived_at IS NULL
               AND v.status = 'active'
@@ -331,6 +331,20 @@ public sealed class PostgresPublicCatalogReader(
             vendorSlug, vendorDescription, category, imageId, listings, images, specifications);
     }
 
+    public async Task<bool> WasArchivedAfterPublicationAsync(Guid productId, CancellationToken cancellationToken)
+    {
+        const string sql = """
+            SELECT EXISTS (
+                SELECT 1 FROM catalog.products p
+                JOIN catalog.vendors v ON v.id = p.vendor_id AND v.status = 'active'
+                WHERE p.id = @product_id AND p.status = 'archived' AND p.published_at IS NOT NULL
+            )
+            """;
+        await using var command = reader.CreateCommand(sql);
+        command.Parameters.AddWithValue("product_id", productId);
+        return await command.ExecuteScalarAsync(cancellationToken) is true;
+    }
+
     private async Task<IReadOnlyList<PublicProductImage>> ReadPublicImagesAsync(
         Guid productId, CancellationToken cancellationToken)
     {
@@ -340,7 +354,7 @@ public sealed class PostgresPublicCatalogReader(
             JOIN catalog.vendors v ON v.id = p.vendor_id
             WHERE im.product_id = @product_id AND im.status = 'active' AND im.archived_at IS NULL
               AND p.status = 'published' AND p.archived_at IS NULL AND v.status = 'active'
-            ORDER BY im.is_primary DESC, im.sort_order, im.id
+            ORDER BY (im.variant_id IS NULL) DESC, im.is_primary DESC, im.sort_order, im.id
             """;
         await using var command = reader.CreateCommand(sql);
         command.Parameters.AddWithValue("product_id", productId);

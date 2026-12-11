@@ -23,19 +23,19 @@ GRANT USAGE ON SCHEMA iam, catalog, inventory, search TO sahulat_catalog_writer;
 GRANT SELECT (id, status) ON iam.users TO sahulat_catalog_writer;
 GRANT SELECT (vendor_id, user_id, status, role) ON iam.vendor_memberships TO sahulat_catalog_writer;
 GRANT SELECT (id, status) ON catalog.vendors TO sahulat_catalog_writer;
-GRANT INSERT (vendor_id, name, description, status, created_by_user_id, updated_by_user_id),
+GRANT INSERT (id, vendor_id, name, description, category_id, status, created_by_user_id, updated_by_user_id),
       UPDATE (name, description, category_id, status, published_at, archived_at, updated_by_user_id, updated_at),
-      SELECT (id, vendor_id, category_id, name, status, archived_at) ON catalog.products TO sahulat_catalog_writer;
+      SELECT (id, vendor_id, category_id, name, description, status, archived_at, created_by_user_id) ON catalog.products TO sahulat_catalog_writer;
 GRANT SELECT (id, status) ON catalog.categories TO sahulat_catalog_writer;
-GRANT INSERT (product_id, variant_code, color, size, status, is_default),
+GRANT INSERT (product_id, variant_code, sku, color, size, status, is_default),
       UPDATE (variant_code, sku, color, size, updated_at),
       SELECT (id, product_id, status, is_default, archived_at) ON catalog.product_variants TO sahulat_catalog_writer;
 GRANT INSERT (variant_id, price, currency, availability, allow_customer_offers, status),
       UPDATE (status, price, currency, availability, allow_customer_offers, updated_at),
       SELECT (id, variant_id, price, currency, availability, allow_customer_offers, status, archived_at) ON catalog.listings TO sahulat_catalog_writer;
-GRANT INSERT (product_id, storage_key, mime_type, width, height, sha256, status, is_primary),
-      UPDATE (status, archived_at, updated_at),
-      SELECT (id, product_id, variant_id, storage_key, status, is_primary, archived_at)
+GRANT INSERT (product_id, storage_key, mime_type, width, height, sha256, status, is_primary, sort_order),
+      UPDATE (status, archived_at, updated_at, is_primary, sort_order),
+      SELECT (id, product_id, variant_id, storage_key, status, is_primary, sort_order, archived_at)
       ON catalog.product_images TO sahulat_catalog_writer;
 GRANT INSERT (listing_id, on_hand_quantity),
       UPDATE (on_hand_quantity, updated_at),

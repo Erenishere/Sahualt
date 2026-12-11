@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { VendorHeader } from "@/components/vendor-header";
+import { VendorProductSteps } from "@/components/vendor-product-steps";
+import { useLocale } from "@/context/locale-context";
 import { backendGet, backendPost, BackendRequestError } from "@/services/backend-client";
 import { loginUrlFor } from "@/lib/route-policy";
 import styles from "./vendor-catalog.module.css";
@@ -16,20 +18,33 @@ type Product = {
   productStatus: string;
   hasCategory: boolean;
   hasRequiredAttributes?: boolean;
+  hasValidDescription?: boolean;
   hasActiveImage: boolean;
   hasActiveDefaultVariant: boolean;
   hasCompleteListing: boolean;
 };
 type CatalogPage = { items: Product[]; nextAfter: string | null };
 type CreatedDraft = { productId: string; productName: string; productStatus: string };
+type DraftFields = { name: string; description: string; categoryId: string; draftId?: string };
+type Category = { categoryId: string; name: string; parentId: string | null };
+const emptyDraft: DraftFields = { name: "", description: "", categoryId: "" };
+const publicationStatuses = ["draft", "published", "paused", "archived"] as const;
+
+function catalogEndpoint(vendorId: string, status: string, after?: string): string {
+  const query = new URLSearchParams();
+  if (status) query.set("status", status);
+  if (after) query.set("after", after);
+  return `/api/v1/vendors/${encodeURIComponent(vendorId)}/catalog/products${query.size ? `?${query}` : ""}`;
+}
 
 function missingRequirements(product: Product): string[] {
   const missing: string[] = [];
   if (!product.hasCategory) missing.push("active category");
   if (product.hasRequiredAttributes === false) missing.push("required category attributes");
+  if (product.hasValidDescription === false) missing.push("120–500 character description");
   if (!product.hasActiveImage) missing.push("active image");
   if (!product.hasActiveDefaultVariant) missing.push("active default variant");
-  if (!product.hasCompleteListing) missing.push("listing with price, currency, and availability");
+  if (!product.hasCompleteListing) missing.push("listing with price, currency, and confirmed stock");
   return missing;
 }
 
@@ -38,19 +53,113 @@ function errorMessage(error: unknown): string {
   return "Catalog is unavailable. Please try again.";
 }
 
+function CreateDraftForm({ userId, vendorId, onSaving }: {
+  userId: string; vendorId: string; onSaving: (saving: boolean) => void;
+}) {
+  const router = useRouter();
+  const key = `sahulat-new-product:${userId}:${vendorId}`;
+  const [fields, setFields] = useState<DraftFields>(emptyDraft);
+  const [categories, setCategories] = useState<Category[] | null>(null);
+  const [categoryError, setCategoryError] = useState("");
+  const [error, setError] = useState("");
+  const [saving, setSaving] = useState(false);
+  const busy = useRef(false);
+  const selectedCategory = categories?.some(category => category.categoryId === fields.categoryId) ?? false;
+  const canSave = Boolean(fields.name.trim() && fields.description.trim() && (selectedCategory || fields.draftId));
+
+  useEffect(() => {
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(key) ?? "null") as DraftFields | null;
+      if (saved && typeof saved.name === "string" && typeof saved.description === "string" && typeof saved.categoryId === "string") setFields(saved);
+    } catch { /* The form remains usable if browser storage is unavailable. */ }
+  }, [key]);
+
+  useEffect(() => {
+    let active = true;
+    backendGet<Category[]>(`/api/v1/vendors/${encodeURIComponent(vendorId)}/catalog/categories`)
+      .then(result => { if (active) setCategories(result); })
+      .catch(reason => { if (active) setCategoryError(errorMessage(reason)); });
+    return () => { active = false; };
+  }, [vendorId]);
+
+  function update(next: DraftFields) {
+    setFields(next);
+    try { sessionStorage.setItem(key, JSON.stringify(next)); } catch { /* Keep the active form in memory. */ }
+  }
+
+  async function createDraft(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const name = fields.name.trim();
+    const description = fields.description.trim();
+    if (busy.current || !canSave) return;
+    busy.current = true;
+    setSaving(true);
+    onSaving(true);
+    setError("");
+    try {
+      const attempt = { ...fields, draftId: fields.draftId ?? crypto.randomUUID() };
+      update(attempt);
+      const product = await backendPost<CreatedDraft>(`/api/v1/vendors/${encodeURIComponent(vendorId)}/catalog/products`, {
+        ...attempt, name, description,
+      });
+      try { sessionStorage.removeItem(key); } catch { /* The saved draft is already on the server. */ }
+      const step = product.productName === name ? "price-stock" : "basics";
+      router.push(`/vendor/${encodeURIComponent(vendorId)}/products/${encodeURIComponent(product.productId)}?step=${step}`);
+    } catch (reason) {
+      setError(errorMessage(reason));
+      if (reason instanceof BackendRequestError && (reason.status === 400 || reason.status === 409)) {
+        update({ ...fields, draftId: undefined });
+      }
+      if (reason instanceof BackendRequestError && reason.status === 401) {
+        router.replace(loginUrlFor(window.location.pathname + window.location.search));
+      }
+    } finally {
+      busy.current = false;
+      setSaving(false);
+      onSaving(false);
+    }
+  }
+
+  return <form className={styles.createForm} onSubmit={createDraft}>
+    <h2>Basics</h2>
+    <label>Product name
+      <input value={fields.name} onChange={event => update({ ...fields, name: event.target.value })} maxLength={200} required disabled={saving || !!fields.draftId} />
+    </label>
+    <label>Description
+      <textarea value={fields.description} onChange={event => update({ ...fields, description: event.target.value })}
+        aria-describedby="draft-description-hint" maxLength={5000} rows={3} required disabled={saving || !!fields.draftId} />
+    </label>
+    <p id="draft-description-hint">Publication requires a description of 120–500 characters.</p>
+    <label>Product category
+      <select value={fields.categoryId} onChange={event => update({ ...fields, categoryId: event.target.value })} required disabled={saving || !!fields.draftId || !categories}>
+        <option value="">Select a category</option>
+        {categories?.map(category => <option key={category.categoryId} value={category.categoryId}>
+          {category.parentId ? "↳ " : ""}{category.name}
+        </option>)}
+      </select>
+    </label>
+    {categoryError && <p role="alert">{categoryError}</p>}
+    {error && <p role="alert">{error}</p>}
+    {error && fields.draftId && <p>Retry to recover your draft before making more edits.</p>}
+    <button type="submit" disabled={saving || !canSave}>
+      {saving ? "Saving draft…" : "Save draft and continue"}
+    </button>
+  </form>;
+}
+
 export function VendorCatalog({ createOnly = false }: { createOnly?: boolean }) {
   const router = useRouter();
+  const { t } = useLocale();
   const [checkingSession, setCheckingSession] = useState(true);
   const [session, setSession] = useState<Session | null>(null);
   const [vendorId, setVendorId] = useState("");
+  const [productStatus, setProductStatus] = useState("");
   const [products, setProducts] = useState<Product[]>([]);
   const [nextAfter, setNextAfter] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false);
   const [error, setError] = useState("");
   const [refreshVersion, setRefreshVersion] = useState(0);
-  const [name, setName] = useState("");
-  const [description, setDescription] = useState("");
   const [creating, setCreating] = useState(false);
   const requestEpoch = useRef(0);
 
@@ -93,7 +202,7 @@ export function VendorCatalog({ createOnly = false }: { createOnly?: boolean }) 
     setError("");
     if (!vendorId || createOnly) return;
     setLoading(true);
-    backendGet<CatalogPage>(`/api/v1/vendors/${encodeURIComponent(vendorId)}/catalog/products`)
+    backendGet<CatalogPage>(catalogEndpoint(vendorId, productStatus))
       .then((page) => {
         if (requestEpoch.current !== epoch) return;
         setProducts(page.items);
@@ -109,7 +218,7 @@ export function VendorCatalog({ createOnly = false }: { createOnly?: boolean }) 
         setError(errorMessage(reason));
       })
       .finally(() => { if (requestEpoch.current === epoch) setLoading(false); });
-  }, [vendorId, router, createOnly, refreshVersion]);
+  }, [vendorId, productStatus, router, createOnly, refreshVersion]);
 
   async function loadMore() {
     if (!vendorId || !nextAfter || loadingMore) return;
@@ -117,9 +226,7 @@ export function VendorCatalog({ createOnly = false }: { createOnly?: boolean }) 
     setLoadingMore(true);
     setError("");
     try {
-      const page = await backendGet<CatalogPage>(
-        `/api/v1/vendors/${encodeURIComponent(vendorId)}/catalog/products?after=${encodeURIComponent(nextAfter)}`,
-      );
+      const page = await backendGet<CatalogPage>(catalogEndpoint(vendorId, productStatus, nextAfter));
       if (requestEpoch.current !== epoch) return;
       const existingIds = new Set(products.map(product => product.productId));
       if (page.items.some(product => existingIds.has(product.productId)) || page.nextAfter === nextAfter ||
@@ -143,41 +250,15 @@ export function VendorCatalog({ createOnly = false }: { createOnly?: boolean }) 
     }
   }
 
-  async function createDraft(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const trimmedName = name.trim();
-    const trimmedDescription = description.trim();
-    if (!vendorId || !trimmedName || !trimmedDescription || creating) return;
-    const targetVendorId = vendorId;
-    setCreating(true);
-    setError("");
-    try {
-      const product = await backendPost<CreatedDraft>(
-        `/api/v1/vendors/${encodeURIComponent(targetVendorId)}/catalog/products`,
-        { name: trimmedName, description: trimmedDescription },
-      );
-      router.push(`/vendor/${encodeURIComponent(targetVendorId)}/products/${encodeURIComponent(product.productId)}`);
-    } catch (reason) {
-      if (reason instanceof BackendRequestError && reason.status === 401) {
-        setSession(null);
-        setVendorId("");
-      }
-      setError(errorMessage(reason));
-    } finally {
-      setCreating(false);
-    }
-  }
-
   const canEdit = session?.vendors.find((vendor) => vendor.vendorId === vendorId)?.role;
   const showCreateForm = canEdit === "owner" || canEdit === "manager" || canEdit === "staff";
 
   return <main className={styles.page}>
-    <VendorHeader />
+    <VendorHeader switchingDisabled={creating} />
     <section className={styles.panel} aria-labelledby="catalog-title">
-      <p className={styles.eyebrow}>Vendor workspace</p>
       <h1 id="catalog-title">{createOnly ? "Add a product" : "Your catalog"}</h1>
-      <p className={styles.intro}>{createOnly ? "Create a draft, then add its category, images, variants and listing before publication." : "Review products and the records needed for publication. This view does not change listings."}</p>
-      {createOnly && <Link className={styles.link} href="/vendor/catalog">Back to catalog</Link>}
+      <p className={styles.intro}>{createOnly ? "Save your draft as you add the information needed for publication." : "Review products and the records needed for publication."}</p>
+      {createOnly && <><Link className={styles.link} href="/vendor/catalog">Back to catalog</Link><VendorProductSteps current="basics" /></>}
 
       {checkingSession ? <p role="status">Checking your session…</p> : !session ? (
         <div className={styles.card}>
@@ -188,30 +269,20 @@ export function VendorCatalog({ createOnly = false }: { createOnly?: boolean }) 
       ) : session.vendors.length === 0 ? (
         <div className={styles.card}>Your account has no active vendor membership.</div>
       ) : <>
-        <label className={styles.vendorSelect}>Vendor
-          <select value={vendorId} disabled={creating} onChange={(event) => setVendorId(event.target.value)}>
-            {session.vendors.map((vendor) => <option key={vendor.vendorId} value={vendor.vendorId}>{vendor.displayName}</option>)}
+        {!createOnly && <label className={styles.vendorSelect}>{t("publicationStatus")}
+          <select aria-label={t("publicationStatus")} value={productStatus} onChange={(event) => setProductStatus(event.target.value)}>
+            <option value="">{t("currentCatalog")}</option>
+            {publicationStatuses.map(status => <option key={status} value={status}>{t(status)}</option>)}
           </select>
-        </label>
-        {!createOnly && showCreateForm && <Link className={styles.link} href="/vendor/products/new">Open product creation</Link>}
-        {showCreateForm && <form className={styles.createForm} onSubmit={createDraft}>
-          <h2>Add a draft product</h2>
-          <p>Start a product record for this vendor. It remains a draft; images, variants, listings, and publication are separate steps.</p>
-          <label>Product name
-            <input value={name} onChange={(event) => setName(event.target.value)} maxLength={200} required />
-          </label>
-          <label>Description
-            <textarea value={description} onChange={(event) => setDescription(event.target.value)} maxLength={5000} rows={3} required />
-          </label>
-          <button type="submit" disabled={creating || !name.trim() || !description.trim()}>
-            {creating ? "Creating…" : "Create draft"}
-          </button>
-        </form>}
+        </label>}
+        {!createOnly && showCreateForm && <Link className={styles.link} href="/vendor/products/new">Add a product</Link>}
+        {createOnly && showCreateForm && <CreateDraftForm key={`${session.userId}:${vendorId}`}
+          userId={session.userId} vendorId={vendorId} onSaving={setCreating} />}
         {createOnly && !showCreateForm && <p className={styles.card}>Your current role cannot create products. Contact the store owner or manager.</p>}
         {!createOnly && (loading ? <p role="status">Loading products…</p> : products.length === 0 && !error ? (
           <div className={styles.card}>
-            <h2>No products yet</h2>
-            <p>Draft products created by your team will appear here. No sample products are shown as live inventory.</p>
+            <h2>{productStatus ? t("emptyPublicationStatus") : "No products yet"}</h2>
+            <p>{productStatus ? t("choosePublicationStatus") : "Draft products created by your team will appear here."}</p>
           </div>
         ) : <div className={styles.tableWrap}>
           <table className={styles.table}>
@@ -219,11 +290,14 @@ export function VendorCatalog({ createOnly = false }: { createOnly?: boolean }) 
             <thead><tr><th scope="col">Product</th><th scope="col">Publication</th><th scope="col">Readiness</th><th scope="col">Action</th></tr></thead>
             <tbody>{products.map((product) => {
               const missing = missingRequirements(product);
+              const status = publicationStatuses.find(value => value === product.productStatus);
               return <tr key={product.productId}>
                 <th scope="row"><span className={styles.productName}>{product.productName}</span><small>{product.productId}</small></th>
-                <td><span className={styles.status}>{product.productStatus}</span></td>
-                <td>{missing.length === 0 ? <span className={styles.ready}>Ready for publication review</span> : <span className={styles.missing}>Needs: {missing.join(", ")}</span>}</td>
-                <td><Link className={styles.link} href={`/vendor/${encodeURIComponent(vendorId)}/products/${encodeURIComponent(product.productId)}`}>Open product</Link></td>
+                <td><span className={styles.status}>{status ? t(status) : product.productStatus}</span></td>
+                <td>{status === "archived" ? "—" :
+                  missing.length === 0 ? <span className={styles.ready}>Ready for publication review</span> : <span className={styles.missing}>Needs: {missing.join(", ")}</span>}</td>
+                <td>{status === "archived" ? t("readOnly") :
+                  <Link className={styles.link} href={`/vendor/${encodeURIComponent(vendorId)}/products/${encodeURIComponent(product.productId)}`}>Open product</Link>}</td>
               </tr>;
             })}</tbody>
           </table>

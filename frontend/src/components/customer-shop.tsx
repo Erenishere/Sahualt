@@ -2,9 +2,12 @@
 import { useFormNotifications } from "@/context/notification-context";
 /* eslint-disable @next/next/no-img-element */
 import Image from "next/image";
+import Link from "next/link";
+import { Icon } from "@/components/icon";
 import { FormEvent, ReactNode, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { VoiceSearchDialog, type VoiceLanguage } from "@/components/voice-search-dialog";
+import { LanguageSwitcher, useLocale } from "@/context/locale-context";
 import { SahulatBrand } from "@/components/sahulat-brand";
 import { ProductGallery } from "@/components/product-gallery";
 import { ProductInformation } from "@/components/product-information";
@@ -19,13 +22,14 @@ import { CustomerOrders } from "@/components/customer-orders";
 import { CustomerProductReviews } from "@/components/customer-product-reviews";
 import { useCart } from "@/context/cart-context";
 import type { CatalogCategory, PublicProductDetails, PublicProductSummary } from "@/types/marketplace";
-import { notFound } from "next/navigation";
+import { notFound, usePathname } from "next/navigation";
 import { useSession } from "@/context/session-context";
 import { canAccessRoute, defaultWorkspacePath, isCustomerOnlyRoute, loginUrlFor, postLoginPath } from "@/lib/route-policy";
 import { isHomepageProductEligible } from "@/lib/homepage-catalog";
 import { listingAvailability } from "@/lib/product-presentation";
 import { containDialogTab } from "@/lib/dialog-focus";
-import { priceFilterError, readCatalogSearchState, writeCatalogSearchState, type CatalogSearchState } from "@/lib/catalog-search-state";
+import { catalogSearchParams, priceFilterError, readCatalogSearchState, writeCatalogSearchState, type CatalogSearchState } from "@/lib/catalog-search-state";
+import { readAttachmentResults, saveAttachmentResults } from "@/lib/attachment-search-results";
 import { authErrors, type AuthMode } from "@/lib/auth-validation";
 import { recoveryOptions, requestRecovery, resetPassword } from "@/services/auth-recovery-api";
 import { BackendRequestError, backendGet } from "@/services/backend-client";
@@ -43,16 +47,16 @@ import {
   registerCustomer,
   searchCatalog,
   searchCatalogImage,
-  searchFashionClipCatalogImage,
+  continueFashionClipCatalogSearch,
   searchFashionClipCatalogText,
   searchFashionClipCatalogMultimodal,
-  type MultimodalSearchOptions,
   type CatalogSearchPage,
 } from "@/services/marketplace-api";
 
 const fashionClipPilotEnabled = process.env.NODE_ENV === "development" &&
   process.env.NEXT_PUBLIC_FASHIONCLIP_PILOT === "1";
 const fashionClipCatalogEnabled = process.env.NEXT_PUBLIC_FASHIONCLIP_CATALOG_ENABLED === "1";
+const legacyImageSearchEnabled = process.env.NEXT_PUBLIC_LEGACY_IMAGE_SEARCH_ENABLED === "1";
 
 function go(path: string) {
   if (path === "/profile") path = "/account";
@@ -81,21 +85,6 @@ function errorMessage(error: unknown): string {
   return error instanceof BackendRequestError ? error.message : "Something went wrong. Please try again.";
 }
 
-const SEARCH_CACHE_KEY = "sahulat-search-cache";
-
-function readSearchCache(): CatalogSearchPage | null {
-  try {
-    return JSON.parse(sessionStorage.getItem(SEARCH_CACHE_KEY) || "null") as CatalogSearchPage | null;
-  } catch {
-    return null;
-  }
-}
-
-function writeSearchCache(page: CatalogSearchPage) {
-  sessionStorage.setItem(SEARCH_CACHE_KEY, JSON.stringify(page));
-  dispatchEvent(new Event("sahulat-search-updated"));
-}
-
 const Status = ({ label }: { label: string }) => (
   <span className={`status ${label.toLowerCase().replaceAll(" ", "-")}`}>{label}</span>
 );
@@ -106,16 +95,20 @@ function Logo() {
 }
 
 function MarketplaceFooter() {
+  const { t } = useLocale();
   return <footer className="marketplace-footer">
-    <div className="footer-intro"><Logo /><p>Support local. Discover something wonderful.</p><small>© {new Date().getFullYear()} Sahulat AI</small></div>
-    <div><h2>Shop</h2><button type="button" onClick={() => go("/search")}>Explore products</button><button type="button" onClick={() => go("/orders")}>My orders</button><button type="button" onClick={() => go("/account/offers")}>My offers</button></div>
-    <div><h2>Vendors</h2><button type="button" onClick={() => go("/vendor")}>Vendor workspace</button><button type="button" onClick={() => go("/vendor/register")}>Start selling</button></div>
-    <div><h2>Account</h2><button type="button" onClick={() => go("/account")}>My account</button><button type="button" onClick={() => go("/cart")}>My cart</button></div>
-    <div><h2>Payment</h2><p>Cash on delivery</p><small>Available at checkout</small></div>
+    <div className="footer-content">
+      <div className="footer-intro"><Logo /><p>{t("homeIntro")}</p></div>
+      <div><h2>{t("shop")}</h2><Link href="/search">{t("browseProducts")}</Link><Link href="/orders">{t("myOrders")}</Link><Link href="/account/offers">{t("myOffers")}</Link></div>
+      <div><h2>{t("account")}</h2><Link href="/account">{t("account")}</Link><Link href="/account/saved">{t("savedItems")}</Link><Link href="/cart">{t("myCart")}</Link></div>
+      <div><h2>{t("forVendors")}</h2><Link href="/vendor">{t("vendorWorkspace")}</Link><Link href="/vendor/register">{t("startSelling")}</Link></div>
+    </div>
+    <div className="footer-base"><small>© {new Date().getFullYear()} Sahulat AI</small><span><Icon name="payment" size={18} />{t("cashOnDelivery")}</span></div>
   </footer>;
 }
 
 function NavSearch() {
+  const { t } = useLocale();
   const [query, setQuery] = useState("");
   const pilot = fashionClipPilotEnabled;
 
@@ -129,81 +122,80 @@ function NavSearch() {
         go(`/search?q=${encodeURIComponent(query.trim())}&mode=${pilot ? "fashionclip" : "text"}`);
       }}
     >
-      <svg aria-hidden="true" viewBox="0 0 24 24">
-        <circle cx="11" cy="11" r="6.5" />
-        <path d="m16 16 4 4" />
-      </svg>
-      <label className="sr-only" htmlFor="nav-catalog-search">Search products</label>
+      <Icon name="search" />
+      <label className="sr-only" htmlFor="nav-catalog-search">{t("search")}</label>
       <input
         id="nav-catalog-search"
         value={query}
         onChange={(event) => setQuery(event.target.value)}
-        placeholder={pilot ? "Search styles in the FashionCLIP test gallery" : "Search products and categories"}
+        placeholder={pilot ? "Search styles in the FashionCLIP test gallery" : t("searchProducts")}
       />
     </form>
   );
 }
 
 function Nav() {
+  const { locale, t } = useLocale();
+  const pathname = usePathname();
   const { cart } = useCart();
   const cartCount = cart?.groups.reduce((sum, group) => sum + group.lines.reduce((count, line) => count + line.quantity, 0), 0) ?? 0;
+  const cartLabel = locale === "en" ? `View cart${cartCount ? `, ${cartCount} ${cartCount === 1 ? "item" : "items"}` : ""}`
+    : `${t("myCart")}${cartCount ? ` (${cartCount})` : ""}`;
   const { session, loading } = useSession();
   const [open, setOpen] = useState(false);
-  const vendorHref = session?.vendors[0]
-    ? `/vendor`
-    : "/vendor";
+  const menu = useRef<HTMLElement>(null);
+  const menuToggle = useRef<HTMLButtonElement>(null);
   const isAdmin = session?.roles?.includes("admin") ?? false;
+  const shopActive = pathname === "/" || pathname === "/search" || pathname === "/ai-search" || /^\/(product|products|shop)\//.test(pathname);
 
   useEffect(() => {
     if (!open) return;
+    menu.current?.querySelector("button")?.focus({ preventScroll: true });
     function handleKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape") setOpen(false);
+      if (event.key !== "Escape") return;
+      setOpen(false);
+      if (menu.current?.contains(document.activeElement)) menuToggle.current?.focus({ preventScroll: true });
     }
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [open]);
 
   return (
-    <header className="nav marketplace-nav">
-      <Logo />
-      <nav id="marketplace-menu" className={open ? "open" : ""} aria-label="Marketplace navigation">
-        <button type="button" onClick={() => { go("/"); setOpen(false); }}>Shop</button>
-        <button type="button" onClick={() => { go("/account/offers"); setOpen(false); }}>My Offers</button>
-        <button type="button" onClick={() => { go("/orders"); setOpen(false); }}>My Orders</button>
-        <button className="nav-menu-cart" type="button" onClick={() => { go("/cart"); setOpen(false); }}>My Cart{cartCount ? ` (${cartCount})` : ""}</button>
-        <button type="button" onClick={() => { go(vendorHref); setOpen(false); }}>For Vendors</button>
-        {isAdmin && (
-          <button type="button" onClick={() => { go("/admin"); setOpen(false); }}>Admin</button>
-        )}
-        {!loading && !session && (
-          <button className="nav-menu-sign-in" type="button" onClick={() => { go("/login"); setOpen(false); }}>Sign In</button>
-        )}
-      </nav>
-      <NavSearch />
-      <button className="nav-icon nav-cart" type="button" onClick={() => go("/cart")} aria-label={`View cart${cartCount ? `, ${cartCount} items` : ""}`}>
-        <svg aria-hidden="true" viewBox="0 0 24 24">
-          <path d="M3.5 4.5h2l1.7 10.2h10.9l1.7-7.4H7" />
-          <circle cx="9" cy="19" r="1.25" />
-          <circle cx="17" cy="19" r="1.25" />
-        </svg>
-        {cartCount > 0 && <span className="cart-badge">{cartCount > 99 ? "99+" : cartCount}</span>}
-      </button>
-      <button className="nav-icon nav-account" type="button" onClick={() => go(session ? "/account" : "/login")} aria-label="Account">
-        <svg aria-hidden="true" viewBox="0 0 24 24">
-          <circle cx="12" cy="8" r="3.5" />
-          <path d="M5.5 20a6.5 6.5 0 0 1 13 0" />
-        </svg>
-      </button>
-      {!loading && !session ? (
-        <button className="nav-sign-in" type="button" onClick={() => go("/login")}>Sign In</button>
-      ) : session ? (
-        <button className="nav-user" type="button" onClick={() => go("/account")} aria-label="Open profile">AU</button>
-      ) : null}
-      <button className="mobile-menu" type="button" onClick={() => setOpen(!open)} aria-label={open ? "Close navigation" : "Open navigation"} aria-controls="marketplace-menu" aria-expanded={open}>
-        <svg aria-hidden="true" viewBox="0 0 24 24">
-          {open ? <path d="m6 6 12 12M18 6 6 18" /> : <path d="M4 7h16M4 12h16M4 17h16" />}
-        </svg>
-      </button>
+    <header className={`nav marketplace-nav${pathname === "/" || pathname === "/search" || pathname === "/ai-search" ? " marketplace-nav-discovery" : ""}`}>
+      <div className="marketplace-nav-inner">
+        <Logo />
+        <nav ref={menu} id="marketplace-menu" className={open ? "open" : ""} aria-label={t("marketplaceNavigation")}>
+          <button type="button" aria-current={shopActive ? "page" : undefined} onClick={() => { go("/search"); setOpen(false); }}>{t("shop")}</button>
+          <button type="button" aria-current={pathname.startsWith("/account/offers") ? "page" : undefined} onClick={() => { go("/account/offers"); setOpen(false); }}>{t("myOffers")}</button>
+          <button type="button" aria-current={pathname.startsWith("/orders") ? "page" : undefined} onClick={() => { go("/orders"); setOpen(false); }}>{t("myOrders")}</button>
+          <button type="button" onClick={() => { go("/vendor"); setOpen(false); }}>{t("forVendors")}</button>
+          {isAdmin && (
+            <button type="button" onClick={() => { go("/admin"); setOpen(false); }}>{t("admin")}</button>
+          )}
+          {!loading && !session && (
+            <button className="nav-menu-sign-in" type="button" onClick={() => { go("/login"); setOpen(false); }}>{t("signIn")}</button>
+          )}
+          {session && (
+            <button className="nav-menu-account" type="button" onClick={() => { go("/account"); setOpen(false); }}>{t("account")}</button>
+          )}
+        </nav>
+        <NavSearch />
+        <div className="marketplace-nav-actions">
+          <LanguageSwitcher />
+          <button className="nav-icon nav-cart" type="button" onClick={() => go("/cart")} aria-label={cartLabel} aria-current={pathname === "/cart" ? "page" : undefined}>
+            <Icon name="bag" />
+            {cartCount > 0 && <span className="cart-badge">{cartCount > 99 ? "99+" : cartCount}</span>}
+          </button>
+          {!loading && !session ? (
+            <button className="nav-sign-in" type="button" onClick={() => go("/login")}>{t("signIn")}</button>
+          ) : session ? (
+            <button className="nav-user" type="button" onClick={() => go("/account")} aria-label={t("account")}><Icon name="account" /></button>
+          ) : null}
+          <button ref={menuToggle} className="mobile-menu" type="button" onClick={() => setOpen(value => !value)} aria-label={t(open ? "closeNavigation" : "openNavigation")} aria-controls="marketplace-menu" aria-expanded={open}>
+            <Icon name={open ? "close" : "menu"} />
+          </button>
+        </div>
+      </div>
     </header>
   );
 }
@@ -258,6 +250,7 @@ function SearchBar({
   onVoice?: (query: string) => void;
   initialQuery?: string;
 }) {
+  const { t } = useLocale();
   const [localQuery, setQuery] = useState(initialQuery);
   const query = onQueryChange ? initialQuery : localQuery;
   useEffect(() => setQuery(initialQuery), [initialQuery]);
@@ -273,90 +266,114 @@ function SearchBar({
       }}
     >
       <div className="search-field">
-        <svg aria-hidden="true" viewBox="0 0 24 24">
-          <circle cx="11" cy="11" r="6.5" />
-          <path d="m16 16 4 4" />
-        </svg>
-        <label className="sr-only" htmlFor="catalog-search">Search products</label>
+        <Icon name="search" />
+        <label className="sr-only" htmlFor="catalog-search">{t("searchProductsLabel")}</label>
         <input
           id="catalog-search"
           maxLength={onSearch ? 200 : undefined}
           value={query}
           onChange={(e) => { if (onQueryChange) onQueryChange(e.target.value); else setQuery(e.target.value); }}
-          placeholder={pilot ? "Describe a style, color, or garment" : "Try ‘black embroidered kurta’"}
-          aria-label="Search products"
+          placeholder={pilot ? "Describe a style, color, or garment" : t("searchExample")}
           dir="auto"
+          disabled={busy}
         />
-        {query && <button className="search-clear" type="button" onClick={() => { if (onQueryChange) onQueryChange(""); else setQuery(""); }}>Clear</button>}
+        {query && <button className="search-clear" type="button" aria-label={t("clearSearch")} disabled={busy} onClick={() => { if (onQueryChange) onQueryChange(""); else setQuery(""); }}><Icon name="close" size={16} /></button>}
       </div>
-      {!pilot && <button className="search-mode" type="button" onClick={() => onVoice?.(query)} disabled={!onVoice} aria-label="Search by voice" title="Search by voice">
-        <svg aria-hidden="true" viewBox="0 0 24 24">
-          <rect x="9" y="3" width="6" height="11" rx="3" />
-          <path d="M6.5 11.5a5.5 5.5 0 0 0 11 0M12 17v4m-3 0h6" />
-        </svg>
-        <span>Voice</span>
+      {onVoice && !pilot && <button className="search-mode" type="button" onClick={() => onVoice(query)} disabled={busy} aria-label={t("searchByVoice")} title={t("searchByVoice")}>
+        <Icon name="voice" />
+        <span>{t("voice")}</span>
       </button>}
-      <button className="search-mode" type="button" onClick={onImage} disabled={!onImage} aria-label="Search by image" title="Search by image">
-        <svg aria-hidden="true" viewBox="0 0 24 24">
-          <rect x="3" y="5" width="18" height="14" rx="2" />
-          <circle cx="9" cy="10" r="2" />
-          <path d="m5 17 4-4 3 3 2-2 5 3" />
-        </svg>
-        <span>Image</span>
-      </button>
-      <button className="primary" type="submit" disabled={busy || (!query.trim() && !allowEmpty)}>{busy ? "Searching..." : "Search"}</button>
+      {onImage && <button className="search-mode" type="button" onClick={onImage} disabled={busy} aria-label={t("searchByImage")} title={t("searchByImage")}>
+        <Icon name="image" />
+        <span>{t("image")}</span>
+      </button>}
+      <button className="primary" type="submit" disabled={busy || (!query.trim() && !allowEmpty)}>{t(busy ? "searching" : "search")}</button>
     </form>
   );
 }
 
-function LiveSearchComposer({ initialQuery = "", big = false, options = {} }: {
-  initialQuery?: string; big?: boolean; options?: MultimodalSearchOptions;
+function LiveSearchComposer({ initialQuery = "", big = false, category = "", vendor = "", searchState = defaultSearchState,
+  routeSearch = "", resultError = "", retryResults }: {
+  initialQuery?: string; big?: boolean; category?: string; vendor?: string;
+  searchState?: CatalogSearchState; routeSearch?: string; resultError?: string; retryResults?: () => void;
 }) {
+  const { locale } = useLocale();
   const [modal, setModal] = useState<"image" | "voice" | null>(null);
   const [image, setImage] = useState<File>();
-  const [audio, setAudio] = useState<File>();
   const [typedQuery, setTypedQuery] = useState(initialQuery);
   const [transcript, setTranscript] = useState("");
-  const [language, setLanguage] = useState<VoiceLanguage>("en");
+  const [language, setLanguage] = useState<VoiceLanguage>(locale === "ps" && process.env.NEXT_PUBLIC_EXPERIMENTAL_PASHTO !== "1" ? "en" : locale);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const activeRequest = useRef<AbortController | null>(null);
+  useEffect(() => {
+    setBusy(false);
+    setError("");
+    return () => {
+      activeRequest.current?.abort();
+      activeRequest.current = null;
+    };
+  }, [routeSearch]);
   useEffect(() => setTypedQuery(initialQuery), [initialQuery]);
+  useEffect(() => {
+    if (!transcript) setLanguage(locale === "ps" && process.env.NEXT_PUBLIC_EXPERIMENTAL_PASHTO !== "1" ? "en" : locale);
+  }, [locale, transcript]);
   async function submit(query: string) {
+    if (activeRequest.current) return;
     const combinedQuery = [query.trim(), transcript.trim()].filter(Boolean).join(" ");
     if (combinedQuery.length > 200) { setError("The combined text and transcript must be 200 characters or fewer."); return; }
     if (!image && !transcript) {
-      const params = new URLSearchParams({ q: combinedQuery, mode: "fashionclip-live" });
-      if (options.vendor) params.set("vendor", options.vendor);
-      if (options.category) params.set("category", options.category);
+      const params = catalogSearchParams("fashionclip-live", combinedQuery, category, vendor, searchState);
       go(`/search?${params}`);
       return;
     }
+    const request = new AbortController();
+    activeRequest.current = request;
+    const startUrl = location.href;
     setBusy(true); setError("");
     try {
-      const result = await searchFashionClipCatalogMultimodal({ ...options, query: combinedQuery, image, recordingProvenance: audio, language });
-      writeSearchCache({ mode: "fashionclip-live-multimodal", query: result.query, searchId: result.searchId,
+      const result = await searchFashionClipCatalogMultimodal({
+        category: category || undefined, vendor: vendor || undefined,
+        minPrice: searchState.minimumPrice ? Number(searchState.minimumPrice) : undefined,
+        maxPrice: searchState.maximumPrice ? Number(searchState.maximumPrice) : undefined,
+        attributes: Object.entries(searchState.attributes).flatMap(([key, values]) => values.map(value => ({ key, value }))),
+        query: combinedQuery, image, reviewedVoice: Boolean(transcript.trim()), language, limit: 24,
+      }, request.signal);
+      if (request.signal.aborted || location.href !== startUrl) return;
+      const params = catalogSearchParams("fashionclip-live-multimodal", "", category, vendor, searchState);
+      const path = saveAttachmentResults(params, { mode: "fashionclip-live-multimodal", query: result.query, searchId: result.searchId,
         transcript, modalities: [
           ...(query.trim() ? ["text"] : []), ...(transcript.trim() ? ["voice"] : []), ...(image ? ["image"] : []),
         ], language,
-        items: result.results.map(match => match.product), nextAfter: null });
-      const params = new URLSearchParams({ mode: "fashionclip-live-multimodal" });
-      if (options.vendor) params.set("vendor", options.vendor);
-      go(`/search?${params}`);
-    } catch (reason) { setError(errorMessage(reason)); }
-    finally { setBusy(false); }
+        items: result.results.map(match => match.product), nextAfter: result.nextCursor ?? null,
+        totalCount: result.totalCount ?? null });
+      setImage(undefined);
+      setTranscript("");
+      go(path);
+    } catch (reason) { if (!request.signal.aborted && location.href === startUrl) setError(errorMessage(reason)); }
+    finally {
+      if (activeRequest.current === request) { activeRequest.current = null; setBusy(false); }
+    }
   }
+  const fallbackQuery = [typedQuery.trim(), transcript.trim()].filter(Boolean).join(" ");
   return <>
-    <SearchBar big={big} initialQuery={typedQuery} onQueryChange={setTypedQuery} mode="fashionclip-live" busy={busy} allowEmpty={Boolean(image || audio || transcript)}
+    <SearchBar big={big} initialQuery={typedQuery} onQueryChange={setTypedQuery} mode="fashionclip-live" busy={busy} allowEmpty={Boolean(image || transcript)}
       onSearch={query => void submit(query)} onImage={() => setModal("image")} onVoice={() => setModal("voice")} />
     <div className="search-attachments" aria-live="polite">
-      {image && <p className="attachment-pill"><span>Image: {image.name}</span> <button type="button" onClick={() => setImage(undefined)}>Remove image</button></p>}
-      {transcript && <p className="attachment-pill"><span>Voice ({language === "en" ? "English" : language === "ur" ? "Urdu" : language === "sd" ? "Sindhi" : "Pashto (experimental)"}): {transcript}</span> <button type="button" onClick={() => { setTranscript(""); setAudio(undefined); }}>Remove voice</button></p>}
+      {image && <p className="attachment-pill"><span>Image: {image.name}</span> <button type="button" disabled={busy} onClick={() => setImage(undefined)}>Remove image</button></p>}
+      {transcript && <p className="attachment-pill"><span>Voice ({language === "en" ? "English" : language === "ur" ? "Urdu" : language === "sd" ? "Sindhi" : "Pashto (experimental)"}): {transcript}</span> <button type="button" disabled={busy} onClick={() => setTranscript("")}>Remove voice</button></p>}
     </div>
-    {error && <div className="error-state" role="alert"><p>{error}</p>
-      <button type="button" disabled={busy} onClick={() => void submit(typedQuery)}>Try search again</button>
+    {(error || resultError) && <div className="error-state" role="alert"><p>{error || resultError}</p>
+      {error ? <button type="button" disabled={busy} onClick={() => void submit(typedQuery)}>Try search again</button>
+        : retryResults && <button type="button" disabled={busy} onClick={retryResults}>Try again</button>}
+      {fallbackQuery.length <= 200 && (fallbackQuery || resultError) && <button type="button" disabled={busy} onClick={() => {
+        const params = catalogSearchParams("text", fallbackQuery, category, vendor, searchState);
+        if (transcript.trim()) { params.set("source", "voice"); params.set("language", language); params.set("typed", typedQuery.trim() ? "1" : "0"); }
+        go(`/search?${params}`);
+      }}>Search by text instead</button>}
     </div>}
     {modal && <DiscoveryModal type={modal} close={() => setModal(null)} onAttach={setImage} voiceContext={typedQuery}
-      onTranscript={(text, code, recording) => { setTranscript(text); setAudio(recording ?? undefined); setLanguage(code); }} />}
+      onTranscript={(text, code) => { setTranscript(text); setLanguage(code); }} />}
   </>;
 }
 
@@ -368,32 +385,23 @@ function availabilityLabel(product: PublicProductSummary): string {
 }
 
 function ProductCards({ items, searchIds = {} }: { items: PublicProductSummary[]; searchIds?: Record<string, string> }) {
-  function openProduct(product: PublicProductSummary) {
-    const searchId = searchIds[product.productId];
-    if (searchId) recordSearchClick(searchId, product.productId);
-    go(product.matchedListingId
-      ? `/product/${product.productId}?listingId=${encodeURIComponent(product.matchedListingId)}`
-      : `/product/${product.productId}`);
-  }
   return (
     <div className="cards">
       {items.map((product) => (
-        <article
-          className="card"
-          key={product.productId}
-          role="link"
-          tabIndex={0}
-          onClick={() => openProduct(product)}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" || e.key === " ") {
-              e.preventDefault();
-              openProduct(product);
-            }
-          }}
-        >
+        <a className="card" key={product.productId}
+          href={product.matchedListingId
+            ? `/product/${product.productId}?listingId=${encodeURIComponent(product.matchedListingId)}`
+            : `/product/${product.productId}`}
+          onClick={event => {
+            const searchId = searchIds[product.productId];
+            if (searchId) recordSearchClick(searchId, product.productId);
+            if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+            event.preventDefault();
+            go(event.currentTarget.getAttribute("href")!);
+          }}>
           <div>
-            {product.primaryImageId ? <img src={productImageUrl(product)} alt={product.name} />
-              : <span className="catalog-image-unavailable" role="img" aria-label="Product image unavailable">Image unavailable</span>}
+            {product.primaryImageId ? <img src={productImageUrl(product)} alt="" loading="lazy" decoding="async" />
+              : <span className="catalog-image-unavailable"><Icon name="image" /><span>Image unavailable</span></span>}
           </div>
           <small>{product.vendorName}</small>
           <h3>{product.name}</h3>
@@ -401,9 +409,8 @@ function ProductCards({ items, searchIds = {} }: { items: PublicProductSummary[]
             {[product.matchedColor, product.matchedSize].filter(Boolean).join(" · ")}
           </small>}
           <b>{formatMoney(product.startingPrice, product.currency)}</b>
-          <span>{availabilityLabel(product)}</span>
-          <em>View Product →</em>
-        </article>
+          {product.availableStock === null || product.availableStock <= 5 ? <span>{availabilityLabel(product)}</span> : null}
+        </a>
       ))}
     </div>
   );
@@ -415,18 +422,16 @@ function Section({ title, sub, children, action }: {
   return (
     <section className="section">
       <div className="section-title"><div><h2>{title}</h2>{sub && <p>{sub}</p>}</div>
-        {action && <button type="button" className="section-action" onClick={() => go(action.path)}>{action.label} <span aria-hidden="true">→</span></button>}
+        {action && <Link className="section-action" href={action.path}>{action.label} <Icon name="arrow" size={18} /></Link>}
       </div>
       {children}
     </section>
   );
 }
 
-function DiscoveryModal({ type, close, fashionClipLive = false, searchOptions, onAttach, onTranscript, voiceContext = "" }: {
+function DiscoveryModal({ type, close, onAttach, onTranscript, voiceContext = "" }: {
   type: "image" | "voice";
   close: () => void;
-  fashionClipLive?: boolean;
-  searchOptions?: MultimodalSearchOptions;
   onAttach?: (file: File, language: VoiceLanguage) => void;
   onTranscript?: (text: string, language: VoiceLanguage, recording: File | null) => void;
   voiceContext?: string;
@@ -493,18 +498,9 @@ function DiscoveryModal({ type, close, fashionClipLive = false, searchOptions, o
     const attempt = ++attempts.value;
     setBusy(true); setError("");
     try {
-      if (fashionClipLive) {
-        const result = await searchFashionClipCatalogImage(imageFile, searchOptions);
-        if (attempt !== attempts.value) return;
-        writeSearchCache({ mode: "FashionCLIP experimental image", query: null, searchId: result.searchId,
-          items: result.results.map(match => match.product), nextAfter: null });
-        go("/search?mode=fashionclip-live-image");
-      } else {
-        const result = await searchCatalogImage(imageFile);
-        if (attempt !== attempts.value) return;
-        writeSearchCache(result);
-        go("/search?mode=image");
-      }
+      const result = await searchCatalogImage(imageFile);
+      if (attempt !== attempts.value) return;
+      go(saveAttachmentResults(new URLSearchParams({ mode: "image" }), result));
       close();
     } catch (reason) { if (attempt === attempts.value) setError(errorMessage(reason)); }
     finally { if (attempt === attempts.value) setBusy(false); }
@@ -541,62 +537,17 @@ function DiscoveryModal({ type, close, fashionClipLive = false, searchOptions, o
   </div>, document.body);
 }
 
-type HomeCategoryArt = "women" | "men" | "textile" | "bag" | "footwear" | "jewellery" | "beauty" | "home" | "electronics";
-
-function categoryArtFor(label: string): HomeCategoryArt {
-  const normalized = label.toLowerCase();
-  if (/dupatta|scarf|fabric|unstitched/.test(normalized)) return "textile";
-  if (/women|ladies|lawn|dress|fashion/.test(normalized)) return "women";
-  if (/men|kurta|menswear/.test(normalized)) return "men";
-  if (/shoe|footwear/.test(normalized)) return "footwear";
-  if (/jewel/.test(normalized)) return "jewellery";
-  if (/bag|accessor/.test(normalized)) return "bag";
-  if (/beauty|care|cosmetic/.test(normalized)) return "beauty";
-  if (/home|living|decor|plant|ceramic/.test(normalized)) return "home";
-  if (/electronic|gadget|phone|audio/.test(normalized)) return "electronics";
-  return "home";
-}
-
-function FeatureIcon({ name }: { name: "spark" | "store" | "shield" | "delivery" }) {
-  if (name === "spark") {
-    return <svg aria-hidden="true" viewBox="0 0 32 32"><path d="M16 3l2.6 7.4L26 13l-7.4 2.6L16 23l-2.6-7.4L6 13l7.4-2.6L16 3Z" /><path d="m25 20 1.2 3.3 3.3 1.2-3.3 1.2L25 29l-1.2-3.3-3.3-1.2 3.3-1.2L25 20Z" /></svg>;
-  }
-  if (name === "store") {
-    return <svg aria-hidden="true" viewBox="0 0 32 32"><path d="M6 13h20v14H6zM4 10l3-6h18l3 6-2 4H6l-2-4Z" /><path d="M12 27v-8h8v8M10 10v4m6-4v4m6-4v4" /></svg>;
-  }
-  if (name === "shield") {
-    return <svg aria-hidden="true" viewBox="0 0 32 32"><path d="M16 3 26 7v8c0 6.5-4.2 11.2-10 14-5.8-2.8-10-7.5-10-14V7l10-4Z" /><path d="m11 16 3.2 3.2L21 12.5" /></svg>;
-  }
-  return <svg aria-hidden="true" viewBox="0 0 32 32"><path d="M4 7h15v15H4zM19 12h5l4 5v5h-9z" /><circle cx="10" cy="24" r="3" /><circle cx="24" cy="24" r="3" /></svg>;
-}
-
-function CategoryArtwork({ art, product }: { art: HomeCategoryArt; product?: PublicProductSummary }) {
-  if (product?.primaryImageId) return <img src={productImageUrl(product)} alt="" />;
-  if (art === "women" || art === "men") {
-    return <svg aria-hidden="true" viewBox="0 0 150 110"><path d="m55 15-28 19 12 24 15-10-5 50h53l-5-50 15 10 12-24-28-19M64 15c0 15 23 15 23 0M76 29v24" /></svg>;
-  }
-  if (art === "textile") {
-    return <svg aria-hidden="true" viewBox="0 0 150 110"><path d="M43 16h61v78H43zM54 16v78M65 29h28M65 42h28M65 55h28M43 94v6m12-6v6m12-6v6m12-6v6m12-6v6m13-6v6" /></svg>;
-  }
-  if (art === "bag") {
-    return <svg aria-hidden="true" viewBox="0 0 150 110"><path d="M39 38h72l7 60H32l7-60ZM57 38V26a18 18 0 0 1 36 0v12M52 49v8m46-8v8M65 72h21" /></svg>;
-  }
-  if (art === "footwear") {
-    return <svg aria-hidden="true" viewBox="0 0 150 110"><path d="M16 80c18-3 29-13 40-34 3-6 10-8 16-4l24 17c8 6 19 9 31 10 7 1 11 5 11 11H16Z" /><path d="M91 36h33v38M96 36v-9c0-8 6-14 14-14s14 6 14 14v9" /><path d="M26 73c16-2 25-11 34-29" /></svg>;
-  }
-  if (art === "jewellery") {
-    return <svg aria-hidden="true" viewBox="0 0 150 110"><path d="M48 12v19m54-19v19" /><circle cx="48" cy="39" r="10" /><circle cx="102" cy="39" r="10" /><path d="M38 47 24 83l24 15 24-15-14-36M92 47 78 83l24 15 24-15-14-36" /><path d="m24 83 24-5 24 5m6 0 24-5 24 5" /></svg>;
-  }
-  if (art === "beauty") {
-    return <svg aria-hidden="true" viewBox="0 0 150 110"><path d="M18 39h31l-4 57H22l-4-57Z" /><path d="M26 29h15v10M65 21h27v75H65zM72 13h13v8M106 48h26v48h-26zM112 36h14v12" /><path d="M23 65c10 5 17 5 23 0" /></svg>;
-  }
-  if (art === "home") {
-    return <svg aria-hidden="true" viewBox="0 0 150 110"><path d="M34 78h86v7H34zM43 85v13m68-13v13" /><path d="M55 51h34l-4 27H59l-4-27Z" /><path d="M72 52c-1-17-12-26-24-30 1 13 8 25 24 30Zm2-1c6-17 18-24 31-23-5 15-15 24-31 23Zm0 1c-11-10-12-23-7-34 10 9 14 20 7 34Z" /></svg>;
-  }
-  return <svg aria-hidden="true" viewBox="0 0 150 110"><rect x="25" y="42" width="35" height="56" rx="5" /><path d="M32 50h21M39 90h7" /><path d="M82 78V49c0-18 12-32 28-32s28 14 28 32v29" /><rect x="76" y="67" width="15" height="28" rx="7" /><rect x="129" y="67" width="15" height="28" rx="7" /></svg>;
-}
+const categoryImagePaths: Readonly<Record<string, string>> = {
+  "kurtas-and-suits": "categories/kurtas-and-suits.webp",
+  "dupattas-and-scarves": "categories/dupattas-and-scarves.webp",
+  "bags-and-accessories": "categories/bags-and-accessories.webp",
+  footwear: "categories/footwear.webp",
+  jewellery: "categories/jewellery.webp",
+  "unstitched-fabric": "products/printed-lawn-suit.webp",
+};
 
 function HomePage() {
+  const { t, locale } = useLocale();
   const [modal, setModal] = useState<"image" | "voice" | null>(null);
   const [voiceContext, setVoiceContext] = useState("");
   const [featured, setFeatured] = useState<PublicProductSummary[]>([]);
@@ -656,41 +607,30 @@ function HomePage() {
   }, [categoryRequestVersion]);
 
   const vendors = [...new Map(featured.map((product) => [product.vendorSlug, product])).values()].slice(0, 3);
-  const heroProduct = featured[0];
+
   const examples = ["Embroidered kurta", "Lawn suit", "Cotton kurta"];
 
   return (
     <>
       <Nav />
       <main className="customer-home">
-        <aside className="home-trust-bar" aria-label="Shopping safety">
-          <span>Sahulat never asks for advance payment on WhatsApp.</span>
-          <span>Cash on delivery at checkout</span>
-        </aside>
-        <section className="home-hero">
+        <section className="home-hero" aria-labelledby="home-title">
           <div className="home-hero-copy">
-            <p className="eyebrow">DISCOVER PAKISTANI STYLE</p>
-            <h1><span>Find something</span><br /><i>beautifully yours.</i></h1>
-            <p className="home-lede">Explore pieces from local stores, and discover your next favorite with text, image or voice search.</p>
+            <h1 id="home-title">{locale === "en" ? <>Shop <span>Pakistani style.</span></> : t("homeTitle")}</h1>
+            <p className="home-lede">{t("homeIntro")}</p>
             {fashionClipCatalogEnabled ? <LiveSearchComposer big /> : <SearchBar
-              big onImage={() => setModal("image")} onVoice={query => { setVoiceContext(query); setModal("voice"); }} />}
+              big onImage={legacyImageSearchEnabled ? () => setModal("image") : undefined} onVoice={query => { setVoiceContext(query); setModal("voice"); }} />}
             {fashionClipPilotEnabled && (
               <button className="pilot-entry" type="button" onClick={() => go("/search?mode=fashionclip")}>
                 Explore the visual search pilot <span aria-hidden="true">→</span>
               </button>
             )}
-            <div className="chips" aria-label="Example searches">
-              <span>TRY</span>
+            <div className="chips" aria-label={t("suggestions")}>
               {examples.map((example) => (
               <button key={example} type="button" dir="auto" onClick={() => go(`/search?q=${encodeURIComponent(example)}&mode=${fashionClipPilotEnabled ? "fashionclip" : fashionClipCatalogEnabled ? "fashionclip-live" : "text"}`)}>{example}</button>
               ))}
             </div>
-            <div className="home-features" aria-label="Marketplace benefits">
-              <article><span><FeatureIcon name="spark" /></span><div><b>Multimodal Search</b><small>Text, image or voice</small></div></article>
-              <article><span><FeatureIcon name="store" /></span><div><b>Local Vendors</b><small>Published marketplace catalog</small></div></article>
-              <article><span><FeatureIcon name="shield" /></span><div><b>Clear Details</b><small>Prices and stock information</small></div></article>
-              <article><span><FeatureIcon name="delivery" /></span><div><b>Offer Ready</b><small>Where vendors enable offers</small></div></article>
-            </div>
+            <Link className="home-browse" href="/search">{t("browseProducts")} <Icon name="arrow" size={18} /></Link>
           </div>
           <div className="home-hero-visual">
             <div className="hero-photo">
@@ -699,59 +639,38 @@ function HomePage() {
                 alt="Editorial image of a woman wearing a black embroidered Pakistani outfit"
                 fill
                 priority
-                sizes="(min-width: 1280px) 42vw, (min-width: 769px) 45vw, 100vw"
+                sizes="(min-width: 1320px) 600px, (min-width: 769px) 45vw, 100vw"
               />
             </div>
-            <div className="hero-accent" aria-hidden="true">
-              <svg viewBox="0 0 76 76">
-                <circle cx="31" cy="31" r="18" />
-                <path d="m44 44 13 13M9 31h7M31 9v7" />
-                <path d="m61 14 1.8 5.2L68 21l-5.2 1.8L61 28l-1.8-5.2L54 21l5.2-1.8L61 14Z" />
-              </svg>
-            </div>
-            {featured.length > 1 && (
-              <div className="hero-thumbnails" aria-label="Featured products">
-                {featured.slice(0, 3).map((product, index) => (
-                  <button className={index === 0 ? "active" : undefined} key={product.productId} type="button" onClick={() => go(`/product/${product.productId}`)} aria-label={`View ${product.name}`}>
-                    <img src={productImageUrl(product)} alt="" />
-                  </button>
-                ))}
-              </div>
-            )}
-            {heroProduct && (
-              <button className="hero-product-card" type="button" onClick={() => go(`/product/${heroProduct.productId}`)} aria-label={`View ${heroProduct.name} from ${heroProduct.vendorName}`}>
-                <img src={productImageUrl(heroProduct)} alt={heroProduct.name} />
-                <span className="hero-product-copy">
-                  <small>{heroProduct.vendorName}</small>
-                  <strong>{heroProduct.name}</strong>
-                  <b>{formatMoney(heroProduct.startingPrice, heroProduct.currency)}</b>
-                  <em>{availabilityLabel(heroProduct)}</em>
-                </span>
-                <span className="hero-product-arrow" aria-hidden="true">→</span>
-              </button>
-            )}
           </div>
         </section>
+        <aside className="home-trust-bar" aria-label="Shopping safety">
+          <span><Icon name="payment" />{t("cashOnDelivery")}</span>
+          <span><Icon name="lock" size={17} />{t("paymentSafety")}</span>
+        </aside>
 
         <section className="home-category-section" aria-labelledby="home-category-title">
           <header>
-            <h2 id="home-category-title">Shop by Category</h2>
-            <button type="button" onClick={() => go("/search")}>View All Categories <span aria-hidden="true">→</span></button>
+            <h2 id="home-category-title">{t("shopByCategory")}</h2>
+            <Link className="section-action" href="/search?filters=1">{t("viewCategories")} <Icon name="arrow" size={18} /></Link>
           </header>
           {categoriesLoading ? (
-            <div className="category-skeletons" role="status"><span className="sr-only">Loading categories…</span><i /><i /><i /><i /></div>
+            <div className="category-skeletons" role="status"><span className="sr-only">Loading categories…</span><i /><i /><i /><i /><i /><i /></div>
           ) : categoriesError ? (
             <div className="home-section-state" role="alert"><p>Categories are unavailable. {categoriesError}</p><button type="button" onClick={() => setCategoryRequestVersion((version) => version + 1)}>Retry categories</button></div>
           ) : categories.length ? (
             <div className="home-categories">
-              {categories.map(category => {
-                const art = categoryArtFor(category.name);
+              {categories.slice(0, 6).map(category => {
                 const product = featured.find(item => item.category?.trim().toLowerCase() === category.name.trim().toLowerCase());
+                const categoryImage = categoryImagePaths[category.slug];
+                const image = categoryImage
+                  ? `/demo/stores/noor-fashion/${categoryImage}`
+                  : product?.primaryImageId ? productImageUrl(product) : null;
                 return (
-                  <button key={category.categoryId} type="button" onClick={() => go(`/search?category=${encodeURIComponent(category.slug)}&mode=text`)}>
-                    <span className="category-label">{category.name}</span>
-                    <span className={`category-art category-art-${art}`}><CategoryArtwork art={art} product={product} /></span>
-                  </button>
+                  <Link className="home-category" key={category.categoryId} href={`/search?category=${encodeURIComponent(category.slug)}&mode=text`}>
+                    <span className="category-thumb">{image ? <img src={image} alt="" decoding="async" /> : <Icon name="catalog" size={30} />}</span>
+                    <span className="category-label"><span>{category.name}</span><Icon name="arrow" size={16} /></span>
+                  </Link>
                 );
               })}
             </div>
@@ -760,7 +679,7 @@ function HomePage() {
           )}
         </section>
 
-        <Section title="Featured Products" sub="Available products, priced in PKR." action={{ label: "Browse all products", path: "/search" }}>
+        <Section title={t("featuredProducts")} action={{ label: t("browseProducts"), path: "/search" }}>
           {loading ? (
             <div className="product-skeletons" role="status"><span className="sr-only">Loading products…</span><i /><i /><i /><i /></div>
           ) : error ? (
@@ -779,47 +698,20 @@ function HomePage() {
           )}
         </Section>
 
-          <Section title="Explore Local Stores" sub="Discover the stores behind available products.">
-            {loading ? <div className="product-skeletons store-skeletons" role="status"><span className="sr-only">Loading stores…</span><i /><i /><i /></div>
-              : error ? <div className="home-section-state" role="alert"><p>Stores could not be loaded with the catalog.</p><button type="button" onClick={() => setRequestVersion(version => version + 1)}>Retry stores</button></div>
-              : vendors.length ? (
+        {vendors.length > 0 && <Section title={t("localStores")}>
             <div className="vendors">
               {vendors.map((vendor) => (
                 <article key={vendor.vendorSlug}>
-                  <img src={productImageUrl(vendor)} alt="" />
+                  <img src={productImageUrl(vendor)} alt="" loading="lazy" decoding="async" />
                   <div>
-                    <small>FEATURED STORE</small>
                     <h3>{vendor.vendorName}</h3>
-                    <p>{vendor.category ?? "Published marketplace products"}</p>
-                    <button type="button" onClick={() => go(`/shop/${vendor.vendorSlug}`)}>View Store →</button>
+                    <Link className="section-action" href={`/shop/${vendor.vendorSlug}`}>View store <Icon name="arrow" size={18} /></Link>
                   </div>
                 </article>
               ))}
             </div>
-            ) : <div className="home-section-state"><p>Stores will appear here when they have available products.</p></div>}
-          </Section>
+        </Section>}
 
-        <section className="vendor-onboarding" aria-labelledby="vendor-onboarding-title">
-          <div>
-            <p className="eyebrow">FOR LOCAL VENDORS</p>
-            <h2 id="vendor-onboarding-title">Bring your catalog to Sahulat.</h2>
-            <p>Manage products, listings, availability and stock from the vendor workspace.</p>
-          </div>
-          <button type="button" onClick={() => go("/vendor")}>Explore Vendor Tools <span aria-hidden="true">→</span></button>
-        </section>
-
-        <section className="how-it-works" aria-labelledby="how-it-works-title">
-          <div>
-            <p className="eyebrow">A SIMPLE WAY TO SHOP</p>
-            <h2 id="how-it-works-title">From an idea to the right product.</h2>
-            <p>Search the catalog, compare the details, then decide whether to buy or start an offer yourself.</p>
-          </div>
-          <ol>
-            <li><span>01</span><div><b>Describe it</b><p>Type your request, upload a reference image, or add a voice recording.</p></div></li>
-            <li><span>02</span><div><b>Explore matches</b><p>Review catalog products, prices, variants, and available stock information.</p></div></li>
-            <li><span>03</span><div><b>Make your offer</b><p>Open a product and submit an offer manually when that vendor allows it.</p></div></li>
-          </ol>
-        </section>
       </main>
       {modal && <DiscoveryModal type={modal} close={() => setModal(null)} voiceContext={voiceContext} />}
     </>
@@ -909,13 +801,7 @@ function FashionClipPilotPage({ query }: { query: string }) {
   </>;
 }
 
-function MultimodalSearchDetails() {
-  const [page, setPage] = useState<CatalogSearchPage | null>(null);
-  useEffect(() => {
-    const sync = () => setPage(readSearchCache());
-    sync(); addEventListener("sahulat-search-updated", sync);
-    return () => removeEventListener("sahulat-search-updated", sync);
-  }, []);
+function MultimodalSearchDetails({ page }: { page: CatalogSearchPage | null }) {
   if (page?.mode !== "fashionclip-live-multimodal") return null;
   return <div className="demo-note">
     <p dir="auto">Resolved query: {page.query || "Image only"}</p>
@@ -928,20 +814,20 @@ const defaultSearchState = readCatalogSearchState(new URLSearchParams());
 const searchableProduct = (item: PublicProductSummary) => item.availability === "in_stock" &&
   item.availableStock !== null && item.availableStock > 0;
 
-function SearchPage({ query, mode, initialCategory = "", vendor = "", voiceLanguage, hasTypedInput = false, initialState = defaultSearchState }: {
+function SearchPage({ query, mode, routeSearch, initialCategory = "", vendor = "", voiceLanguage, hasTypedInput = false, initialState = defaultSearchState }: {
   query: string; mode: string; initialCategory?: string; vendor?: string;
-  voiceLanguage?: VoiceLanguage; hasTypedInput?: boolean; initialState?: CatalogSearchState;
+  voiceLanguage?: VoiceLanguage; hasTypedInput?: boolean; initialState?: CatalogSearchState; routeSearch: string;
 }) {
   const [voiceContext, setVoiceContext] = useState("");
-  const [cacheVersion, setCacheVersion] = useState(0);
   const [retryVersion, setRetryVersion] = useState(0);
-  useEffect(() => {
-    const sync = () => setCacheVersion(value => value + 1);
-    addEventListener("sahulat-search-updated", sync);
-    return () => removeEventListener("sahulat-search-updated", sync);
-  }, []);
+  const [attachment, setAttachment] = useState<{ search: string; page: CatalogSearchPage } | null>(null);
+  const attachmentPage = attachment?.search === routeSearch ? attachment.page : null;
   const [modal, setModal] = useState<"image" | "voice" | null>(null);
-  const [filtersOpen, setFiltersOpen] = useState(false);
+  const openCategoryFilters = new URLSearchParams(routeSearch).get("filters") === "1";
+  const [filtersOpen, setFiltersOpen] = useState(openCategoryFilters);
+  useEffect(() => {
+    if (openCategoryFilters) setFiltersOpen(true);
+  }, [openCategoryFilters]);
   const category = initialCategory;
   const { minimumPrice, maximumPrice, attributes: attributeFilters, sort: sortBy } = initialState;
   const activeFilterCount = Number(!!category) + Number(!!minimumPrice || !!maximumPrice) +
@@ -970,6 +856,7 @@ function SearchPage({ query, mode, initialCategory = "", vendor = "", voiceLangu
   const [searchMode, setSearchMode] = useState(mode);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const attachmentMode = ["image", "voice", "fashionclip-live-image", "fashionclip-live-multimodal"].includes(mode);
   const selectedCategoryId = allCategories.find((item) =>
     item.slug === category || item.name.toLowerCase() === category.toLowerCase());
   const selectedCategoryIdValue = selectedCategoryId?.categoryId;
@@ -1024,22 +911,23 @@ function SearchPage({ query, mode, initialCategory = "", vendor = "", voiceLangu
     setTotalCount(null);
     setServerSorting(false);
     setSearchIds({});
-    const usesCache = ["image", "voice", "fashionclip-live-image", "fashionclip-live-multimodal"].includes(mode);
-    const cached = usesCache ? readSearchCache() : null;
     const expectedCacheMode = mode === "fashionclip-live-image" ? "FashionCLIP experimental image" : mode;
-    if (cached && cached.mode === expectedCacheMode && Array.isArray(cached.items)) {
+    const cached = attachmentMode ? readAttachmentResults(routeSearch, expectedCacheMode) : null;
+    setAttachment(cached ? { search: routeSearch, page: cached } : null);
+    if (cached) {
       setItems(cached.items.filter(searchableProduct));
       if (cached.searchId) setSearchIds(Object.fromEntries(cached.items.map(item => [item.productId, cached.searchId!])));
-      setNextAfter(null);
+      setNextAfter(cached.nextAfter);
+      setTotalCount(cached.totalCount ?? null);
       setSearchMode(cached.mode);
       setError("");
       setLoading(false);
       return;
     }
-    if (usesCache) {
+    if (attachmentMode) {
       setItems([]);
       setSearchMode(mode.startsWith("fashionclip") ? "FashionCLIP experimental" : mode);
-      setError("Search results expired. Run the search again with your inputs.");
+      setError("Search results expired. Add your inputs again or search by text.");
       setLoading(false);
       return;
     }
@@ -1063,11 +951,11 @@ function SearchPage({ query, mode, initialCategory = "", vendor = "", voiceLangu
           query: query.trim(), category: category || undefined, vendor: vendor || undefined,
           minPrice: minimumPrice ? Number(minimumPrice) : undefined,
           maxPrice: maximumPrice ? Number(maximumPrice) : undefined,
-          inStock: true, attributes: filters, limit: 50,
+          inStock: true, attributes: filters, limit: 24,
         }).then((page) => ({
           items: page.results.map((match) => match.product),
-          nextAfter: null as string | null,
-          totalCount: null,
+          nextAfter: page.nextCursor ?? null,
+          totalCount: page.totalCount ?? null,
           appliedSort: null,
           mode: "FashionCLIP experimental",
           searchId: page.searchId,
@@ -1110,7 +998,7 @@ function SearchPage({ query, mode, initialCategory = "", vendor = "", voiceLangu
       .catch((reason) => { if (active) { setItems([]); setNextAfter(null); setError(errorMessage(reason)); } })
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; requestVersion.current += 1; };
-  }, [query, category, mode, minimumPrice, maximumPrice, sortBy, serializedAttributes, cacheVersion, vendor, retryVersion, voiceLanguage]);
+  }, [query, category, mode, minimumPrice, maximumPrice, sortBy, serializedAttributes, routeSearch, attachmentMode, vendor, retryVersion, voiceLanguage]);
 
   async function loadMoreSearchResults() {
     if (!nextAfter || loadingMore || loading) return;
@@ -1124,20 +1012,25 @@ function SearchPage({ query, mode, initialCategory = "", vendor = "", voiceLangu
         })
       : [];
     try {
-      const page = await searchCatalog({
-        query: query || undefined,
-        category: category || undefined,
-        vendor: vendor || undefined,
-        after: nextAfter,
-        minPrice: minimumPrice ? Number(minimumPrice) : undefined,
-        maxPrice: maximumPrice ? Number(maximumPrice) : undefined,
-        inStock: true,
-        voice: Boolean(voiceLanguage),
-        sort: sortBy,
-        attributes: filters,
-        limit: 24,
-        mode,
-      });
+      const page = mode.startsWith("fashionclip-live")
+        ? await continueFashionClipCatalogSearch(nextAfter).then(result => ({
+            items: result.results.map(match => match.product), nextAfter: result.nextCursor ?? null,
+            totalCount: result.totalCount, searchId: result.searchId,
+          }))
+        : await searchCatalog({
+            query: query || undefined,
+            category: category || undefined,
+            vendor: vendor || undefined,
+            after: nextAfter,
+            minPrice: minimumPrice ? Number(minimumPrice) : undefined,
+            maxPrice: maximumPrice ? Number(maximumPrice) : undefined,
+            inStock: true,
+            voice: Boolean(voiceLanguage),
+            sort: sortBy,
+            attributes: filters,
+            limit: 24,
+            mode,
+          });
       if (version !== requestVersion.current) return;
       const eligible = page.items.filter(searchableProduct);
       const ids = new Set(items.map(item => item.productId));
@@ -1154,13 +1047,20 @@ function SearchPage({ query, mode, initialCategory = "", vendor = "", voiceLangu
       if (page.searchId) setSearchIds(previous => ({ ...previous, ...Object.fromEntries(eligible.map(item => [item.productId, page.searchId!])) }));
       setNextAfter(page.nextAfter);
     } catch (reason) {
-      if (version === requestVersion.current) setPaginationError(errorMessage(reason));
+      if (version !== requestVersion.current) return;
+      if (reason instanceof BackendRequestError && reason.status === 409) {
+        setNextAfter(null);
+        setTotalCount(null);
+      }
+      setPaginationError(errorMessage(reason));
     } finally {
       if (version === requestVersion.current) setLoadingMore(false);
     }
   }
 
-  const showFilters = mode !== "fashionclip-live-multimodal" && mode !== "image" && mode !== "voice" && mode !== "fashionclip-live-image";
+  const showFilters = !attachmentMode;
+  const usesLiveComposer = fashionClipCatalogEnabled && mode.startsWith("fashionclip-live");
+  const keywordPath = `/search?${catalogSearchParams("text", query || attachmentPage?.query || "", category, vendor, initialState)}`;
   function setAttributeFilter(key: string, optionKey: string, checked: boolean) {
     const values = new Set(attributeFilters[key] ?? []);
     if (checked) values.add(optionKey);
@@ -1175,25 +1075,22 @@ function SearchPage({ query, mode, initialCategory = "", vendor = "", voiceLangu
     <>
       <Nav />
       <main className="page search-page">
-        {fashionClipCatalogEnabled && mode.startsWith("fashionclip-live") ? <LiveSearchComposer
-          initialQuery={query} options={{ category: category || undefined, vendor: vendor || undefined,
-            minPrice: minimumPrice ? Number(minimumPrice) : undefined,
-            maxPrice: maximumPrice ? Number(maximumPrice) : undefined,
-            attributes: serializedAttributes ? serializedAttributes.split("|").map(entry => {
-              const [key, value] = entry.split(":"); return { key, value };
-            }) : [], limit: 50 }} /> : (
+        <header className="search-heading"><h1>{query ? `Results for “${query}”` : "Explore the collection"}</h1></header>
+        {usesLiveComposer ? <LiveSearchComposer
+          initialQuery={query || attachmentPage?.query || ""} category={category} vendor={vendor} searchState={initialState}
+          routeSearch={routeSearch} resultError={error} retryResults={attachmentMode ? undefined : () => setRetryVersion(value => value + 1)} /> : (
         <SearchBar
           initialQuery={query}
-          mode={(mode === "fashionclip-live-image" || mode === "fashionclip-live-multimodal") ? "fashionclip-live" : mode}
-          onImage={() => setModal("image")}
+          onSearch={text => go(`/search?${catalogSearchParams(attachmentMode ? "text" : mode, text, category, vendor, initialState)}`)}
+          onImage={legacyImageSearchEnabled ? () => setModal("image") : undefined}
           onVoice={mode === "fashionclip-live" || (mode === "fashionclip-live-image" || mode === "fashionclip-live-multimodal")
             ? undefined : text => { setVoiceContext(text); setModal("voice"); }}
         />
         )}
-        {mode === "fashionclip-live-multimodal" && <MultimodalSearchDetails />}
+        {mode === "fashionclip-live-multimodal" && <MultimodalSearchDetails page={attachmentPage} />}
         {voiceLanguage && <p className="demo-note">Inputs used: {hasTypedInput ? "text, " : ""}voice ({voiceLanguage}). Search uses your reviewed query.</p>}
-        {mode === "fashionclip-live" && <p className="demo-note">
-          Experimental FashionCLIP search over live listings. Results require confirmed positive stock and show the eligible listing variant.
+        {mode.startsWith("fashionclip-live") && <p className="demo-note">
+          Experimental FashionCLIP search ranks products with confirmed positive stock by similarity.
         </p>}
         {fashionClipCatalogEnabled && !mode.startsWith("fashionclip-live") && (
           <button className="pilot-entry search-pilot-entry" type="button" onClick={() => go(`/search?mode=fashionclip-live${query ? `&q=${encodeURIComponent(query)}` : ""}`)}>
@@ -1207,13 +1104,11 @@ function SearchPage({ query, mode, initialCategory = "", vendor = "", voiceLangu
         )}
         <div className="title-row">
           <div>
-            <p className="search-kicker">THE SAHULAT COLLECTION</p>
-            <h1>{query ? `Results for “${query}”` : "Explore the collection"}</h1>
-            <Status label={`${searchMode.replace("-", " + ")} search`} />
+
+            {!["text", "keyword"].includes(searchMode) && <Status label={`${searchMode.replace("-", " + ")} search`} />}
             <p role="status" aria-live="polite">{loading ? "Searching…" : error ? "Search unavailable" : totalCount === null
               ? `${items.length} products loaded · Total count unavailable`
               : `${totalCount} results${query ? ` for “${query}”` : ""} · ${items.length} loaded`}</p>
-            <small>Only listings with confirmed available stock. Availability is checked again at checkout.</small>
           </div>
           <label className="field" style={{ margin: 0, minWidth: "200px" }}>
             <span>Sort results</span>
@@ -1230,7 +1125,10 @@ function SearchPage({ query, mode, initialCategory = "", vendor = "", voiceLangu
             {!loading && !serverSorting && <small>Additional sorting is unavailable for this search.</small>}
           </label>
         </div>
-        {error && <div className="error-state" role="alert"><p>{error}</p>{!mode.includes("image") && mode !== "voice" && mode !== "fashionclip-live-multimodal" && <button type="button" onClick={() => setRetryVersion(value => value + 1)}>Try again</button>}</div>}
+        {error && !usesLiveComposer && <div className="error-state" role="alert"><p>{error}</p>
+          {!attachmentMode && <button type="button" onClick={() => setRetryVersion(value => value + 1)}>Try again</button>}
+          {(attachmentMode || mode.startsWith("fashionclip-live")) && <button type="button" onClick={() => go(keywordPath)}>Search by text instead</button>}
+        </div>}
         {showFilters && (category || minimumPrice || maximumPrice || Object.keys(attributeFilters).length > 0) && <div className="active-filters" aria-label="Active filters">
           <span>Active filters:</span>
           {category && <button type="button" onClick={() => applyFilters({ ...initialState, attributes: {} }, "")}>Category: {selectedCategoryId?.name ?? category} <span aria-hidden="true">×</span></button>}
@@ -1238,7 +1136,7 @@ function SearchPage({ query, mode, initialCategory = "", vendor = "", voiceLangu
           {maximumPrice && <button type="button" onClick={() => applyFilters({ ...initialState, maximumPrice: "" })}>Maximum: Rs. {maximumPrice} <span aria-hidden="true">×</span></button>}
           {Object.entries(attributeFilters).flatMap(([key, values]) => values.map(value => <button key={`${key}:${value}`} type="button" onClick={() => setAttributeFilter(key, value, false)}>{attributeDefinitions.find(item => item.key === key)?.displayName ?? key}: {attributeDefinitions.find(item => item.key === key)?.options.find(item => item.key === value)?.label ?? value} <span aria-hidden="true">×</span></button>))}
         </div>}
-        {showFilters && <button className="mobile-filter" type="button" onClick={() => setFiltersOpen((open) => !open)} aria-expanded={filtersOpen} aria-controls="search-filters">{filtersOpen ? "Hide filters" : "Filter results"}{activeFilterCount > 0 && <span className="filter-count">{activeFilterCount}</span>} <span aria-hidden="true">{filtersOpen ? "−" : "+"}</span></button>}
+        {showFilters && <button className="mobile-filter" type="button" onClick={() => setFiltersOpen((open) => !open)} aria-expanded={filtersOpen} aria-controls="search-filters"><Icon name="filters" /> {filtersOpen ? "Hide filters" : "Filter results"}{activeFilterCount > 0 && <span className="filter-count">{activeFilterCount}</span>} <span aria-hidden="true">{filtersOpen ? "−" : "+"}</span></button>}
         {(mode === "image" || mode === "voice") && <p className="demo-note">Structured filters are available in text search.</p>}
         <div className="results">
           {showFilters && <aside id="search-filters" className={filtersOpen ? "filters-open" : undefined}>
@@ -1256,32 +1154,22 @@ function SearchPage({ query, mode, initialCategory = "", vendor = "", voiceLangu
                 </option>)}
               </select>
             </label>
-            <fieldset className="search-price-shortcuts">
-              <legend>Price range shortcuts (PKR)</legend>
-              <small>Rs. 500–15,000 · use inputs for other prices</small>
-              <label className="field"><span>Minimum price shortcut</span>
-                <input type="range" min="500" max="15000" step="100"
-                  value={Math.min(15000, Math.max(500, Number(draftMinimum) || 500))}
-                  onChange={event => setDraftMinimum(event.target.value)} /></label>
-              <label className="field"><span>Maximum price shortcut</span>
-                <input type="range" min="500" max="15000" step="100"
-                  value={Math.min(15000, Math.max(500, Number(draftMaximum) || 15000))}
-                  onChange={event => setDraftMaximum(event.target.value)} /></label>
-            </fieldset>
-            <label className="field">
-              <span>Minimum price (PKR)</span>
-              <input type="number" min="0.01" max="9999999999.99" step="0.01" value={draftMinimum}
-                aria-invalid={!!priceError} aria-describedby={priceError ? "search-price-error" : undefined}
-                onBlur={() => { if (priceError) showPriceErrors(priceError); }}
-                onChange={(event) => setDraftMinimum(event.target.value)} />
-            </label>
-            <label className="field">
-              <span>Maximum price (PKR)</span>
-              <input type="number" min="0.01" max="9999999999.99" step="0.01" value={draftMaximum}
-                aria-invalid={!!priceError} aria-describedby={priceError ? "search-price-error" : undefined}
-                onBlur={() => { if (priceError) showPriceErrors(priceError); }}
-                onChange={(event) => setDraftMaximum(event.target.value)} />
-            </label>
+            <div className="search-price-fields">
+              <label className="field">
+                <span>Minimum price (PKR)</span>
+                <input type="number" min="0.01" max="9999999999.99" step="0.01" value={draftMinimum}
+                  aria-invalid={!!priceError} aria-describedby={priceError ? "search-price-error" : undefined}
+                  onBlur={() => { if (priceError) showPriceErrors(priceError); }}
+                  onChange={(event) => setDraftMinimum(event.target.value)} />
+              </label>
+              <label className="field">
+                <span>Maximum price (PKR)</span>
+                <input type="number" min="0.01" max="9999999999.99" step="0.01" value={draftMaximum}
+                  aria-invalid={!!priceError} aria-describedby={priceError ? "search-price-error" : undefined}
+                  onBlur={() => { if (priceError) showPriceErrors(priceError); }}
+                  onChange={(event) => setDraftMaximum(event.target.value)} />
+              </label>
+            </div>
             {priceError && <p id="search-price-error" className="sr-only">{priceError}</p>}
             <button type="button" disabled={!!priceError || (draftMinimum === minimumPrice && draftMaximum === maximumPrice)}
               onClick={() => applyFilters({ ...initialState, minimumPrice: draftMinimum, maximumPrice: draftMaximum })}>Apply price range</button>
@@ -1300,11 +1188,16 @@ function SearchPage({ query, mode, initialCategory = "", vendor = "", voiceLangu
               </details>)}
           </aside>}
           <div>
-            {loading && <div className="catalog-state" role="status" aria-live="polite">Loading matching products…</div>}
+            {loading && <div className="product-skeletons" role="status"><span className="sr-only">Loading matching products…</span><i /><i /><i /></div>}
             {!loading && !error && items.length ? (
               <>
                 <ProductCards items={items} searchIds={searchIds} />
-                {paginationError && <div className="error-state" role="alert"><p>{paginationError}</p><button type="button" onClick={() => setRetryVersion(value => value + 1)}>Refresh results</button></div>}
+                {paginationError && <div className="error-state" role="alert"><p>{paginationError}</p>
+                  {nextAfter ? null : attachmentMode && usesLiveComposer ? <button type="button" onClick={() => {
+                    const params = catalogSearchParams("fashionclip-live", "", category, vendor, initialState);
+                    go(`/search?${params}`);
+                  }}>Start a new search</button> : <button type="button" onClick={() => setRetryVersion(value => value + 1)}>Refresh results</button>}
+                </div>}
                 {nextAfter && (
                   <div className="pages">
                     <button type="button" disabled={loadingMore} onClick={() => void loadMoreSearchResults()}>
@@ -1341,16 +1234,10 @@ function SearchPage({ query, mode, initialCategory = "", vendor = "", voiceLangu
         type={modal}
         close={() => setModal(null)}
         voiceContext={voiceContext}
-        fashionClipLive={fashionClipCatalogEnabled &&
-          (mode === "fashionclip-live" || (mode === "fashionclip-live-image" || mode === "fashionclip-live-multimodal"))}
-        searchOptions={{
-          category: category || undefined,
-          minPrice: minimumPrice ? Number(minimumPrice) : undefined,
-          maxPrice: maximumPrice ? Number(maximumPrice) : undefined,
-          attributes: serializedAttributes ? serializedAttributes.split("|").map((item) => {
-            const separator = item.indexOf(":");
-            return { key: item.slice(0, separator), value: item.slice(separator + 1) };
-          }) : [],
+        onTranscript={(text, language) => {
+          const params = catalogSearchParams("text", [voiceContext.trim(), text.trim()].filter(Boolean).join(" "), category, vendor, initialState);
+          params.set("source", "voice"); params.set("language", language); params.set("typed", voiceContext.trim() ? "1" : "0");
+          go(`/search?${params}`);
         }}
       />}
     </>
@@ -1457,7 +1344,7 @@ function StorePage({ slug }: { slug: string }) {
       {tab === "About" && <StorefrontAbout store={store} />}
       {tab === "Reviews" && <PublicReviews key={store.slug} scope={{ storeSlug: store.slug }} />}
       {tab === "Products" && <>
-      {fashionClipCatalogEnabled && <LiveSearchComposer options={{ vendor: store.slug }} />}
+      {fashionClipCatalogEnabled && <LiveSearchComposer vendor={store.slug} category={category} />}
       <div className="toolbar">
         <input value={query} maxLength={200} onChange={event => setQuery(event.target.value)} placeholder={`Search within ${store.displayName}`} aria-label="Search store" />
         <select value={category} onChange={event => setCategory(event.target.value)} aria-label="Store category">
@@ -1592,12 +1479,14 @@ function OfferModal({
 function ProductPage({ productId, matchedListingId }: { productId: string; matchedListingId?: string }) {
   const { setItem, loading: cartLoading } = useCart();
   const { session, loading: sessionLoading } = useSession();
+  const { t } = useLocale();
   const [product, setProduct] = useState<PublicProductDetails | null>(null);
   const [listingIndex, setListingIndex] = useState(0);
   const [variantChosen, setVariantChosen] = useState(false);
   const [quantity, setQuantity] = useState(1);
   const [offerOpen, setOfferOpen] = useState(false);
   const [error, setError] = useState("");
+  const [archived, setArchived] = useState(false);
   const [loading, setLoading] = useState(true);
   const [retry, setRetry] = useState(0);
   const [busy, setBusy] = useState(false);
@@ -1610,6 +1499,7 @@ function ProductPage({ productId, matchedListingId }: { productId: string; match
     setLoading(true);
     setProduct(null);
     setError("");
+    setArchived(false);
     setPurchaseError("");
     setOfferOpen(false);
     setQuantity(1);
@@ -1626,12 +1516,17 @@ function ProductPage({ productId, matchedListingId }: { productId: string; match
         setVariantChosen(selected >= 0 || (!matchedListingId && details?.listings.length === 1 && !details.listings[0].size));
         if (details && matchedListingId && selected < 0) setPurchaseError("The requested variant is no longer available. Select another variant.");
       })
-      .catch((reason) => { if (version === requestVersion.current) setError(errorMessage(reason)); })
+      .catch((reason: unknown) => {
+        if (version !== requestVersion.current) return;
+        if (reason instanceof BackendRequestError && reason.status === 410) setArchived(true);
+        else setError(errorMessage(reason));
+      })
       .finally(() => { if (version === requestVersion.current) setLoading(false); });
     return () => { requestVersion.current += 1; };
   }, [productId, matchedListingId, retry]);
 
   if (loading) return <><Nav /><main className="page"><p role="status">Loading product…</p></main></>;
+  if (archived) return <CustomerNotice title={t("productUnavailable")} description={t("archivedProductNotice")} actionLabel={t("browseProducts")} actionPath="/search" />;
   if (!product) return <><Nav /><main className="page"><section className="empty-state" role={error ? "alert" : undefined}><h1>{error ? "Product unavailable" : "Product not found"}</h1><p>{error || "This published product could not be found."}</p>{error && <button type="button" onClick={() => setRetry(value => value + 1)}>Try again</button>}<button type="button" onClick={() => go("/search")}>Back to catalog</button></section></main></>;
 
   const listing = product.listings[listingIndex] ?? product.listings[0];
@@ -1776,28 +1671,6 @@ function ProductPage({ productId, matchedListingId }: { productId: string; match
   );
 }
 
-function AuthIcon({ name }: { name: "mail" | "lock" | "eye" | "eye-off" | "user" | "store" | "arrow" }) {
-  if (name === "mail") {
-    return <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m4 7 8 6 8-6" /></svg>;
-  }
-  if (name === "lock") {
-    return <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="10" rx="2" /><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3" /></svg>;
-  }
-  if (name === "eye") {
-    return <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2.5 12s3.3-5 9.5-5 9.5 5 9.5 5-3.3 5-9.5 5-9.5-5-9.5-5Z" /><circle cx="12" cy="12" r="2.2" /></svg>;
-  }
-  if (name === "eye-off") {
-    return <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m3 3 18 18M10.6 6.9A10.8 10.8 0 0 1 12 6.8c6.2 0 9.5 5.2 9.5 5.2a17 17 0 0 1-3.1 3.4M6.2 6.7C3.8 8.1 2.5 12 2.5 12s3.3 5.2 9.5 5.2c.9 0 1.7-.1 2.4-.3" /></svg>;
-  }
-  if (name === "user") {
-    return <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5" /><path d="M4.5 20c.7-3.4 3.1-5.2 7.5-5.2s6.8 1.8 7.5 5.2" /></svg>;
-  }
-  if (name === "store") {
-    return <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 10h16v10H4zM3 10l2-5h14l2 5-2 2H5l-2-2Z" /><path d="M9 20v-6h6v6M8 10v2m4-2v2m4-2v2" /></svg>;
-  }
-  return <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6" /></svg>;
-}
-
 function AuthPage({ mode = "login" }: { mode?: AuthMode }) {
   const { showErrors, dismissErrors } = useFormNotifications();
   const register=mode==="signup", forgot=mode==="forgot", reset=mode==="reset";
@@ -1865,55 +1738,35 @@ function AuthPage({ mode = "login" }: { mode?: AuthMode }) {
 
   return (
     <main className="auth-page">
-      <section className="auth-story" aria-label="About Sahulat AI">
-        <div className="auth-story-glow" aria-hidden="true" />
-        <SahulatBrand className="auth-story-brand" inverse onClick={() => go("/")} />
-        <div className="auth-story-copy">
-          <p className="auth-story-kicker">DISCOVER LOCAL STYLE</p>
-          <h1>{register ? <>Create your<br />account with <em>Sahulat</em></> : <>Welcome back<br />to <em>Sahulat</em></>}</h1>
-          <p className="auth-story-lede">Discover something beautifully yours.</p>
-          <p className="auth-story-description">Explore published products from local stores, compare details and keep your orders in one place.</p>
-        </div>
-        <div className="auth-story-art" aria-hidden="true">
-          <div className="auth-story-image"><img src="/home/hero-editorial.webp" alt="" /></div>
-          <div className="auth-story-cart"><span><AuthIcon name="store" /></span></div>
-        </div>
-        <ul className="auth-story-features">
-          <li><span><FeatureIcon name="spark" /></span><div><b>Search your way</b><small>Explore using text, image or voice.</small></div></li>
-          <li><span><FeatureIcon name="store" /></span><div><b>Local stores</b><small>Discover products from marketplace vendors.</small></div></li>
-          <li><span><FeatureIcon name="delivery" /></span><div><b>Order updates</b><small>Review your orders in your account.</small></div></li>
-        </ul>
-        <div className="auth-story-signature" aria-hidden="true"><span>Support Local</span><small>A BRIGHTER TOMORROW</small></div>
-      </section>
-
       <section className="auth-panel">
+        <SahulatBrand className="auth-wordmark" href="/" />
         <button className="auth-back" type="button" onClick={() => go("/")}><span aria-hidden="true">←</span> Back to shop</button>
         <form className="auth-card" noValidate onSubmit={submit}>
           <div className="auth-card-heading">
-            <p className="auth-card-kicker">{forgot||reset ? "ACCOUNT RECOVERY" : register ? "JOIN SAHULAT" : "WELCOME BACK"}</p>
-            <h2>{forgot ? "Forgot password?" : reset ? "Set a new password" : register ? "Create your account" : "Sign in"}</h2>
-            <p>{forgot ? "Enter your account email to request a password reset link." : reset ? "Choose a new password. Reset links expire after 30 minutes and work once." : register ? "Create an account to discover local products your way." : "Welcome back! Sign in to continue your shopping journey with Sahulat."}</p>
+            <h1>{forgot ? "Forgot password?" : reset ? "Set a new password" : register ? "Create your account" : "Sign in"}</h1>
+            {forgot && <p>Enter your email to request a reset link.</p>}
+            {reset && <p>Choose a new password. This link works once and expires after 30 minutes.</p>}
           </div>
 
           {register && (
             <div className="auth-field">
               <label htmlFor="auth-name">Full name</label>
-              <div className="auth-input-shell"><AuthIcon name="user" /><input id="auth-name" aria-invalid={!!validation.name} aria-describedby={validation.name?"auth-name-error":undefined} disabled={busy} maxLength={200} autoComplete="name" required value={displayName} onChange={(event) => setDisplayName(event.target.value)} placeholder="Your full name" /></div>{validation.name && <p id="auth-name-error" className="sr-only">{validation.name}</p>}
+              <div className="auth-input-shell"><Icon name="account" /><input id="auth-name" aria-invalid={!!validation.name} aria-describedby={validation.name?"auth-name-error":undefined} disabled={busy} maxLength={200} autoComplete="name" required value={displayName} onChange={(event) => setDisplayName(event.target.value)} placeholder="Your full name" /></div>{validation.name && <p id="auth-name-error" className="sr-only">{validation.name}</p>}
             </div>
           )}
           {!reset && <div className="auth-field">
             <label htmlFor="auth-email">Email</label>
-            <div className="auth-input-shell"><AuthIcon name="mail" /><input id="auth-email" type="email" autoComplete="email" aria-invalid={!!validation.email} aria-describedby={validation.email?"auth-email-error":undefined} disabled={busy} maxLength={254} required value={email} onChange={(event) => setEmail(event.target.value)} placeholder="you@example.com" /></div>{validation.email && <p id="auth-email-error" className="sr-only">{validation.email}</p>}
+            <div className="auth-input-shell"><Icon name="mail" /><input id="auth-email" type="email" autoComplete="email" aria-invalid={!!validation.email} aria-describedby={validation.email?"auth-email-error":undefined} disabled={busy} maxLength={254} required value={email} onChange={(event) => setEmail(event.target.value)} placeholder="you@example.com" /></div>{validation.email && <p id="auth-email-error" className="sr-only">{validation.email}</p>}
           </div>}
           {!forgot && <div className="auth-field">
             <label htmlFor="auth-password">Password</label>
-            <div className="auth-input-shell"><AuthIcon name="lock" /><input id="auth-password" type={showPassword ? "text" : "password"} autoComplete={register||reset ? "new-password" : "current-password"} aria-invalid={!!validation.password} aria-describedby={validation.password?"auth-password-error":undefined} disabled={busy} required minLength={register||reset?12:1} maxLength={register||reset?128:1024} value={password} onChange={(event) => setPassword(event.target.value)} placeholder="Enter your password" /><button className="auth-password-toggle" type="button" onClick={() => setShowPassword((visible) => !visible)} aria-pressed={showPassword} aria-label={showPassword ? "Hide password" : "Show password"}><AuthIcon name={showPassword ? "eye-off" : "eye"} /></button></div>{validation.password && <p id="auth-password-error" className="sr-only">{validation.password}</p>}
+            <div className="auth-input-shell"><Icon name="lock" /><input id="auth-password" type={showPassword ? "text" : "password"} autoComplete={register||reset ? "new-password" : "current-password"} aria-invalid={!!validation.password} aria-describedby={validation.password?"auth-password-error":undefined} disabled={busy} required minLength={register||reset?12:1} maxLength={register||reset?128:1024} value={password} onChange={(event) => setPassword(event.target.value)} placeholder="Enter your password" /><button className="auth-password-toggle" type="button" onClick={() => setShowPassword((visible) => !visible)} aria-pressed={showPassword} aria-label={showPassword ? "Hide password" : "Show password"}><Icon name={showPassword ? "eyeOff" : "eye"} /></button></div>{validation.password && <p id="auth-password-error" className="sr-only">{validation.password}</p>}
           </div>}
 
           {(register||reset) && (
             <div className="auth-field">
               <label htmlFor="auth-confirm-password">Confirm password</label>
-              <div className="auth-input-shell"><AuthIcon name="lock" /><input id="auth-confirm-password" type={showPassword ? "text" : "password"} autoComplete="new-password" aria-invalid={!!validation.confirmation} aria-describedby={validation.confirmation?"auth-confirm-error":undefined} disabled={busy} required minLength={12} maxLength={128} value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} placeholder="Confirm your password" /></div>{validation.confirmation && <p id="auth-confirm-error" className="sr-only">{validation.confirmation}</p>}
+              <div className="auth-input-shell"><Icon name="lock" /><input id="auth-confirm-password" type={showPassword ? "text" : "password"} autoComplete="new-password" aria-invalid={!!validation.confirmation} aria-describedby={validation.confirmation?"auth-confirm-error":undefined} disabled={busy} required minLength={12} maxLength={128} value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} placeholder="Confirm your password" /></div>{validation.confirmation && <p id="auth-confirm-error" className="sr-only">{validation.confirmation}</p>}
             </div>
           )}
 
@@ -1930,18 +1783,21 @@ function AuthPage({ mode = "login" }: { mode?: AuthMode }) {
           {reset && !resetToken && !notice && <p role="alert" className="auth-error">This reset link is missing or invalid. Request a new link.</p>}
           {notice && <p className="auth-success" role="status">{notice}</p>}
           {error && <span className="sr-only">{error}</span>}
-          <button className="auth-submit" type="submit" disabled={busy || (forgot && available!==true) || (reset && !resetToken)}>{busy ? "Please wait…" : forgot ? "Send reset link" : reset ? "Update password" : register ? "Create account" : "Sign in"}<AuthIcon name="arrow" /></button>
+          <button className="auth-submit" type="submit" disabled={busy || (forgot && available!==true) || (reset && !resetToken)}>{busy ? "Please wait…" : forgot ? "Send reset link" : reset ? "Update password" : register ? "Create account" : "Sign in"}<Icon name="arrow" /></button>
 
           {!(forgot||reset) && <div className="auth-divider"><span /> <b>OR</b> <span /></div>}
           <div className="auth-alt-actions">
-            {mode==="login" && <button type="button" onClick={() => go(authPath("/signup"))}><AuthIcon name="user" />Create account</button>}
-            {!(forgot||reset) && <button type="button" onClick={() => location.assign("/vendor/register")}><AuthIcon name="store" />Continue as Vendor</button>}
+            {mode==="login" && <button type="button" onClick={() => go(authPath("/signup"))}><Icon name="account" />Create account</button>}
+            {!(forgot||reset) && <button type="button" onClick={() => location.assign("/vendor/register")}><Icon name="shop" />Register a store</button>}
             {(forgot||reset) && <button type="button" onClick={()=>go(authPath("/login"))}>Back to sign in</button>}
             {reset && <button type="button" onClick={()=>go(authPath("/forgot-password"))}>Request a new link</button>}
           </div>
-          <p className="auth-legal">{forgot||reset ? "Reset links are private. Never share them with anyone." : register ? <>Already have an account? <button type="button" onClick={() => go(authPath("/login"))}>Sign in</button></> : "Your account stays in control of every purchase and offer."}</p>
+          <p className="auth-legal">{forgot||reset ? "Reset links are private. Never share them with anyone." : register ? <>Already have an account? <button type="button" onClick={() => go(authPath("/login"))}>Sign in</button></> : null}</p>
         </form>
       </section>
+      {!forgot && !reset && <div className="auth-photo" aria-hidden="true">
+        <Image src="/home/hero-editorial.webp" alt="" fill sizes="(min-width: 960px) 48vw, 1px" />
+      </div>}
     </main>
   );
 }
@@ -1974,17 +1830,32 @@ export function isCustomerMarketplacePath(path: string): boolean {
 }
 
 function MobileMarketplaceNavigation({ path }: { path: string }) {
+  const { t } = useLocale();
   const items = [
-    { href: "/", label: "Explore", active: path === "/", icon: <path d="M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z" /> },
-    { href: "/search", label: "Search", active: path === "/search" || path === "/ai-search", icon: <><circle cx="10.5" cy="10.5" r="6.5" /><path d="m15.5 15.5 4.5 4.5" /></> },
-    { href: "/account/offers", label: "Offers", active: path.startsWith("/account/offers"), icon: <><path d="M4 5h16v11H9l-5 4z" /><path d="M8 9h8M8 12h5" /></> },
-    { href: "/orders", label: "Orders", active: path.startsWith("/orders"), icon: <><path d="M4 7h16v13H4zM4 7l2-4h12l2 4M9 11h6" /></> },
-    { href: "/account", label: "Account", active: path.startsWith("/account") && !path.startsWith("/account/offers"), icon: <><circle cx="12" cy="8" r="3.5" /><path d="M5 21a7 7 0 0 1 14 0" /></> },
-  ];
+    { href: "/", label: t("explore"), active: path === "/", icon: "shop" },
+    { href: "/search", label: t("search"), active: path === "/search" || path === "/ai-search", icon: "search" },
+    { href: "/account/offers", label: t("offers"), active: path.startsWith("/account/offers"), icon: "offers" },
+    { href: "/orders", label: t("orders"), active: path.startsWith("/orders"), icon: "orders" },
+    { href: "/account", label: t("account"), active: path.startsWith("/account") && !path.startsWith("/account/offers"), icon: "account" },
+  ] as const;
   return <nav className="mobile-marketplace-nav" aria-label="Mobile marketplace navigation">
     {items.map(item => <button key={item.href} type="button" aria-current={item.active ? "page" : undefined}
-      onClick={() => go(item.href)}><svg viewBox="0 0 24 24" aria-hidden="true">{item.icon}</svg><span>{item.label}</span></button>)}
+      onClick={() => go(item.href)}><Icon name={item.icon} /><span>{item.label}</span></button>)}
   </nav>;
+}
+
+function AccountNavigation({ path }: { path: string }) {
+  const { t } = useLocale();
+  const links = [
+    ["/account", t("account")],
+    ["/account/saved", t("savedItems")],
+    ["/account/offers", t("myOffers")],
+    ["/account/notifications", t("notifications")],
+  ];
+  return <nav className="account-nav" aria-label={t("account")}><div>
+    {links.map(([href, label]) => <Link key={href} href={href}
+      aria-current={path === href || (href !== "/account" && path.startsWith(`${href}/`)) ? "page" : undefined}>{label}</Link>)}
+  </div></nav>;
 }
 
 export function CustomerShop({ initialPath = "/" }: { initialPath?: string }) {
@@ -2011,7 +1882,8 @@ function CustomerRoute({ current, pathOnly }: { current: string; pathOnly: strin
 
   if (pathOnly === "/") return <HomePage />;
   if (pathOnly === "/search" || pathOnly === "/ai-search") {
-    const params = new URLSearchParams(current.split("?")[1] || "");
+    const routeSearch = current.split("?")[1] || "";
+    const params = new URLSearchParams(routeSearch);
     const mode = params.get("mode") || "text";
     let searchState: CatalogSearchState;
     try {
@@ -2026,7 +1898,7 @@ function CustomerRoute({ current, pathOnly }: { current: string; pathOnly: strin
     }
     if (mode === "fashionclip-live" || (mode === "fashionclip-live-image" || mode === "fashionclip-live-multimodal")) {
       if (!fashionClipCatalogEnabled) notFound();
-      return <SearchPage query={params.get("q") || ""} mode={mode} initialCategory={params.get("category") || ""} vendor={params.get("vendor") || ""} initialState={searchState} />;
+      return <SearchPage query={params.get("q") || ""} mode={mode} routeSearch={routeSearch} initialCategory={params.get("category") || ""} vendor={params.get("vendor") || ""} initialState={searchState} />;
     }
     if (mode === "fashionclip" || (fashionClipPilotEnabled && mode === "text")) {
       if (!fashionClipPilotEnabled) notFound();
@@ -2035,7 +1907,7 @@ function CustomerRoute({ current, pathOnly }: { current: string; pathOnly: strin
     const language = params.get("language");
     const voiceLanguage = params.get("source") === "voice" && ["en", "ur", "sd", "ps"].includes(language || "")
       ? language as VoiceLanguage : undefined;
-    return <SearchPage query={params.get("q") || ""} mode={mode} initialCategory={params.get("category") || ""} vendor={params.get("vendor") || ""}
+    return <SearchPage query={params.get("q") || ""} mode={mode} routeSearch={routeSearch} initialCategory={params.get("category") || ""} vendor={params.get("vendor") || ""}
       voiceLanguage={voiceLanguage} hasTypedInput={params.get("typed") === "1"} initialState={searchState} />;
   }
   if (pathOnly.startsWith("/product/")) {
@@ -2061,12 +1933,13 @@ function CustomerRoute({ current, pathOnly }: { current: string; pathOnly: strin
   if (pathOnly.startsWith("/shop/")) {
     return <StorePage key={pathOnly} slug={pathOnly.split("/")[2]} />;
   }
-  if (pathOnly === "/account/offers") return <CustomerOffers key={`${session?.userId ?? "guest"}:offers`} header={<Nav />} navigate={go} />;
+  const accountHeader = <><Nav />{session && <AccountNavigation path={pathOnly} />}</>;
+  if (pathOnly === "/account/offers") return <CustomerOffers key={`${session?.userId ?? "guest"}:offers`} header={accountHeader} navigate={go} />;
   if (pathOnly.startsWith("/account/offers/")) {
     const id = pathOnly.split("/")[3];
-    if (UUID_RE.test(id)) return <CustomerOffers key={`${session?.userId ?? "guest"}:${id}`} header={<Nav />} navigate={go} offerId={id} />;
+    if (UUID_RE.test(id)) return <CustomerOffers key={`${session?.userId ?? "guest"}:${id}`} header={accountHeader} navigate={go} offerId={id} />;
   }
-  if (pathOnly === "/cart" || pathOnly === "/account/saved") return <CustomerCart header={<Nav />} navigate={go} savedOnly={pathOnly === "/account/saved"} />;
+  if (pathOnly === "/cart" || pathOnly === "/account/saved") return <CustomerCart header={pathOnly === "/cart" ? <Nav /> : accountHeader} navigate={go} savedOnly={pathOnly === "/account/saved"} />;
   if (pathOnly === "/checkout") return <CustomerCartCheckout key={`${session?.userId ?? "guest"}:${new URLSearchParams(current.split("?")[1]).get("vendor") ?? "none"}`} header={<Nav />} navigate={go} vendorId={new URLSearchParams(current.split("?")[1]).get("vendor")} />;
   if (pathOnly === "/orders") return <CustomerOrders key={`${session?.userId ?? "guest"}:orders`} header={<Nav />} navigate={go} />;
   if (pathOnly.startsWith("/reviews/")) {
@@ -2082,8 +1955,8 @@ function CustomerRoute({ current, pathOnly }: { current: string; pathOnly: strin
   if (pathOnly === "/login") return <AuthPage key="login" />;
   if (pathOnly === "/signup") return <AuthPage key="signup" mode="signup" />;
   if (pathOnly === "/register") return <AuthPage key="signup" mode="signup" />;
-  if (pathOnly === "/account" || pathOnly === "/profile") return <CustomerAccount key={session?.userId ?? "guest"} header={<Nav />} navigate={go} />;
-  if (pathOnly === "/account/notifications") return <CustomerNotifications key={session?.userId ?? "guest"} header={<Nav />} navigate={go} />;
+  if (pathOnly === "/account" || pathOnly === "/profile") return <CustomerAccount key={session?.userId ?? "guest"} header={accountHeader} navigate={go} />;
+  if (pathOnly === "/account/notifications") return <CustomerNotifications key={session?.userId ?? "guest"} header={accountHeader} navigate={go} />;
   notFound();
 }
 

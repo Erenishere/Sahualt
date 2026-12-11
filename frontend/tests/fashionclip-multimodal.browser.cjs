@@ -12,7 +12,10 @@ const assert = require('node:assert/strict');
     const requests = [];
     const clicks = [];
     let unavailable = false;
-    await page.route('http://{localhost,127.0.0.1}:5272/**', async route => {
+    let changedRanking = false;
+    const api = process.env.BROWSER_TEST_API || 'http://{localhost,127.0.0.1}:5272';
+    const attachedResult = url => url.searchParams.get('mode') === 'fashionclip-live-multimodal' && url.searchParams.has('result');
+    await page.route(`${api}/**`, async route => {
       const request = route.request();
       const url = request.url();
       const headers = { 'access-control-allow-origin': origin,
@@ -37,16 +40,23 @@ const assert = require('node:assert/strict');
         const raw = request.postDataBuffer()?.toString('utf8') || '';
         requests.push({ url, raw });
         if (unavailable) { status = 503; body = { title: 'Experimental FashionCLIP search is unavailable.' }; }
+        else if (url.endsWith('/page') && changedRanking) {
+          status = 409;
+          body = { title: 'Search results changed or expired. Start the search again.' };
+        }
         else {
           const field = name => raw.match(new RegExp(`name="${name}"\\r\\n\\r\\n([^\\r]*)`))?.[1];
           const language = field('language') || 'en';
-          const hasVoice = raw.includes('name="audio"');
+          const hasVoice = field('reviewedVoice') === 'true';
           const results = url.endsWith('/text') ? [] : [{ product: {
-            productId: '00000000-0000-0000-0000-000000000001', name: 'Blue kurta browser fixture',
+            productId: url.endsWith('/page') ? '00000000-0000-0000-0000-000000000003' : '00000000-0000-0000-0000-000000000001',
+            name: url.endsWith('/page') ? 'Next ranked fixture' : field('query') === 'second image request' ? 'Second image browser fixture' : 'Blue kurta browser fixture',
             vendorName: 'Browser fixture', vendorSlug: 'browser-fixture', primaryImageId: null,
             startingPrice: 1200, currency: 'PKR', availability: 'in_stock', availableStock: 3,
           }, matchedImageId: 'fixture-image', similarity: 0.8 }];
           body = { model: 'fashionclip', embeddingVersion: 'test', results, language,
+            nextCursor: url.endsWith('/multimodal') ? 'opaque-ranked-page' : null,
+            totalCount: url.endsWith('/text') ? 0 : 2,
             searchId: '00000000-0000-0000-0000-000000000002',
             query: url.endsWith('/text') ? JSON.parse(raw).query : field('query'),
             transcript: null, modalities: ['text', ...(raw.includes('name="image"') ? ['image'] : []), ...(hasVoice ? ['voice'] : [])] };
@@ -96,19 +106,54 @@ const assert = require('node:assert/strict');
     await attach('image');
     assert.equal(requests.length, before, 'attaching must not start a search');
     await page.getByRole('button', { name: 'Search', exact: true }).click();
-    await page.waitForURL('**/search?mode=fashionclip-live-multimodal');
+    await page.waitForURL(attachedResult);
     await page.getByText('Inputs used: text, image', { exact: false }).waitFor();
     assert(requests.at(-1).raw.includes('name="image"'));
     for (const field of ['name="category"\r\n\r\nclothing', 'name="minimumPrice"\r\n\r\n100', 'name="maximumPrice"\r\n\r\n2000', 'name="attribute"\r\n\r\ncolor:blue']) assert(requests.at(-1).raw.includes(field));
     await page.getByRole('heading', { name: 'Blue kurta browser fixture' }).waitFor();
     console.log('PASS image plus text: deferred upload and cached results');
 
+    const first = page.url();
+    await page.getByRole('button', { name: 'Load more products', exact: true }).click();
+    await page.getByRole('heading', { name: 'Next ranked fixture', exact: true }).waitFor();
+    await page.getByRole('heading', { name: 'Blue kurta browser fixture' }).waitFor();
+    assert.deepEqual(JSON.parse(requests.at(-1).raw), { cursor: 'opaque-ranked-page' });
+    console.log('PASS next page uses only the cursor and appends ranked products');
+
+    await page.getByLabel('Search products', { exact: true }).last().fill('second image request');
+    await attach('image');
+    await page.getByRole('button', { name: 'Search', exact: true }).click();
+    await page.getByRole('heading', { name: 'Second image browser fixture' }).waitFor();
+    assert.notEqual(page.url(), first);
+    const second = page.url();
+    await page.goBack();
+    await page.getByRole('heading', { name: 'Blue kurta browser fixture' }).waitFor();
+    assert.equal(page.url(), first);
+    await page.goForward();
+    await page.getByRole('heading', { name: 'Second image browser fixture' }).waitFor();
+    changedRanking = true;
+    await page.getByRole('button', { name: 'Load more products', exact: true }).click();
+    await page.getByRole('alert').filter({ hasText: 'Search results changed or expired.' }).waitFor();
+    await page.getByRole('heading', { name: 'Second image browser fixture' }).waitFor();
+    await page.getByRole('button', { name: 'Start a new search', exact: true }).click();
+    await page.waitForURL(url => url.searchParams.get('mode') === 'fashionclip-live');
+    assert.equal(new URL(page.url()).searchParams.get('category'), 'clothing');
+    await page.getByRole('button', { name: 'Search by image', exact: true }).waitFor();
+    changedRanking = false;
+    const wrongScope = new URL(second);
+    wrongScope.searchParams.set('vendor', 'unrelated-store');
+    await page.goto(wrongScope.toString());
+    await page.getByText('Search results expired.', { exact: false }).waitFor();
+    console.log('PASS Back and Forward retain distinct results and a changed scope is rejected');
+
     for (const language of ['en', 'ur', 'sd']) {
       await page.goto(`${origin}/search?q=blue&mode=fashionclip-live`);
       await attach('voice', language);
       await page.getByRole('button', { name: 'Search', exact: true }).click();
-      await page.waitForURL('**/search?mode=fashionclip-live-multimodal');
+      await page.waitForURL(attachedResult);
       assert(requests.at(-1).raw.includes(`name="query"\r\n\r\nblue ${language} spoken kurta`));
+      assert(requests.at(-1).raw.includes('name="reviewedVoice"\r\n\r\ntrue'));
+      assert(!requests.at(-1).raw.includes('name="audio"'));
       console.log(`PASS reviewed recorded voice plus text: ${language}`);
     }
     await page.goto(`${origin}/search?q=blue&mode=fashionclip-live`);
@@ -116,7 +161,7 @@ const assert = require('node:assert/strict');
     await attach('voice', 'sd', 'corrected blue kurta');
     if (process.env.BROWSER_TEST_SCREENSHOT) await page.screenshot({ path: process.env.BROWSER_TEST_SCREENSHOT, fullPage: true });
     await page.getByRole('button', { name: 'Search', exact: true }).click();
-    await page.waitForURL('**/search?mode=fashionclip-live-multimodal');
+    await page.waitForURL(attachedResult);
     await page.getByText('Inputs used: text, voice, image', { exact: false }).waitFor();
     await page.reload();
     assert(requests.at(-1).raw.includes('name="query"\r\n\r\nblue corrected blue kurta'));
@@ -124,13 +169,21 @@ const assert = require('node:assert/strict');
     await page.getByText('Transcript: corrected blue kurta', { exact: false }).waitFor();
     console.log('PASS all three inputs and cached page reload');
     unavailable = true;
-    await page.goto(`${origin}/search?q=blue&mode=fashionclip-live`);
+    await page.goto(`${origin}/search?q=blue&mode=fashionclip-live&category=clothing&minPrice=100&vendor=browser-fixture`);
     await attach('image');
     await attach('voice');
     await page.getByRole('button', { name: 'Search', exact: true }).click();
     await page.getByRole('alert').filter({ hasText: 'unavailable' }).first().waitFor();
     await page.getByRole('button', { name: 'Remove image' }).waitFor();
-    console.log('PASS 503: error shown and attachment retained');
+    await page.getByRole('button', { name: 'Search by text instead', exact: true }).click();
+    await page.waitForURL(url => url.searchParams.get('mode') === 'text');
+    const fallback = new URL(page.url()).searchParams;
+    assert.equal(fallback.get('q'), 'blue en spoken kurta');
+    assert.equal(fallback.get('category'), 'clothing');
+    assert.equal(fallback.get('minPrice'), '100');
+    assert.equal(fallback.get('vendor'), 'browser-fixture');
+    assert.equal(fallback.get('source'), 'voice');
+    console.log('PASS 503: attachment retained and explicit text fallback keeps the query and filters');
     await page.evaluate(() => sessionStorage.clear());
     await page.goto(`${origin}/search?mode=fashionclip-live-multimodal`);
     await page.getByText('Search results expired.', { exact: false }).waitFor();

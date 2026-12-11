@@ -1,9 +1,12 @@
 import type { Metadata } from "next";
 import { DM_Sans, JetBrains_Mono, Playfair_Display, Plus_Jakarta_Sans } from "next/font/google";
 import type { ReactNode } from "react";
+import { cookies, headers } from "next/headers";
 import { SessionProvider } from "@/context/session-context";
 import { CartProvider } from "@/context/cart-context";
 import { NotificationProvider } from "@/context/notification-context";
+import { LocaleProvider } from "@/context/locale-context";
+import { isLocale, localeFromAcceptLanguage } from "@/lib/locale";
 import "./globals.css";
 import "./commerce.css";
 import "./cart.css";
@@ -47,14 +50,16 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({ children }: { children: ReactNode }) {
+export default async function RootLayout({ children }: { children: ReactNode }) {
+  const cookieLocale = (await cookies()).get("sahulat-locale")?.value;
+  const locale = isLocale(cookieLocale) ? cookieLocale : localeFromAcceptLanguage((await headers()).get("accept-language"));
   return (
-    <html lang="en" className={`${displayFont.variable} ${bodyFont.variable} ${editorialBodyFont.variable} ${geistMono.variable}`} suppressHydrationWarning>
+    <html lang={locale} dir={locale === "en" ? "ltr" : "rtl"} className={`${displayFont.variable} ${bodyFont.variable} ${editorialBodyFont.variable} ${geistMono.variable}`} suppressHydrationWarning>
       <body
         className="antialiased"
         suppressHydrationWarning
       >
-        <NotificationProvider><SessionProvider><CartProvider>{children}</CartProvider></SessionProvider></NotificationProvider>
+        <LocaleProvider initialLocale={locale}><NotificationProvider><SessionProvider><CartProvider>{children}</CartProvider></SessionProvider></NotificationProvider></LocaleProvider>
       </body>
     </html>
   );

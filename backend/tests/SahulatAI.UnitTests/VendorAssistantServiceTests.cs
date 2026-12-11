@@ -70,20 +70,24 @@ public sealed class VendorAssistantServiceTests
     {
         var reader = new StubCatalogReader
         {
-            Publication = new PublicationFacts(ProductId, "Blue Kurta", "draft", false, false, true, false)
+            Publication = new PublicationFacts(ProductId, "Blue Kurta", "draft", false, false, true, false,
+                HasRequiredAttributes: false, HasValidDescription: false)
         };
         var result = await new VendorAssistantService(reader, TimeProvider.System)
             .AnswerAsync(UserId, VendorId, new AssistantQuery("Why can't this product be published?", ProductId), default);
 
         Assert.Contains("active category is missing", result.Answer);
         Assert.Contains("active image is missing", result.Answer);
+        Assert.Contains("confirmed stock", result.Answer);
+        Assert.Contains("required category attributes", result.Answer);
+        Assert.Contains("120–500 characters", result.Answer);
         Assert.Equal(ProductId, Assert.Single(result.Evidence).EntityId);
     }
 
     private sealed class StubCatalogReader : IVendorCatalogReader
     {
         public Task<VendorCatalogPage> GetProductsAsync(Guid userId, Guid vendorId, Guid? after, int limit,
-            CancellationToken cancellationToken) => Task.FromResult(new VendorCatalogPage([], null));
+            CancellationToken cancellationToken, string? status = null) => Task.FromResult(new VendorCatalogPage([], null));
 
         public Task<VendorProductDetails?> GetProductDetailsAsync(Guid userId, Guid vendorId, Guid productId,
             CancellationToken cancellationToken, Guid? listingsAfter = null) => Task.FromResult<VendorProductDetails?>(null);

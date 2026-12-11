@@ -35,7 +35,7 @@ public sealed class VendorCatalogController(
         Response.Headers.CacheControl = "no-store";
         if (request is null || string.IsNullOrWhiteSpace(request.Name) || request.Name.Trim().Length > 200 ||
             string.IsNullOrWhiteSpace(request.Description) || request.Description.Trim().Length > 5000 ||
-            request.Name.Any(char.IsControl) || request.Description.Any(char.IsControl))
+            request.Name.Any(char.IsControl) || request.Description.Any(character => char.IsControl(character) && character is not ('\r' or '\n' or '\t')))
             return BadRequest(new ProblemDetails { Title = "Name and description are required.", Status = 400 });
         if (!Guid.TryParse(User.FindFirst(ClaimTypes.NameIdentifier)?.Value, out var userId)) return Forbid();
         if (!await accessReader.HasActiveMembershipAsync(userId, vendorId, cancellationToken)) return NotFound();
@@ -83,7 +83,7 @@ public sealed class VendorCatalogController(
         [FromBody] UpdateListingCommercialDetails? request, CancellationToken cancellationToken)
     {
         Response.Headers.CacheControl = "no-store";
-        if (request is null || request.Price is <= 0 or > 10_000_000 || decimal.Round(request.Price, 2) != request.Price ||
+        if (request is null || request.Price is <= 0 or > 9_999_999_999.99m || decimal.Round(request.Price, 2) != request.Price ||
             request.Currency is null || !System.Text.RegularExpressions.Regex.IsMatch(request.Currency, "^[A-Z]{3}$") ||
             request.Availability is not ("in_stock" or "out_of_stock" or "preorder" or "unavailable"))
             return BadRequest(new ProblemDetails { Title = "A positive price, ISO currency, and valid availability are required.", Status = 400 });
@@ -155,7 +155,8 @@ public sealed class VendorCatalogController(
         Response.Headers.CacheControl = "no-store";
         if (request is null || request.Name is null || request.Description is null ||
             string.IsNullOrWhiteSpace(request.Name) || string.IsNullOrWhiteSpace(request.Description) ||
-            request.Name.Trim().Length > 200 || request.Description.Trim().Length > 5000)
+            request.Name.Trim().Length > 200 || request.Description.Trim().Length > 5000 ||
+            request.CategoryId == Guid.Empty || request.DraftId == Guid.Empty)
             return BadRequest(new ProblemDetails { Title = "Name (1–200) and description (1–5000) are required.", Status = 400 });
         if (!Guid.TryParse(User.FindFirst(ClaimTypes.NameIdentifier)?.Value, out var userId))
             return Forbid();
@@ -167,9 +168,9 @@ public sealed class VendorCatalogController(
         try
         {
             var product = await draftWriter.CreateAsync(userId, vendorId,
-                new CreateDraftProduct(request.Name.Trim(), request.Description.Trim()), cancellationToken);
+                request with { Name = request.Name.Trim(), Description = request.Description.Trim() }, cancellationToken);
             if (product is null)
-                return Conflict(new ProblemDetails { Title = "Vendor permissions changed. Retry after refreshing your session.", Status = 409 });
+                return Conflict(new ProblemDetails { Title = "Draft could not be saved. Check your store access and selected category.", Status = 409 });
             return CreatedAtAction(nameof(GetProduct), new { vendorId, productId = product.ProductId }, product);
         }
         catch (CatalogWriteUnavailableException)
@@ -180,7 +181,7 @@ public sealed class VendorCatalogController(
     }
 
     [HttpGet("{productId:guid}/publication")]
-    [EnableRateLimiting("assistant")]
+    [EnableRateLimiting("vendor-catalog-read")]
     public async Task<ActionResult<PublicationFacts>> GetPublication(
         Guid vendorId, Guid productId, CancellationToken cancellationToken)
     {
@@ -194,7 +195,7 @@ public sealed class VendorCatalogController(
     }
 
     [HttpGet("{productId:guid}/attributes")]
-    [EnableRateLimiting("assistant")]
+    [EnableRateLimiting("vendor-catalog-read")]
     public async Task<ActionResult<CatalogProductAttributeState>> GetProductAttributes(
         Guid vendorId, Guid productId, CancellationToken cancellationToken)
     {
@@ -271,7 +272,7 @@ public sealed class VendorCatalogController(
     }
 
     [HttpPost("{productId:guid}/images")]
-    [EnableRateLimiting("catalog-write")]
+    [EnableRateLimiting("catalog-image-upload")]
     [RequestSizeLimit(5_500_000)]
     [RequestFormLimits(MultipartBodyLengthLimit = 5_500_000)]
     [ProducesResponseType<UploadedProductImage>(StatusCodes.Status201Created)]
@@ -306,6 +307,10 @@ public sealed class VendorCatalogController(
         {
             return Conflict(new ProblemDetails { Title = "Image state changed. Refresh the product and retry.", Status = 409 });
         }
+        catch (ProductImageLimitException)
+        {
+            return Conflict(new ProblemDetails { Title = "A product can have up to five images. Remove an image before adding another.", Status = 409 });
+        }
         catch (AmazonS3Exception)
         {
             return StatusCode(StatusCodes.Status503ServiceUnavailable,
@@ -315,6 +320,39 @@ public sealed class VendorCatalogController(
         {
             return StatusCode(StatusCodes.Status503ServiceUnavailable,
                 new ProblemDetails { Title = "Image storage is unavailable.", Status = 503 });
+        }
+        catch (ProductImageStoreUnavailableException)
+        {
+            return StatusCode(StatusCodes.Status503ServiceUnavailable,
+                new ProblemDetails { Title = "Image storage is not configured.", Status = 503 });
+        }
+    }
+
+    [HttpPut("{productId:guid}/images/order")]
+    [EnableRateLimiting("catalog-write")]
+    [RequestSizeLimit(4096)]
+    public async Task<IActionResult> ReorderImages(Guid vendorId, Guid productId,
+        [FromBody] ReorderProductImages? request, CancellationToken cancellationToken)
+    {
+        Response.Headers.CacheControl = "no-store";
+        if (request?.ImageIds is not { Count: >= 1 and <= 20 } imageIds ||
+            imageIds.Contains(Guid.Empty) || imageIds.Distinct().Count() != imageIds.Count)
+            return BadRequest(new ProblemDetails { Title = "Send each gallery image ID once, in the intended order.", Status = 400 });
+        if (!Guid.TryParse(User.FindFirst(ClaimTypes.NameIdentifier)?.Value, out var userId))
+            return Forbid();
+        if (!await accessReader.HasActiveMembershipAsync(userId, vendorId, cancellationToken))
+            return NotFound();
+        if (!await accessReader.CanManageCatalogAsync(userId, vendorId, cancellationToken))
+            return Forbid();
+        try
+        {
+            var result = await imageWriter.ReorderAsync(userId, vendorId, productId, imageIds, cancellationToken);
+            return result switch
+            {
+                ProductImageOrderResult.Saved => NoContent(),
+                ProductImageOrderResult.DraftNotFound => NotFound(),
+                _ => Conflict(new ProblemDetails { Title = "The gallery changed. Refresh the product and try again.", Status = 409 }),
+            };
         }
         catch (ProductImageStoreUnavailableException)
         {
@@ -349,7 +387,7 @@ public sealed class VendorCatalogController(
     }
 
     [HttpGet("{productId:guid}/images/{imageId:guid}")]
-    [EnableRateLimiting("assistant")]
+    [EnableRateLimiting("vendor-catalog-read")]
     public async Task<IActionResult> GetImage(Guid vendorId, Guid productId, Guid imageId,
         CancellationToken cancellationToken)
     {
@@ -382,7 +420,7 @@ public sealed class VendorCatalogController(
     }
 
     [HttpGet("/api/v1/vendors/{vendorId:guid}/catalog/categories")]
-    [EnableRateLimiting("assistant")]
+    [EnableRateLimiting("vendor-catalog-read")]
     public async Task<ActionResult<IReadOnlyList<CatalogCategory>>> GetCategories(
         Guid vendorId, CancellationToken cancellationToken)
     {
@@ -403,6 +441,11 @@ public sealed class VendorCatalogController(
         Response.Headers.CacheControl = "no-store";
         if (request is null || request.CategoryId == Guid.Empty)
             return BadRequest(new ProblemDetails { Title = "An active category is required.", Status = 400 });
+        if ((request.Name is not null || request.Description is not null) &&
+            (!ValidRequired(request.Name, 200) || string.IsNullOrWhiteSpace(request.Description) ||
+             request.Description.Trim().Length > 5000 ||
+             request.Description.Any(character => char.IsControl(character) && character is not ('\r' or '\n' or '\t'))))
+            return BadRequest(new ProblemDetails { Title = "A product name and description are required.", Status = 400 });
         if (!Guid.TryParse(User.FindFirst(ClaimTypes.NameIdentifier)?.Value, out var userId))
             return Forbid();
         if (!await accessReader.HasActiveMembershipAsync(userId, vendorId, cancellationToken))
@@ -411,7 +454,8 @@ public sealed class VendorCatalogController(
             return Forbid();
         try
         {
-            if (!await categoryWriter.SetAsync(userId, vendorId, productId, request.CategoryId, cancellationToken))
+            if (!await categoryWriter.SetAsync(userId, vendorId, productId,
+                    request with { Name = request.Name?.Trim(), Description = request.Description?.Trim() }, cancellationToken))
                 return NotFound(new ProblemDetails { Title = "Draft product or active category not found.", Status = 404 });
             return NoContent();
         }
@@ -438,7 +482,7 @@ public sealed class VendorCatalogController(
             string.IsNullOrWhiteSpace(request.Currency) ||
             request.Currency.Length != 3 || request.Currency.Any(c => c is < 'A' or > 'Z') ||
             request.Availability is not ("in_stock" or "out_of_stock" or "preorder" or "unavailable") ||
-            !ValidOptional(request.Color, 100) || !ValidOptional(request.Size, 100) ||
+            !ValidOptional(request.Sku, 200) || !ValidOptional(request.Color, 100) || !ValidOptional(request.Size, 100) ||
             request.OnHandQuantity is < 0 or > 1_000_000 ||
             (request.OnHandQuantity == 0 && request.Availability == "in_stock"))
             return BadRequest(new ProblemDetails
@@ -456,7 +500,7 @@ public sealed class VendorCatalogController(
         try
         {
             var variant = await variantWriter.CreateAsync(userId, vendorId, productId,
-                request with { VariantCode = request.VariantCode.Trim() }, cancellationToken);
+                request with { VariantCode = request.VariantCode.Trim(), Sku = TrimOrNull(request.Sku) }, cancellationToken);
             if (variant is null)
                 return NotFound(new ProblemDetails { Title = "Draft product not found or vendor permissions changed.", Status = 404 });
             return CreatedAtAction(nameof(GetProduct), new { vendorId, productId }, variant);
@@ -473,25 +517,28 @@ public sealed class VendorCatalogController(
     }
 
     [HttpGet]
-    [EnableRateLimiting("assistant")]
+    [EnableRateLimiting("vendor-catalog-read")]
     [ProducesResponseType<VendorCatalogPage>(StatusCodes.Status200OK)]
     public async Task<ActionResult<VendorCatalogPage>> GetProducts(
         Guid vendorId, [FromQuery] Guid? after, [FromQuery] int limit = 25,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default, [FromQuery] string? status = null)
     {
         Response.Headers.CacheControl = "no-store";
         if (limit is < 1 or > 50)
             return BadRequest(new ProblemDetails { Title = "Limit must be between 1 and 50.", Status = 400 });
+        status = status?.Trim().ToLowerInvariant();
+        if (status is not (null or "draft" or "published" or "paused" or "archived"))
+            return BadRequest(new ProblemDetails { Title = "Invalid publication status.", Status = 400 });
         if (!Guid.TryParse(User.FindFirst(ClaimTypes.NameIdentifier)?.Value, out var userId))
             return Forbid();
         if (!await accessReader.HasActiveMembershipAsync(userId, vendorId, cancellationToken))
             return NotFound(new ProblemDetails { Title = "Vendor not found.", Status = 404 });
 
-        return Ok(await catalogReader.GetProductsAsync(userId, vendorId, after, limit, cancellationToken));
+        return Ok(await catalogReader.GetProductsAsync(userId, vendorId, after, limit, cancellationToken, status));
     }
 
     [HttpGet("{productId:guid}")]
-    [EnableRateLimiting("assistant")]
+    [EnableRateLimiting("vendor-catalog-read")]
     [ProducesResponseType<VendorProductDetails>(StatusCodes.Status200OK)]
     public async Task<ActionResult<VendorProductDetails>> GetProduct(
         Guid vendorId, Guid productId, CancellationToken cancellationToken, [FromQuery] Guid? listingsAfter = null)

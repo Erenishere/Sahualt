@@ -8,7 +8,8 @@ public sealed record CreateProductVariant(
     bool AllowCustomerOffers = false,
     string? Color = null,
     string? Size = null,
-    int? OnHandQuantity = null);
+    int? OnHandQuantity = null,
+    string? Sku = null);
 
 public sealed record CreatedProductVariant(Guid VariantId, Guid ListingId);
 

@@ -169,18 +169,28 @@ provision pinned FashionCLIP weights locally. Keep the adapter on a private
 network; production endpoints require HTTPS. Do not expose its token to the browser.
 
 The experimental customer endpoints are
-`POST /api/v1/catalog/search/experimental/fashionclip/text` and `/image`.
+`POST /api/v1/catalog/search/experimental/fashionclip/text`, `/image`, `/multimodal`, and `/page`.
 They encode queries on demand and query the live PostgreSQL image index. Search
 requires published active products, active listings, `in_stock` availability,
 and confirmed positive inventory. Price and category attributes are hard SQL
 filters; each result includes the eligible listing and variant for the product page.
+Multimodal retrieval sends `reviewedVoice=true` and the confirmed query after
+transcription. The API accepts the legacy `audio` form field for provenance.
+Retrieval receives the voice flag and uses the confirmed text.
+
+The first response includes `totalCount` and a `nextCursor` when more results exist.
+Send `{ "cursor": "..." }` to `/page` to continue the original filters and similarity
+order. The encrypted cursor expires ten minutes after the search began and contains
+no raw photo, audio or query text. Continuation rechecks the model version and
+catalog eligibility. A changed ranked set, invalid cursor, or expiry returns `409`
+and prompts a fresh search. Deployments with more than one API instance need the
+same ASP.NET data protection key ring to read cursors across instances.
 The frontend switch is separately opt-in with
 `NEXT_PUBLIC_FASHIONCLIP_CATALOG_ENABLED=1`.
 
-This lane remains experimental and does not change the OpenCLIP production visual
-selection or frozen visual evaluation evidence. Text queries are not translated
-or normalized here; multilingual parity and live-catalog relevance have not been
-established.
+This lane remains experimental. Keyword search is the default catalog retrieval
+path. Text queries reach the encoder in the language and wording the caller
+provided. Multilingual parity and live-catalog relevance remain evaluation gates.
 
 ## Persisted cart (migration 008)
 

@@ -40,12 +40,16 @@ public sealed record FashionClipCatalogSearchPage(
     string? Query,
     IReadOnlyList<FashionClipProductResult> Results,
     string? Transcript = null, IReadOnlyList<string>? Modalities = null, string? Language = null,
-    Guid? SearchId = null);
+    Guid? SearchId = null, string? NextCursor = null, int? TotalCount = null);
+
+public sealed class FashionClipCursorException : Exception { }
 
 public interface IFashionClipCatalogSearchService
 {
+    Task<FashionClipCatalogSearchPage> ContinueAsync(string cursor, CancellationToken cancellationToken);
+
     Task<FashionClipCatalogSearchPage> SearchMultimodalAsync(
-        string? query, byte[]? image, string? mediaType, byte[]? audio, string language,
+        string? query, byte[]? image, string? mediaType, bool reviewedVoice, string language,
         string? category, string? vendorSlug, int limit,
         PublicCatalogSearchFilters filters, CancellationToken cancellationToken);
 
@@ -102,6 +106,7 @@ public interface IPublicCatalogReader
         IReadOnlyList<Guid> productIds, CancellationToken cancellationToken);
     Task<PublicProductDetails?> GetAsync(Guid productId, Guid? preferredListingId,
         CancellationToken cancellationToken);
+    Task<bool> WasArchivedAfterPublicationAsync(Guid productId, CancellationToken cancellationToken);
     Task<ProductImageContent?> GetImageAsync(Guid productId, Guid imageId,
         CancellationToken cancellationToken);
 }

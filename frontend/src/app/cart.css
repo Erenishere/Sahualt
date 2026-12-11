@@ -1,8 +1,9 @@
 .nav-cart { position: relative; }
-.marketplace-nav > nav .nav-menu-cart { display: none; }
-@media (max-width: 1100px) { .marketplace-nav > nav.open .nav-menu-cart { display: block; } }
 .cart-badge { position: absolute; top: -5px; right: -8px; min-width: 20px; height: 20px; padding: 0 4px; display: grid; place-items: center; border-radius: 20px; background: var(--orange); color: white; font-size: 10px; font-weight: 800; }
 .cart-page { max-width: 1180px; }
+.cart-page .cart-empty { display: grid; justify-items: center; gap: 12px; padding-block: clamp(38px, 7vw, 80px); text-align: center; }
+.cart-empty > :is(h2, p) { margin: 0; }
+.cart-empty-icon { display: grid; place-items: center; width: 60px; height: 60px; border-radius: 50%; background: var(--green-100); color: var(--brand); }
 .cart-store, .cart-saved { margin-bottom: 24px; }
 .cart-store .title-row h2 { margin: 0; }
 .cart-lines { list-style: none; margin: 0; padding: 0; }

@@ -1,10 +1,13 @@
 "use client";
 
+import { Icon } from "./icon";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
+import { useLocale } from "@/context/locale-context";
 
 /** Shares presentation only; each workspace supplies its existing authorized links. */
 export function WorkspaceNavigation({ label, children }: { label: string; children: ReactNode }) {
+  const { t } = useLocale();
   const pathname = usePathname();
   const id = useId();
   const toggle = useRef<HTMLButtonElement>(null);
@@ -18,7 +21,7 @@ export function WorkspaceNavigation({ label, children }: { label: string; childr
       onClick={() => setOpen(value => !value)} onKeyDown={event => {
         if (event.key === "Escape") setOpen(false);
       }}>
-      <svg aria-hidden="true" viewBox="0 0 24 24"><path d={open ? "m6 6 12 12M18 6 6 18" : "M4 7h16M4 12h16M4 17h16"} /></svg><span>Menu</span>
+      <Icon name={open ? "close" : "menu"} /><span>{t("menu")}</span>
     </button>
     <nav id={id} className={`vendor-topbar-nav${open ? " open" : ""}`} aria-label={label}
       onClick={() => setOpen(false)} onKeyDown={event => {

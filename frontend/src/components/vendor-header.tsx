@@ -1,13 +1,16 @@
 "use client";
 
+import { Icon } from "./icon";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { SahulatBrand } from "@/components/sahulat-brand";
 import { WorkspaceNavigation } from "@/components/workspace-navigation";
+import { LanguageSwitcher, useLocale } from "@/context/locale-context";
 import { useSession } from "@/context/session-context";
 import { useActiveVendor } from "@/hooks/use-active-vendor";
 
-export function VendorHeader() {
+export function VendorHeader({ switchingDisabled = false }: { switchingDisabled?: boolean } = {}) {
+  const { t } = useLocale();
   const pathname = usePathname();
   const router = useRouter();
   const { session, logout } = useSession();
@@ -15,44 +18,31 @@ export function VendorHeader() {
   const isAdmin = session?.roles?.includes("admin") ?? false;
   const activeStore = vendors.find((v) => v.vendorId === vendorId) ?? vendors[0];
   const links = [
-    ["/vendor", "Dashboard"],
-    ["/vendor/catalog", "Catalog & products"],
-    ["/vendor/inventory", "Inventory"],
-    ["/vendor/orders", "Orders"],
-    ["/vendor/offers", "Offers & negotiation"],
-    ["/vendor/analytics", "Analytics"],
-    ["/vendor/assistant", "Business assistant"],
-    ["/vendor/settings", "Store settings"],
-    ["/vendor/team", "Team"],
-    ["/vendor/invitations", "Invitations"],
+    ["/vendor", t("dashboard"), "dashboard"],
+    ["/vendor/catalog", t("catalog"), "catalog"],
+    ["/vendor/inventory", t("inventory"), "inventory"],
+    ["/vendor/orders", t("vendorOrders"), "orders"],
+    ["/vendor/offers", t("vendorOffers"), "offers"],
+    ["/vendor/analytics", t("analytics"), "analytics"],
+    ["/vendor/assistant", t("assistant"), "assistant"],
+    ["/vendor/settings", t("settings"), "settings"],
+    ["/vendor/team", t("team"), "team"],
+    ["/vendor/invitations", t("invitations"), "mail"],
   ] as const;
 
   return (
     <header className="topbar vendor-topbar">
-      <SahulatBrand className="brand" href="/" descriptor="ATELIER STUDIO" />
-      <span className="vendor-topbar-label">
-        Atelier workspace
-        {activeStore && vendors.length === 1 && (
-          <strong style={{ marginLeft: "8px", color: "#fff", fontWeight: 700 }}>
-            · {activeStore.displayName ?? `Store ${activeStore.vendorId.slice(0, 8)}`} ({activeStore.role})
-          </strong>
-        )}
-      </span>
-      {vendors.length > 1 && (
-        <label style={{ display: "inline-flex", alignItems: "center", gap: "6px", fontSize: "12px", color: "#d5e0db" }}>
-          <span>Store:</span>
+      <SahulatBrand className="brand" href="/" descriptor={t("vendorWorkspace")} />
+      {vendors.length > 1 ? (
+        <label className="workspace-store-switcher">
+          <span className="sr-only">Active vendor store</span>
           <select
             aria-label="Active vendor store"
             value={vendorId ?? ""}
-            onChange={(e) => selectVendor(e.target.value)}
-            style={{
-              padding: "5px 8px",
-              borderRadius: "6px",
-              border: "1px solid rgba(255,255,255,.24)",
-              background: "#17382e",
-              color: "#fff",
-              fontSize: "12px",
-              fontWeight: 700,
+            disabled={switchingDisabled}
+            onChange={event => {
+              selectVendor(event.target.value);
+              if (/^\/vendor\/[^/]+\/products\//.test(pathname)) router.push("/vendor/catalog");
             }}
           >
             {vendors.map((v) => (
@@ -62,14 +52,17 @@ export function VendorHeader() {
             ))}
           </select>
         </label>
-      )}
+      ) : <span className="vendor-topbar-label">
+        {activeStore && <><strong>{activeStore.displayName ?? `Store ${activeStore.vendorId.slice(0, 8)}`}</strong><span className="workspace-role">{activeStore.role}</span></>}
+      </span>}
+      <LanguageSwitcher />
       <WorkspaceNavigation label="Vendor navigation">
         {links.filter(([href]) => {
           if (href === "/vendor/team") return activeStore?.role === "owner";
           if (href === "/vendor/analytics") return activeStore?.role === "owner" || activeStore?.role === "manager";
           if (href === "/vendor/orders" || href === "/vendor/offers") return activeStore?.role !== "viewer";
           return true;
-        }).map(([href, label]) => (
+        }).map(([href, label, icon]) => (
           <Link
             key={href}
             href={href}
@@ -80,26 +73,17 @@ export function VendorHeader() {
                 : undefined
             }
           >
-            {label}
+            <Icon name={icon} />{label}
           </Link>
         ))}
-        {isAdmin && <Link href="/admin">Admin</Link>}
-        <Link href="/">Shop</Link>
+        {isAdmin && <Link href="/admin"><Icon name="dashboard" />{t("admin")}</Link>}
+        <Link href="/"><Icon name="shop" />{t("shop")}</Link>
         {session && (
           <button
             type="button"
-            style={{
-              padding: "8px 11px",
-              border: "1px solid rgba(255,255,255,.22)",
-              borderRadius: "8px",
-              background: "transparent",
-              color: "#d5e0db",
-              fontSize: "12px",
-              fontWeight: 700,
-            }}
             onClick={() => void logout().then(() => router.push("/login"))}
           >
-            Sign out
+            <Icon name="signOut" />{t("signOut")}
           </button>
         )}
       </WorkspaceNavigation>

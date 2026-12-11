@@ -32,6 +32,7 @@ async function check(name,options,run){
    return reply([],404);
   }
   if(url.origin!==web)return route.fulfill({status:204,body:''});
+  if(process.env.UI_TEST_LIVE_FRONTEND==='1')return route.continue();
   const isStatic=url.pathname.startsWith('/_next/static/'),directory=isStatic?path.join(build,'static'):path.join(root,'public');
   const file=path.resolve(directory,decodeURIComponent(isStatic?url.pathname.slice('/_next/static/'.length):url.pathname.slice(1)));
   if(file.startsWith(directory+path.sep)&&fs.existsSync(file)&&fs.statSync(file).isFile())return route.fulfill({contentType:({'.js':'application/javascript','.css':'text/css','.svg':'image/svg+xml','.woff2':'font/woff2'})[path.extname(file)]||'application/octet-stream',body:fs.readFileSync(file)});

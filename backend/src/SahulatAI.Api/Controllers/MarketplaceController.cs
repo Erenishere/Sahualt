@@ -63,9 +63,10 @@ public sealed class MarketplaceController(
     {
         Response.Headers.CacheControl = "public, max-age=30";
         var product = await catalog.GetAsync(productId, listingId, cancellationToken);
-        return product is null
-            ? NotFound(new ProblemDetails { Title = "Product not found.", Status = 404 })
-            : Ok(product);
+        if (product is not null) return Ok(product);
+        if (await catalog.WasArchivedAfterPublicationAsync(productId, cancellationToken))
+            return StatusCode(410, new ProblemDetails { Title = "Product is no longer available.", Status = 410 });
+        return NotFound(new ProblemDetails { Title = "Product not found.", Status = 404 });
     }
 
     [HttpGet("{productId:guid}/images/{imageId:guid}")]

@@ -1,6 +1,7 @@
 "use client";
 
 /* eslint-disable @next/next/no-img-element */
+import { Icon } from "./icon";
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { useCart } from "@/context/cart-context";
 import { useSession } from "@/context/session-context";
@@ -90,12 +91,12 @@ export function CustomerCart({ header, navigate, savedOnly = false }: Props & { 
   const itemCount = cart?.groups.reduce((total, group) => total + group.lines.reduce((sum, line) => sum + line.quantity, 0), 0) ?? 0;
   if (savedOnly && !sessionLoading && !session) return <>{header}<main className="page"><section className="panel"><h1>Sign in to see saved items</h1><p>Saved items stay with your customer account.</p><button type="button" className="primary" onClick={() => navigate(loginUrlFor("/account/saved"))}>Sign in</button></section></main></>;
   return <>{header}<main className="page cart-page">
-    <div className="title-row"><div><p className="eyebrow">YOUR NEXT FINDS</p><h1>{savedOnly ? "Saved for later" : "Your cart"}</h1>{!savedOnly && !loading && !error && cart && <p className="cart-item-count">{itemCount} {itemCount === 1 ? "item" : "items"} in your cart</p>}</div><button type="button" className="text-action" onClick={() => navigate("/search")}>Continue shopping →</button></div>
+    <div className="title-row"><div><h1>{savedOnly ? "Saved for later" : "Your cart"}</h1>{!savedOnly && !loading && !error && itemCount > 0 && <p className="cart-item-count">{itemCount} {itemCount === 1 ? "item" : "items"} in your cart</p>}</div><button type="button" className="text-action" onClick={() => navigate("/search")}>Continue shopping <Icon name="arrow" size={16} /></button></div>
     {loading && <p role="status">Loading your cart…</p>}
     {error && <section className="panel error-state" role="alert"><p>{error}</p><button type="button" disabled={loading} onClick={() => void refresh()}>Try again</button><p>Your saved items have not been removed.</p><button type="button" className="text-action" disabled={loading} onClick={() => { setActionError(""); void discardGuest().catch(reason => setActionError(message(reason))); }}>Discard this browser’s guest cart and reload saved cart</button></section>}
     {actionError && <p role="alert" className="error-state">{actionError}</p>}
     {!error && cart && <>
-      {!savedOnly && (cart.groups.length ? cart.groups.map(group => <StoreCart key={group.vendorId} group={group} navigate={navigate} />) : <section className="panel empty-state"><h2>Your cart is empty</h2><p>Discover something from a local store.</p><button className="primary" type="button" onClick={() => navigate("/search")}>Browse products</button></section>)}
+      {!savedOnly && (cart.groups.length ? cart.groups.map(group => <StoreCart key={group.vendorId} group={group} navigate={navigate} />) : <section className="panel empty-state cart-empty"><span className="cart-empty-icon"><Icon name="bag" size={28} /></span><h2>Your cart is empty</h2><p>Discover something from a local store.</p><button className="primary" type="button" onClick={() => navigate("/search")}>Browse products</button></section>)}
       {(savedOnly || cart.savedItems.length > 0) && <section className="panel cart-saved"><h2>Saved for later</h2>{!cart.savedItems.length && <p>No saved items yet. Save an item from your cart to find it here.</p>}
         <ul className="cart-lines">{cart.savedItems.map(item => <li key={item.productId}>
           <div className="cart-image">{item.imageId ? <img src={catalogImageUrl(item.productId, item.imageId)} alt="" /> : <span>No image</span>}</div>
@@ -224,7 +225,7 @@ export function CustomerCartCheckout({ header, navigate, vendorId }: Props & { v
 
   return <>{header}<main className="page checkout-shell">
     <div className="title-row"><div><p className="eyebrow">CASH ON DELIVERY</p><h1>Complete your order</h1><p>Order from {group?.vendorName ?? "your store"}</p></div><button type="button" className="text-action" disabled={busy} onClick={() => navigate("/cart")}>Back to cart</button></div>
-    <ol className="checkout-steps" aria-label="Checkout progress">{["Address", "Payment", "Review"].map((label, index) => <li key={label} className={step >= index + 1 ? "active" : ""} aria-current={step === index + 1 ? "step" : undefined}><span>{index + 1}</span>{label}</li>)}</ol>
+    <ol className="checkout-steps" aria-label="Checkout progress">{["Address", "Payment", "Review"].map((label, index) => <li key={label} className={step >= index + 1 ? "active" : ""} aria-current={step === index + 1 ? "step" : undefined}><span><Icon name={step > index + 1 ? "check" : (["pin", "payment", "details"] as const)[index]} size={17} /></span>{label}</li>)}</ol>
     <form className="checkout-page" ref={form} onSubmit={submit} noValidate>
       <div>
         {attempt && <section className="panel" role="status"><h2>Checkout awaiting confirmation</h2><p>Retry the same checkout to recover its result. Your original delivery details and prices will be used.</p><button type="button" className="text-action" onClick={() => navigate("/orders")}>Check my orders</button></section>}

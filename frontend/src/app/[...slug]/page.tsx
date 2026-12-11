@@ -53,7 +53,7 @@ export default async function CustomerCatchAll({ params, searchParams }: RoutePr
   }
   if (path === "search" || path === "ai-search") {
     const search = await searchParams;
-    for (const key of ["q", "mode", "category", "vendor", "source", "typed", "language", "sort", "minPrice", "maxPrice", "attribute"]) {
+    for (const key of ["q", "mode", "category", "vendor", "source", "typed", "language", "sort", "minPrice", "maxPrice", "attribute", "result", "filters"]) {
       const value = search?.[key];
       if (typeof value === "string") query.set(key, value);
       else if (key === "attribute" && Array.isArray(value)) value.forEach(entry => query.append(key, entry));

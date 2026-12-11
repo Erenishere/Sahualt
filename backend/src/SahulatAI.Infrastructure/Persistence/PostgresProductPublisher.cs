@@ -8,12 +8,13 @@ public sealed class PostgresProductPublisher(CatalogWriterDataSource writer) : I
     public async Task<bool> PublishAsync(Guid userId, Guid vendorId, Guid productId,
         CancellationToken cancellationToken)
     {
-        const string sql = """
+        const string sql = $"""
             WITH published AS (
                 UPDATE catalog.products p
                 SET status = 'published', published_at = now(),
                     updated_by_user_id = @user_id, updated_at = now()
                 WHERE p.id = @product_id AND p.vendor_id = @vendor_id AND p.status = 'draft'
+                  AND ({CatalogPublicationSql.HasValidDescription})
                   AND EXISTS (
                       SELECT 1 FROM iam.users u
                       JOIN iam.vendor_memberships m ON m.user_id = u.id
@@ -35,14 +36,7 @@ public sealed class PostgresProductPublisher(CatalogWriterDataSource writer) : I
                       SELECT 1 FROM catalog.product_variants v
                       WHERE v.product_id = p.id AND v.is_default AND v.status = 'active'
                   )
-                  AND EXISTS (
-                      SELECT 1 FROM catalog.product_variants v
-                      JOIN catalog.listings l ON l.variant_id = v.id
-                      WHERE v.product_id = p.id AND v.is_default AND v.status = 'active'
-                        AND l.status IN ('draft', 'active')
-                        AND l.price IS NOT NULL AND l.currency IS NOT NULL
-                        AND l.availability <> 'unknown'
-                  )
+                  AND {CatalogPublicationSql.HasCompleteListing}
                   AND catalog.product_has_required_attributes(p.id)
                 RETURNING p.id
             ), activated AS (

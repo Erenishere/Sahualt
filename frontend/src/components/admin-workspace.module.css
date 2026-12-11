@@ -167,3 +167,18 @@
 .metric b { font: 700 clamp(24px, 2.5vw, 32px)/1.1 var(--font-geist-mono), monospace; letter-spacing: -.02em; }
 .metric, .panel, .filterBar, .tableWrap { border-radius: 12px; box-shadow: none; }
 .table button, .approveBtn { border-radius: 8px; box-shadow: none; }
+
+.metrics { gap: 1px; overflow: hidden; padding: 1px; border-radius: 12px; background: var(--line); }
+.metrics .metric { min-height: 122px; padding: 18px; border: 0; border-radius: 0; background: var(--white); }
+.metrics .metric::before { content: none; }
+.metrics .metric:hover { transform: none; box-shadow: none; }
+.metrics .metric b { margin-block: 6px; font-family: var(--font-sans); font-weight: 650; color: var(--ink); }
+.metrics .metric small { font-size: 13px; font-weight: 500; letter-spacing: normal; text-transform: none; color: var(--muted); }
+.metrics .metric a { color: var(--green-900); font-size: 12px; text-underline-offset: 3px; }
+.quickActions .actionLink { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; border-radius: var(--radius-control); box-shadow: none; }
+.quickActions .primaryAction { border-color: var(--brand); background: var(--brand); color: var(--white); }
+.quickActions .primaryAction:hover { border-color: var(--brand-hover); background: var(--brand-hover); color: var(--white); }
+@media (max-width: 650px) {
+  .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .metrics .metric { padding: 14px; }
+}

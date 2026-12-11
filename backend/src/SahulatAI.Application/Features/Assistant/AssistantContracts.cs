@@ -39,7 +39,10 @@ public sealed record ListingFact(
     int ReservedQuantity,
     string? VariantCode = null,
     string? Color = null,
-    string? Size = null);
+    string? Size = null,
+    Guid? VariantId = null,
+    string? Sku = null,
+    bool AllowCustomerOffers = false);
 
 public sealed record ListingPage(int Total, IReadOnlyList<ListingFact> Items);
 
@@ -58,7 +61,8 @@ public sealed record VendorProductDetails(
     IReadOnlyList<ProductImageFact>? Images = null);
 
 public sealed record CatalogCategory(Guid CategoryId, string Name, Guid? ParentId);
-public sealed record ProductImageFact(Guid ImageId, string MimeType, int? Width, int? Height, bool IsPrimary);
+public sealed record ProductImageFact(Guid ImageId, string MimeType, int? Width, int? Height, bool IsPrimary,
+    Guid? VariantId = null);
 
 public sealed record PublicationFacts(
     Guid ProductId,
@@ -68,14 +72,15 @@ public sealed record PublicationFacts(
     bool HasActiveImage,
     bool HasActiveDefaultVariant,
     bool HasCompleteListing,
-    bool HasRequiredAttributes = true);
+    bool HasRequiredAttributes = true,
+    bool HasValidDescription = true);
 
 public sealed record VendorCatalogPage(IReadOnlyList<PublicationFacts> Items, Guid? NextAfter);
 
 public interface IVendorCatalogReader
 {
     Task<VendorCatalogPage> GetProductsAsync(
-        Guid userId, Guid vendorId, Guid? after, int limit, CancellationToken cancellationToken);
+        Guid userId, Guid vendorId, Guid? after, int limit, CancellationToken cancellationToken, string? status = null);
 
     Task<VendorProductDetails?> GetProductDetailsAsync(
         Guid userId, Guid vendorId, Guid productId, CancellationToken cancellationToken, Guid? listingsAfter = null);

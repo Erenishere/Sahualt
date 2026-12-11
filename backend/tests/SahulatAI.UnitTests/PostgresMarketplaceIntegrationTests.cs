@@ -3,6 +3,7 @@ using System.Net.Http.Json;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Npgsql;
+using SahulatAI.Infrastructure.Persistence;
 using SahulatAI.Api;
 
 namespace SahulatAI.UnitTests;
@@ -55,26 +56,30 @@ public sealed class PostgresMarketplaceIntegrationTests
                        new { email, password, contactName = "Integration Owner", vendorName = $"Integration Vendor {suffix}" }))
                 Assert.Equal(HttpStatusCode.Accepted, response.StatusCode);
 
+            using (var pendingLogin = await SendJsonAsync(client, HttpMethod.Post, "/api/v1/auth/login", new { email, password }))
+                Assert.Equal(HttpStatusCode.Unauthorized, pendingLogin.StatusCode);
+
             Guid userId;
             Guid vendorId;
+            string vendorSlug;
             await using (var admin = new NpgsqlConnection(adminConnection))
             {
                 await admin.OpenAsync();
                 const string activateSql = """
                     WITH target_user AS (
-                        UPDATE iam.users SET status = 'active', email_verified_at = now()
+                        UPDATE iam.users SET status = 'active'
                         WHERE email_normalized = @email RETURNING id
                     ), target_vendor AS (
                         UPDATE catalog.vendors v SET status = 'active'
                         FROM target_user u WHERE v.created_by_user_id = u.id
-                        RETURNING v.id, v.created_by_user_id
+                        RETURNING v.id, v.created_by_user_id, v.slug
                     ), active_membership AS (
                         UPDATE iam.vendor_memberships m SET status = 'active'
                         FROM target_user u, target_vendor v
                         WHERE m.user_id = u.id AND m.vendor_id = v.id
                         RETURNING m.vendor_id
                     )
-                    SELECT u.id, v.id, m.vendor_id
+                    SELECT u.id, v.id, m.vendor_id, v.slug
                     FROM target_user u CROSS JOIN target_vendor v CROSS JOIN active_membership m
                     """;
                 await using var activate = new NpgsqlCommand(activateSql, admin);
@@ -85,6 +90,7 @@ public sealed class PostgresMarketplaceIntegrationTests
                     userId = result.GetGuid(0);
                     vendorId = result.GetGuid(1);
                     Assert.Equal(vendorId, result.GetGuid(2));
+                    vendorSlug = result.GetString(3);
                 }
 
                 await using var otherVendor = new NpgsqlCommand("""
@@ -185,11 +191,37 @@ public sealed class PostgresMarketplaceIntegrationTests
                                new { productValues, variantValues }))
                         Assert.Equal(HttpStatusCode.NoContent, saveAttributes.StatusCode);
 
+                    using var publication = await client.GetAsync($"/api/v1/vendors/{vendorId}/catalog/products/{productId}/publication");
+                    var readiness = (await publication.Content.ReadFromJsonAsync<PublicationResponse>())!;
+                    Assert.False(readiness.HasValidDescription);
+                    Assert.True(readiness.HasCompleteListing);
+
+                    await using var publicationDataSource = new CatalogWriterDataSource(NpgsqlDataSource.Create(runtimeConnection!));
+                    var publisher = new PostgresProductPublisher(publicationDataSource);
+                    Assert.False(await publisher.PublishAsync(userId, vendorId, productId, default));
+
+                    await using var fixDescription = new NpgsqlCommand(
+                        "UPDATE catalog.products SET description = @description WHERE id = @product", admin);
+                    fixDescription.Parameters.AddWithValue("description", new string('K', 120));
+                    fixDescription.Parameters.AddWithValue("product", productId);
+                    Assert.Equal(1, await fixDescription.ExecuteNonQueryAsync());
+
+                    await using var defaultStock = new NpgsqlCommand(
+                        "UPDATE inventory.inventory_balances SET on_hand_quantity = @stock WHERE listing_id = @listing", admin);
+                    defaultStock.Parameters.AddWithValue("listing", variants[0].ListingId);
+                    var quantity = defaultStock.Parameters.Add("stock", NpgsqlTypes.NpgsqlDbType.Integer);
+                    quantity.Value = DBNull.Value;
+                    Assert.Equal(1, await defaultStock.ExecuteNonQueryAsync());
+                    Assert.False(await publisher.PublishAsync(userId, vendorId, productId, default));
+                    quantity.Value = 10;
+                    Assert.Equal(1, await defaultStock.ExecuteNonQueryAsync());
+
                     using (var publish = await SendJsonAsync(client, HttpMethod.Post,
                                $"/api/v1/vendors/{vendorId}/catalog/products/{productId}/publish"))
                         Assert.Equal(HttpStatusCode.NoContent, publish.StatusCode);
 
-                    const string matchingQuery = "/api/v1/catalog/products?category=kurta&maxPrice=5000&currency=PKR&inStock=true&attribute=color%3Ablack&attribute=size%3Am";
+                    var catalogQuery = $"/api/v1/catalog/products?vendor={vendorSlug}&category=kurta&currency=PKR&inStock=true&attribute=color%3Ablack";
+                    var matchingQuery = $"{catalogQuery}&maxPrice=5000&attribute=size%3Am";
                     using var searchResponse = await client.GetAsync(matchingQuery);
                     Assert.Equal(HttpStatusCode.OK, searchResponse.StatusCode);
                     var page = await searchResponse.Content.ReadFromJsonAsync<SearchResponse>();
@@ -208,13 +240,13 @@ public sealed class PostgresMarketplaceIntegrationTests
                     Assert.Equal(variants[1].ListingId, details!.Listings[0].ListingId);
 
                     await AssertEmptySearch(client,
-                        "/api/v1/catalog/products?category=kurta&maxPrice=4000&currency=PKR&inStock=true&attribute=color%3Ablack&attribute=size%3Am");
+                        $"{catalogQuery}&maxPrice=4000&attribute=size%3Am");
                     await AssertEmptySearch(client,
-                        "/api/v1/catalog/products?category=kurta&maxPrice=5000&currency=PKR&inStock=true&attribute=color%3Ablack&attribute=size%3Al");
+                        $"{catalogQuery}&maxPrice=5000&attribute=size%3Al");
                     await AssertEmptySearch(client,
-                        "/api/v1/catalog/products?category=kurta&maxPrice=5000&currency=PKR&inStock=true&attribute=color%3Ablack&attribute=size%3Axl");
+                        $"{catalogQuery}&maxPrice=5000&attribute=size%3Axl");
                     await AssertEmptySearch(client,
-                        "/api/v1/catalog/products?category=kurta&maxPrice=5000&currency=PKR&inStock=true&attribute=color%3Ablack&attribute=size%3Axxl");
+                        $"{catalogQuery}&maxPrice=5000&attribute=size%3Axxl");
 
                     using (var invalidFilter = await client.GetAsync(
                                "/api/v1/catalog/products?category=kurta&attribute=size%3Amade-up"))
@@ -293,6 +325,7 @@ public sealed class PostgresMarketplaceIntegrationTests
     private sealed record AttributeValueInput(string AttributeKey, string? OptionKey = null);
     private sealed record VariantValuesInput(Guid VariantId, IReadOnlyList<AttributeValueInput> Values);
     private sealed record VariantInput(string Code, string Size, decimal Price, string Availability, int? Stock);
+    private sealed record PublicationResponse(bool HasValidDescription, bool HasCompleteListing);
     private sealed record SearchResponse(List<SearchItemResponse> Items, Guid? NextAfter);
     private sealed record SearchItemResponse(Guid ProductId, Guid? MatchedListingId, Guid? MatchedVariantId,
         string? MatchedSize, decimal StartingPrice, int? AvailableStock);

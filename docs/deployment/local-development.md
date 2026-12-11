@@ -32,3 +32,62 @@ For S3-compatible storage, set `Media__Provider=S3` plus
 `Media__S3__Endpoint`, `Media__S3__Region`, `Media__S3__Bucket`,
 `Media__S3__AccessKey`, and `Media__S3__SecretKey` in the backend process
 environment. Without either storage option, image upload returns `503`.
+
+## Isolated commerce acceptance on Windows
+
+Use PostgreSQL 18 with pgvector 0.8.6 installed and the existing frontend dependencies.
+The preview uses a separate loopback PostgreSQL cluster on 55437, API on 5283, and
+frontend on 3023. Apply the migrations and capability grants first.
+
+```powershell
+.\scripts\run-completion-preview.ps1 -Mode Database
+```
+
+Start the preview API and frontend in separate terminals.
+
+```powershell
+.\scripts\run-completion-preview.ps1 -Mode Api
+.\scripts\run-completion-preview.ps1 -Mode Frontend
+```
+
+From the repository root, provision the synthetic administrator and exercise the real
+commerce workflows in Chrome.
+
+```powershell
+.\scripts\run-completion-preview.ps1 -Mode Admin
+node frontend/tests/completion-commerce.browser.cjs
+node frontend/tests/completion-shells.browser.cjs
+```
+
+The browser run registers two vendors and a buyer, then uses the existing application
+entry points to approve stores, publish variants, place and fulfill COD orders, submit
+a verified review, and retry failed checkout attempts. The simulated admin request
+failure is identified separately in the results. Each run writes its results and
+screenshots under `backend/obj/sahulat-completion-preview/evidence/`. The same ignored
+preview directory holds synthetic accounts, local media and private test credentials.
+
+To verify the optimized frontend, stop the preview frontend and run
+`.\scripts\run-completion-preview.ps1 -Mode ReleaseFrontend`. This builds and starts
+Next.js on the same loopback port with a separate build directory. Rerun both Chrome
+checks against this build. The screen matrix uses 320, 390 and 1440 pixel widths.
+It covers English and Urdu on the listed routes and checks Sindhi and Pashto
+direction and keyboard navigation on each role's landing page.
+
+To exercise reviewed voice search, run the local `voice-http-v1` service on port 8001
+and start the preview API with `-Mode Api -Voice`. Use permission-cleared audio for
+preview checks. The default commerce preview keeps FashionCLIP and experimental Pashto disabled.
+
+For an opt-in live FashionCLIP smoke test, use the pinned local model cache. Start
+these in separate terminals after applying the preview migrations and grants.
+
+```powershell
+.\scripts\run-completion-preview.ps1 -Mode Embedding
+.\scripts\run-completion-preview.ps1 -Mode Api -FashionClip
+.\scripts\run-completion-preview.ps1 -Mode Frontend -FashionClip
+node frontend/tests/completion-fashionclip.live.cjs
+```
+
+The test uses a published synthetic item from the commerce browser run. Wait for
+the catalog worker to index its image. The encoder listens on 8767 and uses a private
+token from the ignored preview directory. For the default baseline, start the API
+and frontend without `-FashionClip` and run the same test with `--baseline`.

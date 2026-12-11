@@ -1,11 +1,13 @@
 "use client";
 
+import { Icon } from "./icon";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useSession } from "@/context/session-context";
 import { SahulatBrand } from "@/components/sahulat-brand";
 import { WorkspaceNavigation } from "@/components/workspace-navigation";
+import { LanguageSwitcher, useLocale } from "@/context/locale-context";
 import { defaultWorkspacePath, loginUrlFor } from "@/lib/route-policy";
 import styles from "./admin-workspace.module.css";
 import {
@@ -20,30 +22,32 @@ import {
 } from "@/services/admin-api";
 
 function AdminNav({ path }: { path: string }) {
+  const { t } = useLocale();
   const { logout } = useSession();
   const router = useRouter();
   const links = [
-    ["/admin", "Dashboard"],
-    ["/admin/vendors", "Vendors"],
-    ["/admin/users", "Users"],
+    ["/admin", t("dashboard"), "dashboard"],
+    ["/admin/vendors", t("vendors"), "shop"],
+    ["/admin/users", t("users"), "team"],
   ] as const;
   return (
     <header className="topbar vendor-topbar">
-      <SahulatBrand className="brand" href="/" descriptor="ADMIN" />
-      <span className="vendor-topbar-label">Platform Administration</span>
+      <SahulatBrand className="brand" href="/" descriptor={t("admin")} />
+      <span className="vendor-topbar-label">{t("admin")}</span>
+      <LanguageSwitcher />
       <WorkspaceNavigation label="Admin navigation">
-        {links.map(([href, label]) => (
+        {links.map(([href, label, icon]) => (
           <Link key={href} href={href} className={path === href ? "on" : undefined} aria-current={path === href ? "page" : undefined}>
-            {label}
+            <Icon name={icon} />{label}
           </Link>
         ))}
-        <Link href="/">Shop</Link>
+        <Link href="/"><Icon name="shop" />{t("shop")}</Link>
         <button
           type="button"
           className={styles.navSignOut}
           onClick={() => void logout().then(() => router.push("/login"))}
         >
-          Sign out
+          <Icon name="signOut" />{t("signOut")}
         </button>
       </WorkspaceNavigation>
     </header>
@@ -68,35 +72,32 @@ function useAdminGate() {
 
 export function AdminDashboard({ path = "/admin" }: { path?: string }) {
   const gate = useAdminGate();
+  const { t } = useLocale();
   const [summary, setSummary] = useState<Awaited<ReturnType<typeof adminSummary>> | null>(null);
-  const [pendingVendors, setPendingVendors] = useState<AdminVendor[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [pendingVendors, setPendingVendors] = useState<AdminVendor[] | null>(null);
+  const [summaryError, setSummaryError] = useState("");
+  const [approvalsError, setApprovalsError] = useState("");
+  const [refresh, setRefresh] = useState(0);
   const [busyVendorId, setBusyVendorId] = useState<string | null>(null);
   const [error, setError] = useState("");
 
   useEffect(() => {
     if (!gate.isAdmin) return;
     let active = true;
-    setLoading(true);
-    Promise.all([
-      adminSummary(),
-      adminVendors("pending").catch(() => []),
-    ])
-      .then(([sum, pend]) => {
-        if (!active) return;
-        setSummary(sum);
-        setPendingVendors(pend);
-      })
-      .catch((reason) => {
-        if (active) setError(adminError(reason));
-      })
-      .finally(() => {
-        if (active) setLoading(false);
-      });
+    setSummary(null);
+    setPendingVendors(null);
+    setSummaryError("");
+    setApprovalsError("");
+    void adminSummary()
+      .then((value) => { if (active) setSummary(value); })
+      .catch((reason) => { if (active) setSummaryError(adminError(reason)); });
+    void adminVendors("pending")
+      .then((value) => { if (active) setPendingVendors(value); })
+      .catch((reason) => { if (active) setApprovalsError(adminError(reason)); });
     return () => {
       active = false;
     };
-  }, [gate.isAdmin]);
+  }, [gate.isAdmin, refresh]);
 
   async function quickApprove(vendorId: string) {
     if (busyVendorId) return;
@@ -104,9 +105,8 @@ export function AdminDashboard({ path = "/admin" }: { path?: string }) {
     setError("");
     try {
       await setVendorStatus(vendorId, "active");
-      const [sum, pend] = await Promise.all([adminSummary(), adminVendors("pending")]);
-      setSummary(sum);
-      setPendingVendors(pend);
+      setPendingVendors((current) => current?.filter((vendor) => vendor.vendorId !== vendorId) ?? null);
+      setRefresh((value) => value + 1);
     } catch (reason) {
       setError(adminError(reason));
     } finally {
@@ -123,98 +123,112 @@ export function AdminDashboard({ path = "/admin" }: { path?: string }) {
       <main className={styles.main}>
         <div className={styles.headerRow}>
           <div>
-            <p className={styles.eyebrow}>Platform administration</p>
             <h1>Platform overview</h1>
             <p className={styles.lead}>Review vendor approvals, monitor live catalog activity, and govern platform accounts.</p>
           </div>
           <div className={styles.quickActions}>
-            <Link href="/admin/vendors" className={styles.actionLink}>Manage vendors →</Link>
+            <Link href="/admin/vendors?status=pending" className={`${styles.actionLink} ${styles.primaryAction}`}>Review applications <Icon name="arrow" size={16} /></Link>
             <Link href="/admin/users" className={styles.actionLink}>Manage users →</Link>
           </div>
         </div>
 
-        {loading && <p className={styles.loading} role="status">Loading platform overview…</p>}
-        {error && <p className={styles.error} role="alert">{error}</p>}
-        {summary && !loading && (
-          <>
-            <div className={styles.metrics}>
-              <article className={styles.metric}>
-                <small>Vendors</small>
-                <b>{summary.registeredVendors}</b>
-                <Link href="/admin/vendors">Directory →</Link>
-              </article>
-              <article className={styles.metric}>
-                <small>Active listings</small>
-                <b>{summary.activeListings}</b>
-                <Link href="/search">Live catalog →</Link>
-              </article>
-              <article className={styles.metric}>
-                <small>Users</small>
-                <b>{summary.registeredUsers}</b>
-                <Link href="/admin/users">Accounts →</Link>
-              </article>
-              <article className={styles.metric}>
-                <small>Pending vendors</small>
-                <b>{summary.pendingVendors}</b>
-                <Link href="/admin/vendors">Review queue →</Link>
-              </article>
-            </div>
-
-            <div className={styles.splitGrid}>
-              <section className={styles.panel}>
-                <div className={styles.panelHead}>
-                  <h2>Pending vendor approvals ({pendingVendors.length})</h2>
-                  <Link href="/admin/vendors">All vendors →</Link>
-                </div>
-                {pendingVendors.length === 0 ? (
-                  <p className={styles.mutedText}>No vendor applications are waiting for approval.</p>
-                ) : (
-                  <div className={styles.feedList}>
-                    {pendingVendors.map((v) => (
-                      <div key={v.vendorId} className={styles.feedItem}>
-                        <div>
-                          <strong>{v.displayName}</strong>
-                          <small>/shop/{v.slug} · Applied {new Date(v.createdAt).toLocaleDateString("en-PK")}</small>
-                        </div>
-                        <button
-                          type="button"
-                          className={styles.approveBtn}
-                          disabled={busyVendorId !== null}
-                          onClick={() => void quickApprove(v.vendorId)}
-                        >
-                          {busyVendorId === v.vendorId ? "Approving…" : "Approve"}
-                        </button>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </section>
-
-              <section className={styles.panel}>
-                <div className={styles.panelHead}>
-                  <h2>Recent platform audit activity</h2>
-                </div>
-                {summary.recentActivity.length === 0 ? (
-                  <p className={styles.mutedText}>No recent administrative or catalog events recorded.</p>
-                ) : (
-                  <div className={styles.feedList}>
-                    {summary.recentActivity.map((item) => (
-                      <div key={item.activityId} className={styles.feedItem}>
-                        <div>
-                          <strong>{item.action.replaceAll("_", " ")}</strong>
-                          <small>{item.entityType} · {item.entityId.slice(0, 8)}…</small>
-                        </div>
-                        <span className={styles.timestamp}>
-                          {new Date(item.createdAt).toLocaleString("en-PK")}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </section>
-            </div>
-          </>
+        {!summary && !summaryError && <p className={styles.loading} role="status">Loading platform overview…</p>}
+        {summaryError && (
+          <div className={styles.panel}>
+            <p className={styles.error} role="alert">{t("overviewUnavailable")} {summaryError}</p>
+            <button type="button" onClick={() => setRefresh((value) => value + 1)}>{t("retryOverview")}</button>
+          </div>
         )}
+        {error && <p className={styles.error} role="alert">{error}</p>}
+        {summary && (
+          <div className={styles.metrics}>
+            <article className={styles.metric}>
+              <small>Vendors</small>
+              <b>{summary.registeredVendors}</b>
+              <Link href="/admin/vendors">Directory →</Link>
+            </article>
+            <article className={styles.metric}>
+              <small>Active listings</small>
+              <b>{summary.activeListings}</b>
+              <Link href="/search">Live catalog →</Link>
+            </article>
+            <article className={styles.metric}>
+              <small>Users</small>
+              <b>{summary.registeredUsers}</b>
+              <Link href="/admin/users">Accounts →</Link>
+            </article>
+            <article className={styles.metric}>
+              <small>Pending vendors</small>
+              <b>{summary.pendingVendors}</b>
+              <Link href="/admin/vendors?status=pending">Review queue →</Link>
+            </article>
+          </div>
+        )}
+
+        <div className={styles.splitGrid}>
+          <section className={styles.panel}>
+            <div className={styles.panelHead}>
+              <h2>Pending vendor approvals{pendingVendors && ` (${pendingVendors.length})`}</h2>
+              <Link href="/admin/vendors">All vendors →</Link>
+            </div>
+            {approvalsError ? (
+              <div>
+                <p className={styles.error} role="alert">{t("approvalsUnavailable")} {approvalsError}</p>
+                <button type="button" onClick={() => setRefresh((value) => value + 1)}>{t("retryApprovals")}</button>
+              </div>
+            ) : pendingVendors === null ? (
+              <p className={styles.mutedText} role="status">{t("loadingApprovals")}</p>
+            ) : pendingVendors.length === 0 ? (
+              <p className={styles.mutedText}>No vendor applications are waiting for approval.</p>
+            ) : (
+              <div className={styles.feedList}>
+                {pendingVendors.map((v) => (
+                  <div key={v.vendorId} className={styles.feedItem}>
+                    <div>
+                      <strong>{v.displayName}</strong>
+                      <small>/shop/{v.slug} · Applied {new Date(v.createdAt).toLocaleDateString("en-PK")}</small>
+                    </div>
+                    <button
+                      type="button"
+                      className={styles.approveBtn}
+                      disabled={busyVendorId !== null}
+                      onClick={() => void quickApprove(v.vendorId)}
+                    >
+                      {busyVendorId === v.vendorId ? "Approving…" : "Approve"}
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+          </section>
+
+          <section className={styles.panel}>
+            <div className={styles.panelHead}>
+              <h2>Recent platform audit activity</h2>
+            </div>
+            {summaryError ? (
+              <p className={styles.mutedText}>{t("auditUnavailable")}</p>
+            ) : !summary ? (
+              <p className={styles.mutedText} role="status">Loading audit activity…</p>
+            ) : summary.recentActivity.length === 0 ? (
+              <p className={styles.mutedText}>No recent administrative or catalog events recorded.</p>
+            ) : (
+              <div className={styles.feedList}>
+                {summary.recentActivity.map((item) => (
+                  <div key={item.activityId} className={styles.feedItem}>
+                    <div>
+                      <strong>{item.action.replaceAll("_", " ")}</strong>
+                      <small>{item.entityType} · {item.entityId.slice(0, 8)}…</small>
+                    </div>
+                    <span className={styles.timestamp}>
+                      {new Date(item.createdAt).toLocaleString("en-PK")}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            )}
+          </section>
+        </div>
       </main>
     </>
   );
@@ -289,7 +303,6 @@ export function AdminUsersPage() {
       <main className={styles.main}>
         <div className={styles.headerRow}>
           <div>
-            <p className={styles.eyebrow}>Platform administration</p>
             <h1>Users</h1>
             <p className={styles.lead}>Manage customer, vendor, and administrator account access across the platform.</p>
           </div>
@@ -369,7 +382,10 @@ export function AdminUsersPage() {
 export function AdminVendorsPage() {
   const gate = useAdminGate();
   const [vendors, setVendors] = useState<AdminVendor[]>([]);
-  const [statusFilter, setStatusFilter] = useState("");
+  const router = useRouter();
+  const params = useSearchParams();
+  const status = params.get("status") ?? "";
+  const statusFilter = ["pending", "active", "suspended"].includes(status) ? status : "";
   const [query, setQuery] = useState("");
   const [loading, setLoading] = useState(true);
   const [busyVendorId, setBusyVendorId] = useState<string | null>(null);
@@ -431,7 +447,6 @@ export function AdminVendorsPage() {
       <main className={styles.main}>
         <div className={styles.headerRow}>
           <div>
-            <p className={styles.eyebrow}>Platform administration</p>
             <h1>Vendors</h1>
             <p className={styles.lead}>Review vendor applications, verify catalog counts, and manage storefront access.</p>
           </div>
@@ -449,7 +464,8 @@ export function AdminVendorsPage() {
                   key={val || "all"}
                   type="button"
                   className={statusFilter === val ? styles.pillActive : styles.pill}
-                  onClick={() => setStatusFilter(val)}
+                  aria-pressed={statusFilter === val}
+                  onClick={() => router.replace(val ? "/admin/vendors?status=" + val : "/admin/vendors", { scroll: false })}
                 >
                   {label}
                 </button>

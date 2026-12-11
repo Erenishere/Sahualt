@@ -31,7 +31,7 @@ GRANT SELECT (id, parent_id, name, slug, status, sort_order) ON catalog.categori
 GRANT SELECT (id, product_id, variant_code, sku, color, size, status, is_default, archived_at)
     ON catalog.product_variants TO sahulat_assistant_reader;
 GRANT SELECT (id, variant_id, status, price, currency, availability, allow_customer_offers) ON catalog.listings TO sahulat_assistant_reader;
-GRANT SELECT (id, product_id, storage_key, mime_type, width, height, is_primary, sort_order, status, archived_at)
+GRANT SELECT (id, product_id, variant_id, storage_key, mime_type, width, height, is_primary, sort_order, status, archived_at)
     ON catalog.product_images TO sahulat_assistant_reader;
 GRANT SELECT (listing_id, on_hand_quantity, reserved_quantity) ON inventory.inventory_balances TO sahulat_assistant_reader;
 GRANT SELECT (id, attribute_key, display_name, value_type, is_controlled, status)

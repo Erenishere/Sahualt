@@ -1,6 +1,7 @@
 import type { NextConfig } from "next";
 
 const preparedBuilds = [
+  ["SAHULAT_COMPLETION_RELEASE", ".next-completion-release"],
   ["SAHULAT_AUTH_MAIN", ".next-auth-main"],
   ["SAHULAT_AUTH_PREVIEW", ".next-auth-preview"],
   ["SAHULAT_UI_PREVIEW", ".next-ui-preview"],

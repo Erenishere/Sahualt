@@ -64,7 +64,8 @@ public sealed class PostgresProductEditor(CatalogWriterDataSource writer) : IPro
     {
         const string sql = """
             UPDATE catalog.listings l SET price = @price, currency = @currency,
-                availability = @availability, allow_customer_offers = @allow_offers, updated_at = now()
+                availability = CASE WHEN @preserve_availability THEN l.availability ELSE @availability END,
+                allow_customer_offers = @allow_offers, updated_at = now()
             FROM catalog.product_variants pv JOIN catalog.products p ON p.id = pv.product_id
             WHERE l.id = @listing_id AND l.variant_id = pv.id AND p.id = @product_id
               AND p.vendor_id = @vendor_id AND l.status IN ('draft','active','paused')
@@ -83,6 +84,7 @@ public sealed class PostgresProductEditor(CatalogWriterDataSource writer) : IPro
         command.Parameters.AddWithValue("price", request.Price);
         command.Parameters.AddWithValue("currency", request.Currency);
         command.Parameters.AddWithValue("availability", request.Availability);
+        command.Parameters.AddWithValue("preserve_availability", request.PreserveAvailability);
         command.Parameters.AddWithValue("allow_offers", request.AllowCustomerOffers);
         return await command.ExecuteScalarAsync(cancellationToken) is Guid;
     }

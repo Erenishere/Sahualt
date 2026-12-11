@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "./icon";
 import {useEffect,useRef,useState,type FormEvent,type ReactNode} from 'react';
 import {useSession} from '@/context/session-context';
 import type {AccountProfile,CustomerAddress,FollowedStore} from '@/types/marketplace';
@@ -71,7 +72,7 @@ export function CustomerAccount({header,navigate}:{header:ReactNode;navigate:(pa
   if(sessionLoading)return <>{header}<main className="page"><p role="status">Loading your account…</p></main></>;
   if(!session)return <>{header}<main className="page"><section className="panel"><h1>Sign in to view your account</h1><button type="button" onClick={()=>navigate(loginUrlFor('/account'))}>Sign in</button></section></main></>;
   return <>{header}<main className="page customer-account"><div className="title-row"><div><p className="eyebrow">ACCOUNT & PREFERENCES</p><h1>My account</h1><p>Manage your own contact details and delivery addresses.</p></div><button type="button" disabled={busy} onClick={()=>void run(async()=>{await logout();navigate('/login');})}>Sign out</button></div>
-    <nav className="account-links" aria-label="Account navigation">{[['My Orders','/orders'],['My Offers','/account/offers'],['Saved Products','/account/saved'],['Notifications','/account/notifications']].map(([label,path])=><button type="button" key={path} onClick={()=>navigate(path)}>{label}</button>)}{session.vendors.length>0 && <button type="button" onClick={()=>navigate('/vendor')}>Vendor workspace</button>}</nav>
+    <nav className="account-links" aria-label="Account navigation">{([['My Orders','/orders','orders'],['My Offers','/account/offers','offers'],['Saved Products','/account/saved','bag'],['Notifications','/account/notifications','mail']] as const).map(([label,path,icon])=><button type="button" key={path} onClick={()=>navigate(path)}><Icon name={icon} size={17} />{label}</button>)}{session.vendors.length>0 && <button type="button" onClick={()=>navigate('/vendor')}>Vendor workspace</button>}</nav>
     {notice && <p role="status" className="account-success">{notice}</p>}{actionError && <span className="sr-only">{actionError}</span>}
     {loading?<p role="status">Loading profile…</p>:loadError || !profile?<section className="panel error-state" role="alert"><h2>Account unavailable</h2><p>{loadError || 'Your customer profile was not found.'}</p><button type="button" onClick={()=>setRevision(value=>value+1)}>Try again</button></section>:<>
       {needsReload && <button type="button" onClick={()=>setRevision(value=>value+1)}>Reload account</button>}

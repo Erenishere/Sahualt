@@ -51,6 +51,6 @@ export async function backendPut<T>(path: string, body: object): Promise<T> {
   });
 }
 
-export async function backendPostForm<T>(path: string, body: FormData): Promise<T> {
-  return backendRequest<T>(path, { method: "POST", body });
+export async function backendPostForm<T>(path: string, body: FormData, signal?: AbortSignal): Promise<T> {
+  return backendRequest<T>(path, { method: "POST", body, signal });
 }

@@ -3,7 +3,7 @@ namespace SahulatAI.Application.Features.Catalog;
 public sealed record UpdateProductDetails(string Name, string Description, Guid? CategoryId);
 public sealed record UpdateVariantDetails(string VariantCode, string? Sku, string? Color, string? Size);
 public sealed record UpdateListingCommercialDetails(
-    decimal Price, string Currency, string Availability, bool AllowCustomerOffers);
+    decimal Price, string Currency, string Availability, bool AllowCustomerOffers, bool PreserveAvailability = false);
 
 public interface IProductEditor
 {

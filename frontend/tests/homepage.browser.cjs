@@ -7,7 +7,7 @@ const path = require('node:path');
 const origin = process.env.BROWSER_TEST_URL || 'http://localhost:3000';
 const preview = process.env.SAHULAT_PREVIEW_URL;
 const api = 'http://localhost:5272';
-const output = path.resolve(__dirname, '../../docs/uat/phase-two-home');
+const output = process.env.BROWSER_TEST_OUTPUT || path.resolve(__dirname, '../../docs/uat/phase-two-home');
 const referenceImage = fs.readFileSync(path.resolve(__dirname, '../public/home/hero-editorial.webp'));
 const results = [];
 const selectedCase = process.argv.find(argument => argument.startsWith('--case='))?.slice(7);
@@ -160,7 +160,7 @@ async function attachImage(page) {
         await page.locator('.home-category-section .home-categories, .home-category-section .home-section-state').waitFor();
         assert.equal(await page.locator('main').getByRole('alert').count(), 0);
         assert.equal(await page.locator('.customer-home .card').filter({ hasText: /UAT|demo|fixture/i }).count(), 0);
-        assert.equal(await page.locator('.marketplace-nav').evaluate(element => getComputedStyle(element).backgroundColor), 'rgb(7, 58, 48)');
+        assert.equal(await page.locator('.marketplace-nav').evaluate(element => getComputedStyle(element).backgroundColor), 'rgb(255, 255, 255)');
         for (const width of [1440, 768, 390, 320]) {
           live.stage = `screenshot ${width}`;
           await page.setViewportSize({ width, height: width < 768 ? 844 : 900 });
@@ -178,7 +178,7 @@ async function attachImage(page) {
       assert.equal(await page.locator('.customer-home .cards .card').count(), 2);
       assert.equal(await page.getByText('UAT promotion must stay hidden', { exact: true }).count(), 0);
       assert.equal(await page.getByText('Unknown stock must stay hidden', { exact: true }).count(), 0);
-      await page.locator('.home-categories').getByRole('button', { name: category.name, exact: true }).waitFor();
+      await page.locator('.home-categories').getByRole('link', { name: category.name, exact: true }).waitFor();
       const request = requests.find(item => item.path === '/api/v1/catalog/products');
       assert.equal(request.params.get('inStock'), 'true');
       assert.equal(request.params.get('currency'), 'PKR');
@@ -186,8 +186,19 @@ async function attachImage(page) {
     });
 
     await fixtureCheck('category-navigation-uses-api-slug', {}, async ({ page }) => {
-      await page.locator('.home-categories').getByRole('button', { name: category.name, exact: true }).click();
+      await page.locator('.home-categories').getByRole('link', { name: category.name, exact: true }).click();
       await page.waitForURL(url => url.pathname === '/search' && url.searchParams.get('category') === category.slug);
+    });
+
+    await fixtureCheck('all-categories-opens-mobile-filters', {}, async ({ page }) => {
+      await page.setViewportSize({ width: 390, height: 844 });
+      await page.getByRole('link', { name: 'All categories', exact: true }).click();
+      await page.waitForURL(url => url.pathname === '/search' && url.searchParams.get('filters') === '1');
+      await page.locator('#search-filters').waitFor();
+      const toggle = page.getByRole('button', { name: 'Hide filters' });
+      assert.equal(await toggle.getAttribute('aria-expanded'), 'true');
+      await toggle.click();
+      await page.locator('#search-filters').waitFor({ state: 'hidden' });
     });
 
     await fixtureCheck('product-card-opens-returned-product', {}, async ({ page }) => {
@@ -199,7 +210,7 @@ async function attachImage(page) {
     await fixtureCheck('empty-states-for-each-rail', { empty: true }, async ({ page }) => {
       await page.getByText('No categories are available yet.', { exact: true }).waitFor();
       await page.getByRole('heading', { name: 'No available products to feature yet.', exact: true }).waitFor();
-      await page.getByText('Stores will appear here when they have available products.', { exact: true }).waitFor();
+      assert.equal(await page.getByRole('heading', { name: 'Explore local stores', exact: true }).count(), 0);
       assert.equal(await page.locator('main').getByRole('alert').count(), 0);
       await capture(page, 'fixture-empty-home');
     });
@@ -207,7 +218,7 @@ async function attachImage(page) {
     const productOutage = { productFailure: true };
     await fixtureCheck('product-outage-preserves-categories-and-retries', productOutage, async ({ page }) => {
       await page.getByRole('alert').filter({ hasText: 'Catalog service unavailable' }).waitFor();
-      await page.locator('.home-categories').getByRole('button', { name: category.name, exact: true }).waitFor();
+      await page.locator('.home-categories').getByRole('link', { name: category.name, exact: true }).waitFor();
       assert.equal(await page.getByRole('heading', { name: 'No available products to feature yet.', exact: true }).count(), 0);
       await capture(page, 'fixture-product-error');
       productOutage.productFailure = false;
@@ -221,7 +232,7 @@ async function attachImage(page) {
       await page.getByRole('alert').filter({ hasText: 'Categories are unavailable.' }).waitFor();
       categoryOutage.categoryFailure = false;
       await page.getByRole('button', { name: 'Retry categories', exact: true }).click();
-      await page.locator('.home-categories').getByRole('button', { name: category.name, exact: true }).waitFor();
+      await page.locator('.home-categories').getByRole('link', { name: category.name, exact: true }).waitFor();
     });
 
     const offline = { productFailure: true };
@@ -244,7 +255,7 @@ async function attachImage(page) {
     await fixtureCheck('product-loading-does-not-block-categories', slowProducts, async ({ page }) => {
       try {
         await page.getByText('Loading products…', { exact: true }).waitFor();
-        await page.locator('.home-categories').getByRole('button', { name: category.name, exact: true }).waitFor();
+        await page.locator('.home-categories').getByRole('link', { name: category.name, exact: true }).waitFor();
         await capture(page, 'fixture-products-loading');
       } finally { releaseProducts(); }
       await page.getByRole('heading', { name: product.name, exact: true }).waitFor();

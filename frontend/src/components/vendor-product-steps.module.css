@@ -1,0 +1,6 @@
+.steps { margin-block: 20px; }
+.steps ol { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(125px, 100%), 1fr)); gap: 8px; list-style: none; padding: 0; }
+.steps a, .steps span { display: flex; gap: 8px; align-items: center; min-height: 44px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 10px; color: var(--ink); font-size: 13px; font-weight: 700; }
+.steps a { background: var(--white); text-decoration: none; }
+.steps a:hover { border-color: var(--green-900); }
+.steps [aria-current="step"] { background: var(--green-900); border-color: var(--green-900); color: var(--white); }

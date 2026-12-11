@@ -19,7 +19,7 @@ Start the local Python pilot from `ml-pipeline`, using its existing verified Kha
 .\.venv\Scripts\python.exe scripts\fashionclip_urdu_retrieval_pilot_v1.py serve --model fashionclip
 ```
 
-Set `NEXT_PUBLIC_FASHIONCLIP_PILOT=1` in development to expose the separate `/search?mode=fashionclip` visual-search pilot entry point. The primary marketplace search bar remains connected to the backend catalog's text, image, and voice controls. The pilot accepts typed queries and JPEG, PNG, or WebP images. Results come from the local Khaadi fixture and show similarity scores; they are not marketplace listings or purchasable products. The server proxies requests to the loopback ML service at `http://127.0.0.1:8765` by default; set `FASHIONCLIP_PILOT_URL` only if the local service uses another loopback port. Voice search is outside this pilot.
+Set `NEXT_PUBLIC_FASHIONCLIP_PILOT=1` in development to expose the separate `/search?mode=fashionclip` visual-search pilot entry point. The default marketplace offers keyword and reviewed voice search. With the legacy external-catalog image adapter configured in ASP.NET, set `NEXT_PUBLIC_LEGACY_IMAGE_SEARCH_ENABLED=1` at frontend build time to expose its image control. The pilot accepts typed queries and JPEG, PNG, or WebP images. Results come from the local Khaadi fixture and show similarity scores; they are not marketplace listings or purchasable products. The server proxies requests to the loopback ML service at `http://127.0.0.1:8765` by default; set `FASHIONCLIP_PILOT_URL` only if the local service uses another loopback port. Voice search is outside this pilot.
 
 The `/vendor/assistant` page uses the backend's cookie login and only offers catalog/stock prompts. `/vendor/catalog` lists authorized products and publication prerequisites from the backend. Owner, manager, and staff members can create draft products when the dedicated catalog writer is configured. Images, variants, listings, and publication are not available in this form. Set the API's `Frontend__Origin` to this app's exact origin (for example `http://localhost:3000`) and keep `NEXT_PUBLIC_BACKEND_URL` pointed at the same API that issued the cookie. Vendor accounts and runtime database roles must be provisioned before signing in.
 
@@ -41,6 +41,8 @@ temporary API token through child-process environment variables. It never applie
 migrations or downloads weights. Existing migrations 006 and 007 and their runtime
 grants must already be applied. The frontend runs at `http://localhost:3000` and
 uses the live composer; image attachments are sent when Search is clicked.
+
+Attachment results are scoped to the search link and available in the current tab for ten minutes, up to five searches. The browser can reload or revisit the first page within that window. Load more sends only the opaque cursor and appends ranked products. A changed or expired result set prompts a fresh search with the same filters. The photo and recording stay out of browser storage. Combined retrieval sends the reviewed query and a voice flag.
 
 Text and image searches use live vendor images and only return published listings
 with confirmed positive stock. Results pass the exact matched listing to the

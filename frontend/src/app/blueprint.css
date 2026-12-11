@@ -4,31 +4,6 @@ body {
   overflow-x: hidden;
 }
 
-.customer-home {
-  background: var(--bp-cream);
-}
-
-.customer-home .home-category-section {
-  background: var(--bp-cream);
-}
-
-.customer-home .section {
-  background: var(--bp-cream);
-}
-
-.customer-home .card,
-.customer-home .vendors article,
-.customer-home .home-categories button,
-.customer-home .catalog-state {
-  background: var(--bp-surface);
-  border-color: var(--bp-border);
-}
-
-.customer-home .vendor-onboarding {
-  border-color: var(--line);
-  background: var(--cream);
-}
-
 .page {
   width: 100%;
   max-width: none;
@@ -806,58 +781,4 @@ body {
   .product .gallery > img {
     height: 108vw;
   }
-}
-
-.vendor-topbar {
-  position: sticky;
-  top: 0;
-  z-index: 30;
-  min-height: 78px;
-  padding-inline: clamp(20px, 4vw, 56px);
-  border-bottom: 1px solid rgba(255, 255, 255, .1);
-  background: var(--green-900);
-  color: white;
-  box-shadow: 0 10px 30px rgba(4, 30, 24, .18);
-}
-
-.vendor-topbar .sahulat-brand-copy b {
-  color: #fffdf8;
-  font-family: var(--bp-serif);
-  letter-spacing: -.025em;
-}
-.vendor-topbar .sahulat-brand-copy small { color: #9db6ad; }
-.vendor-topbar .sahulat-brand-mark {
-  color: var(--bp-terracotta);
-  filter: drop-shadow(0 6px 12px rgba(231, 104, 67, .24));
-}
-.vendor-topbar .vendor-topbar-label {
-  color: #9db6ad;
-  font-size: 10px;
-  letter-spacing: .18em;
-}
-.vendor-topbar .vendor-topbar-nav {
-  gap: 5px;
-}
-.vendor-topbar .vendor-topbar-nav a {
-  padding: 9px 13px;
-  border-radius: 999px;
-  color: #d5e2dd;
-  font-size: 12px;
-  font-weight: 700;
-  transition: background-color 160ms ease, color 160ms ease;
-}
-.vendor-topbar .vendor-topbar-nav a:hover {
-  color: #fffdf8;
-  background: rgba(255, 255, 255, .09);
-}
-.vendor-topbar .vendor-topbar-nav a[aria-current="page"],
-.vendor-topbar .vendor-topbar-nav a.on {
-  color: #fffdf8;
-  background: rgba(231, 104, 67, .24);
-  box-shadow: inset 0 0 0 1px rgba(235, 112, 72, .48);
-}
-
-@media (max-width: 780px) {
-  .vendor-topbar { align-items: flex-start; padding-inline: 16px; }
-  .vendor-topbar-label { display: none; }
 }

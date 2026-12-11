@@ -9,14 +9,8 @@ public sealed class PostgresProductVariantWriter(CatalogWriterDataSource writer)
         Guid userId, Guid vendorId, Guid productId, CreateProductVariant request, CancellationToken cancellationToken)
     {
         const string sql = """
-            WITH variant AS (
-                INSERT INTO catalog.product_variants (product_id, variant_code, color, size, status, is_default)
-                SELECT p.id, @variant_code, @color, @size, 'active',
-                       NOT EXISTS (
-                           SELECT 1 FROM catalog.product_variants existing
-                           WHERE existing.product_id = p.id AND existing.is_default
-                             AND existing.archived_at IS NULL
-                       )
+            WITH authorized AS (
+                SELECT p.id, p.category_id
                 FROM catalog.products p
                 JOIN catalog.vendors v ON v.id = p.vendor_id
                 JOIN iam.vendor_memberships m ON m.vendor_id = v.id
@@ -25,7 +19,27 @@ public sealed class PostgresProductVariantWriter(CatalogWriterDataSource writer)
                   AND u.id = @user_id AND u.status = 'active'
                   AND m.status = 'active' AND m.role IN ('owner', 'manager', 'staff')
                   AND v.status = 'active'
+                FOR UPDATE OF p
+            ), variant AS (
+                INSERT INTO catalog.product_variants (product_id, variant_code, sku, color, size, status, is_default)
+                SELECT p.id, @variant_code, @sku, @color, @size, 'active',
+                       NOT EXISTS (
+                           SELECT 1 FROM catalog.product_variants existing
+                           WHERE existing.product_id = p.id AND existing.is_default
+                             AND existing.archived_at IS NULL
+                       )
+                FROM authorized p
                 RETURNING id
+            ), variant_attributes AS (
+                INSERT INTO catalog.variant_attribute_values (variant_id, attribute_id, option_id, provenance, verified_by_user_id)
+                SELECT variant.id, definition.id, option.id, 'vendor_confirmed', @user_id
+                FROM variant CROSS JOIN authorized p
+                JOIN catalog.category_attributes attribute ON attribute.category_id = p.category_id
+                  AND attribute.value_scope IN ('variant', 'either')
+                JOIN catalog.attribute_definitions definition ON definition.id = attribute.attribute_id AND definition.status = 'active'
+                JOIN (VALUES ('color', @color), ('size', @size)) AS selected(key, option_key) ON selected.key = definition.attribute_key
+                JOIN catalog.attribute_options option ON option.attribute_id = definition.id
+                  AND option.option_key = selected.option_key AND option.status = 'active'
             ), listing AS (
                 INSERT INTO catalog.listings (
                     variant_id, price, currency, availability, allow_customer_offers, status
@@ -46,6 +60,7 @@ public sealed class PostgresProductVariantWriter(CatalogWriterDataSource writer)
         command.Parameters.AddWithValue("vendor_id", vendorId);
         command.Parameters.AddWithValue("product_id", productId);
         command.Parameters.AddWithValue("variant_code", request.VariantCode);
+        command.Parameters.Add("sku", NpgsqlTypes.NpgsqlDbType.Text).Value = (object?)request.Sku ?? DBNull.Value;
         command.Parameters.Add("color", NpgsqlTypes.NpgsqlDbType.Text).Value =
             (object?)request.Color ?? DBNull.Value;
         command.Parameters.Add("size", NpgsqlTypes.NpgsqlDbType.Text).Value =

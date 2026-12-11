@@ -24,6 +24,34 @@ public sealed class FashionClipCatalogSearchController(
     ICatalogAttributeService attributes,
     IOptions<FashionClipCatalogOptions> options) : ControllerBase
 {
+    public sealed record ContinueSearchRequest(string? Cursor);
+
+    [HttpPost("page")]
+    [RequestSizeLimit(24_000)]
+    [ServiceFilter(typeof(SahulatAI.Api.Services.SearchTelemetryFilter))]
+    [EnableRateLimiting("public-read")]
+    public async Task<IActionResult> Page([FromBody] ContinueSearchRequest? request, CancellationToken cancellationToken)
+    {
+        Response.Headers.CacheControl = "no-store";
+        if (!options.Value.Enabled) return NotFound();
+        if (string.IsNullOrWhiteSpace(request?.Cursor)) return InvalidRequest();
+        try
+        {
+            return Ok(await search.ContinueAsync(request.Cursor, cancellationToken));
+        }
+        catch (FashionClipCursorException)
+        {
+            return Conflict(new ProblemDetails
+            {
+                Title = "Search results changed or expired. Start the search again.", Status = 409
+            });
+        }
+        catch (MlInferenceException)
+        {
+            return SearchUnavailable();
+        }
+    }
+
     [HttpPost("text")]
     [ServiceFilter(typeof(SahulatAI.Api.Services.SearchTelemetryFilter))]
     [EnableRateLimiting("public-read")]
@@ -107,12 +135,14 @@ public sealed class FashionClipCatalogSearchController(
         [FromForm] decimal? minimumPrice, [FromForm] decimal? maximumPrice,
         [FromForm] string currency = "PKR",
         [FromForm(Name = "attribute")] string[]? requestedAttributes = null,
-        [FromForm] int limit = 24, CancellationToken cancellationToken = default)
+        [FromForm] int limit = 24, [FromForm] bool reviewedVoice = false, CancellationToken cancellationToken = default)
     {
         Response.Headers.CacheControl = "no-store";
         if (!options.Value.Enabled) return NotFound();
+        // Older clients send audio as provenance. Keep their contract without handing the recording to retrieval.
+        var hasReviewedVoice = reviewedVoice || audio is not null;
         if ((string.IsNullOrWhiteSpace(query) && image is null) ||
-            (audio is not null && string.IsNullOrWhiteSpace(query)) ||
+            (hasReviewedVoice && string.IsNullOrWhiteSpace(query)) ||
             query?.Length > 200 || language is not ("en" or "ur" or "sd" or "ps") ||
             (image is not null && (image.Length is < 1 or > 5 * 1024 * 1024 ||
                 image.ContentType.ToLowerInvariant() is not ("image/jpeg" or "image/png" or "image/webp"))) ||
@@ -127,7 +157,7 @@ public sealed class FashionClipCatalogSearchController(
         try
         {
             return Ok(await search.SearchMultimodalAsync(query, await ReadAsync(image),
-                image?.ContentType.ToLowerInvariant(), await ReadAsync(audio), language,
+                image?.ContentType.ToLowerInvariant(), hasReviewedVoice, language,
                 category, vendor, limit, filters, cancellationToken));
         }
         catch (ArgumentException) { return InvalidRequest(); }

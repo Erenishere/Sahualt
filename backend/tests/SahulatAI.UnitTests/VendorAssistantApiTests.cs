@@ -452,9 +452,9 @@ public sealed class VendorAssistantApiTests
 
     private sealed class FakeProductCategoryWriter : IProductCategoryWriter
     {
-        public Task<bool> SetAsync(Guid userId, Guid vendorId, Guid productId, Guid categoryId,
+        public Task<bool> SetAsync(Guid userId, Guid vendorId, Guid productId, SetProductCategory request,
             CancellationToken cancellationToken) => Task.FromResult(
-                userId == UserId && vendorId == VendorId && productId == ProductId && categoryId != Guid.Empty);
+                userId == UserId && vendorId == VendorId && productId == ProductId && request.CategoryId != Guid.Empty);
     }
 
     private sealed class FakeProductPublisher : IProductPublisher
@@ -517,7 +517,7 @@ public sealed class VendorAssistantApiTests
                     ? [new CatalogCategory(Guid.NewGuid(), "Ready-to-Wear", null)] : []);
 
         public Task<VendorCatalogPage> GetProductsAsync(Guid userId, Guid vendorId, Guid? after, int limit,
-            CancellationToken cancellationToken) => Task.FromResult(
+            CancellationToken cancellationToken, string? status = null) => Task.FromResult(
                 new VendorCatalogPage(userId == UserId && vendorId == VendorId && after is null
                     ? [new PublicationFacts(ProductId, "Test Product", "draft", false, false, false, false)]
                     : [], null));

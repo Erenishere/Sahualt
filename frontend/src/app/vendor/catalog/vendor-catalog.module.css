@@ -34,7 +34,7 @@
 .createForm h2 { margin: 0; color: var(--navy); font: 500 24px/1.18 var(--font-display); letter-spacing: -.025em; }
 .createForm p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.6; }
 .createForm label { display: grid; gap: 8px; color: var(--navy); font-size: 13px; font-weight: 800; }
-.createForm input, .createForm textarea {
+.createForm input, .createForm textarea, .createForm select {
   width: 100%;
   padding: 12px 14px;
   border: 1px solid #d8d3c8;
@@ -45,13 +45,13 @@
   font-weight: 400;
   transition: border-color 180ms ease, box-shadow 180ms ease, background 180ms ease;
 }
-.createForm input:focus, .createForm textarea:focus {
+.createForm input:focus, .createForm textarea:focus, .createForm select:focus {
   border-color: #d88163;
   background: #ffffff;
   box-shadow: 0 0 0 4px rgba(235, 112, 72, .12);
   outline: none;
 }
-.createForm input:focus-visible, .createForm textarea:focus-visible, .createForm button:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; }
+.createForm input:focus-visible, .createForm textarea:focus-visible, .createForm select:focus-visible, .createForm button:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; }
 .createForm button {
   justify-self: start;
   min-height: 46px;
