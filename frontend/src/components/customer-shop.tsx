@@ -246,7 +246,7 @@ function SearchBar({
   big?: boolean;
   pilot?: boolean;
   mode?: string;
-  onImage?: () => void;
+  onImage?: (query: string) => void;
   onVoice?: (query: string) => void;
   initialQuery?: string;
 }) {
@@ -283,7 +283,7 @@ function SearchBar({
         <Icon name="voice" />
         <span>{t("voice")}</span>
       </button>}
-      {onImage && <button className="search-mode" type="button" onClick={onImage} disabled={busy} aria-label={t("searchByImage")} title={t("searchByImage")}>
+      {onImage && <button className="search-mode" type="button" onClick={() => onImage(query)} disabled={busy} aria-label={t("searchByImage")} title={t("searchByImage")}>
         <Icon name="image" />
         <span>{t("image")}</span>
       </button>}
@@ -298,7 +298,9 @@ function LiveSearchComposer({ initialQuery = "", big = false, category = "", ven
   searchState?: CatalogSearchState; routeSearch?: string; resultError?: string; retryResults?: () => void;
 }) {
   const { locale } = useLocale();
-  const [modal, setModal] = useState<"image" | "voice" | null>(null);
+  const [modal, setModal] = useState<"image" | "voice" | null>(() =>
+    new URLSearchParams(routeSearch).get("attach") === "image" ? "image" : null,
+  );
   const [image, setImage] = useState<File>();
   const [typedQuery, setTypedQuery] = useState(initialQuery);
   const [transcript, setTranscript] = useState("");
@@ -436,6 +438,8 @@ function DiscoveryModal({ type, close, onAttach, onTranscript, voiceContext = ""
   onTranscript?: (text: string, language: VoiceLanguage, recording: File | null) => void;
   voiceContext?: string;
 }) {
+  const { t } = useLocale();
+  const imageSearchAvailable = Boolean(onAttach) || legacyImageSearchEnabled;
   const [preview, setPreview] = useState<string | null>(null);
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [busy, setBusy] = useState(false);
@@ -508,6 +512,7 @@ function DiscoveryModal({ type, close, onAttach, onTranscript, voiceContext = ""
   function dismissImage() { imageAttempt.current.value++; close(); }
   return createPortal(<div className="backdrop" onMouseDown={dismissImage}>
     <div ref={imageDialog} className="modal" role="dialog" aria-modal="true" aria-labelledby="image-dialog-title"
+      aria-describedby={imageSearchAvailable ? undefined : "image-search-unavailable"}
       onKeyDown={event => {
         if (event.key === "Escape") { event.stopPropagation(); dismissImage(); }
         if (event.key === "Tab") {
@@ -518,21 +523,23 @@ function DiscoveryModal({ type, close, onAttach, onTranscript, voiceContext = ""
         }
       }} onMouseDown={event => event.stopPropagation()}>
       <button className="x" type="button" onClick={dismissImage} aria-label="Close image search">×</button>
-      <p className="eyebrow">VISUAL DISCOVERY</p><h2 id="image-dialog-title">Search by Image</h2>
-      <div className="drop" onDragOver={event => event.preventDefault()} onDrop={event => { event.preventDefault(); if (!busy) loadImage(event.dataTransfer.files[0]); }}>
-        {preview ? <img className="upload-image" src={preview} alt="Uploaded preview" onError={() => {
-          setImageFile(null); setError("This image could not be displayed. Choose a different file.");
-        }} /> : <b>Drop an image here</b>}
-        {imageFile && <span>{imageFile.name}</span>}
-        <button type="button" disabled={busy} onClick={() => fileInput.current?.click()}>{imageFile ? "Replace image" : "Browse image"}</button>
-        {imageFile && <button type="button" disabled={busy} onClick={() => { setImageFile(null); setPreview(null); setError(""); if (fileInput.current) fileInput.current.value = ""; }}>Remove image</button>}
-        <small>JPEG, PNG, or WebP, up to 5 MB</small>
-        <input ref={fileInput} type="file" accept="image/jpeg,image/png,image/webp" hidden onChange={event => { loadImage(event.target.files?.[0]); event.target.value = ""; }} />
-      </div>
-      <button className="primary wide" type="button" disabled={busy || !imageFile} onClick={() => void runImageSearch()}>
-        {busy ? "Searching…" : onAttach ? "Attach image" : "Find similar products"}
-      </button>
-      {error && <p className="error-state" role="alert">{error}</p>}
+      <h2 id="image-dialog-title">{t("imageSearchTitle")}</h2>
+      {imageSearchAvailable ? <>
+        <div className="drop" onDragOver={event => event.preventDefault()} onDrop={event => { event.preventDefault(); if (!busy) loadImage(event.dataTransfer.files[0]); }}>
+          {preview ? <img className="upload-image" src={preview} alt="Uploaded preview" onError={() => {
+            setImageFile(null); setError("This image could not be displayed. Choose a different file.");
+          }} /> : <b>Drop an image here</b>}
+          {imageFile && <span>{imageFile.name}</span>}
+          <button type="button" disabled={busy} onClick={() => fileInput.current?.click()}>{imageFile ? "Replace image" : "Browse image"}</button>
+          {imageFile && <button type="button" disabled={busy} onClick={() => { setImageFile(null); setPreview(null); setError(""); if (fileInput.current) fileInput.current.value = ""; }}>Remove image</button>}
+          <small>JPEG, PNG, or WebP, up to 5 MB</small>
+          <input ref={fileInput} type="file" accept="image/jpeg,image/png,image/webp" hidden onChange={event => { loadImage(event.target.files?.[0]); event.target.value = ""; }} />
+        </div>
+        <button className="primary wide" type="button" disabled={busy || !imageFile} onClick={() => void runImageSearch()}>
+          {busy ? "Searching…" : onAttach ? "Attach image" : "Find similar products"}
+        </button>
+        {error && <p className="error-state" role="alert">{error}</p>}
+      </> : <p id="image-search-unavailable">{t("imageSearchUnavailable")}</p>}
     </div>
   </div>, document.body);
 }
@@ -619,7 +626,7 @@ function HomePage() {
             <h1 id="home-title">{locale === "en" ? <>Shop <span>Pakistani style.</span></> : t("homeTitle")}</h1>
             <p className="home-lede">{t("homeIntro")}</p>
             {fashionClipCatalogEnabled ? <LiveSearchComposer big /> : <SearchBar
-              big onImage={legacyImageSearchEnabled ? () => setModal("image") : undefined} onVoice={query => { setVoiceContext(query); setModal("voice"); }} />}
+              big onImage={() => setModal("image")} onVoice={query => { setVoiceContext(query); setModal("voice"); }} />}
             {fashionClipPilotEnabled && (
               <button className="pilot-entry" type="button" onClick={() => go("/search?mode=fashionclip")}>
                 Explore the visual search pilot <span aria-hidden="true">→</span>
@@ -1061,6 +1068,13 @@ function SearchPage({ query, mode, routeSearch, initialCategory = "", vendor = "
   const showFilters = !attachmentMode;
   const usesLiveComposer = fashionClipCatalogEnabled && mode.startsWith("fashionclip-live");
   const keywordPath = `/search?${catalogSearchParams("text", query || attachmentPage?.query || "", category, vendor, initialState)}`;
+  function openImageSearch(imageQuery: string) {
+    if (fashionClipCatalogEnabled && !legacyImageSearchEnabled) {
+      const params = catalogSearchParams("fashionclip-live", imageQuery.trim(), category, vendor, { ...initialState, sort: "relevance" });
+      params.set("attach", "image");
+      go(`/search?${params}`);
+    } else setModal("image");
+  }
   function setAttributeFilter(key: string, optionKey: string, checked: boolean) {
     const values = new Set(attributeFilters[key] ?? []);
     if (checked) values.add(optionKey);
@@ -1082,7 +1096,7 @@ function SearchPage({ query, mode, routeSearch, initialCategory = "", vendor = "
         <SearchBar
           initialQuery={query}
           onSearch={text => go(`/search?${catalogSearchParams(attachmentMode ? "text" : mode, text, category, vendor, initialState)}`)}
-          onImage={legacyImageSearchEnabled ? () => setModal("image") : undefined}
+          onImage={openImageSearch}
           onVoice={mode === "fashionclip-live" || (mode === "fashionclip-live-image" || mode === "fashionclip-live-multimodal")
             ? undefined : text => { setVoiceContext(text); setModal("voice"); }}
         />

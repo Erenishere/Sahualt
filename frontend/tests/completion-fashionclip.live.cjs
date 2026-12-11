@@ -29,10 +29,22 @@ async function baseline() {
   const browser = await chromium.launch({ channel: "chrome" });
   try {
     const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    const imageRequests = [];
+    page.on("request", request => {
+      if (request.method() === "POST" && /\/search\/(image|experimental\/fashionclip\/)/.test(new URL(request.url()).pathname)) {
+        imageRequests.push(request.url());
+      }
+    });
     await page.goto(web);
     const main = page.getByRole("main");
     await main.getByRole("button", { name: "Search by voice", exact: true }).waitFor();
-    assert.equal(await main.getByRole("button", { name: "Search by image", exact: true }).count(), 0);
+    const imageButton = main.getByRole("button", { name: "Search by image", exact: true });
+    await imageButton.click();
+    const dialog = page.getByRole("dialog", { name: "Search by Image" });
+    await dialog.getByText(/Image search is unavailable/).waitFor();
+    assert.equal(await dialog.locator('input[type="file"]').count(), 0);
+    await page.keyboard.press("Escape");
+    assert(await imageButton.evaluate(button => button === document.activeElement));
     await main.getByRole("textbox", { name: "Search products", exact: true }).fill("kurta");
     const search = page.waitForResponse(response => {
       const url = new URL(response.url());
@@ -43,10 +55,11 @@ async function baseline() {
     assert.equal(response.status(), 200);
     const products = (await response.json()).items;
     assert(products.length > 0 && products.every(product => product.availableStock > 0));
-    assert.equal(await main.getByRole("button", { name: "Search by image", exact: true }).count(), 0);
+    await imageButton.waitFor();
+    assert.deepEqual(imageRequests, []);
     await main.getByRole("heading", { name: products[0].name, exact: true }).waitFor();
     const proof = path.join(path.dirname(evidence), "discovery-baseline.json");
-    fs.writeFileSync(proof, JSON.stringify({ status: "PASS", checks: ["Experimental API gated", "Homepage and search omit legacy image entry", "Keyword returns live stocked catalog results"] }, null, 2) + "\n");
+    fs.writeFileSync(proof, JSON.stringify({ status: "PASS", checks: ["Experimental API gated", "Image control visible with an unavailable state", "Keyword returns live stocked catalog results"] }, null, 2) + "\n");
     console.log(`PASS default discovery with the visual experiment off. Evidence: ${path.relative(process.cwd(), proof)}`);
   } finally { await browser.close(); }
 }
@@ -142,14 +155,17 @@ async function main() {
   try {
     const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
     const query = new URLSearchParams({
-      mode: "fashionclip-live", q: "cotton kurta", vendor: filters.vendor, category: filters.category,
+      mode: "text", q: "kurta", vendor: filters.vendor, category: filters.category,
       minPrice: String(filters.minimumPrice), maxPrice: String(filters.maximumPrice), attribute: "fabric:cotton",
     });
     await page.goto(`${web}/search?${query}`);
     const product = page.getByRole("heading", { name: fixture.name, exact: true });
     await product.waitFor();
+    await page.getByRole("main").getByRole("textbox", { name: "Search products", exact: true }).fill("cotton kurta");
     await page.getByRole("button", { name: "Search by image", exact: true }).click();
     const dialog = page.getByRole("dialog");
+    await page.waitForURL(url => url.searchParams.get("mode") === "fashionclip-live" && url.searchParams.get("attach") === "image");
+    assert.equal(new URL(page.url()).searchParams.get("q"), "cotton kurta");
     await dialog.locator('input[type="file"]').setInputFiles({ name: "catalog-fixture.png", mimeType: image.type, buffer: imageBuffer });
     await dialog.getByRole("button", { name: "Attach image", exact: true }).click();
     const [response] = await Promise.all([
